@@ -287,13 +287,38 @@ const DEFAULT_STORES = [
   { id: "yachiyo", name: "八千代" },
   { id: "chain", name: "全店", chain: true }
 ];
-/* 保存されている店舗一覧を整える。全店の欄が無ければ足す */
+/* 保存されている店舗一覧を整える。全店の欄が無ければ足す。
+   posName は POS での店舗名（棚卸リストのタイトル行に入る）。落とさずに持ち回す */
 function normalizeStores(list) {
   const out = (list && list.length ? list : DEFAULT_STORES).map(s => ({
-    id: s.id, name: s.name, hidden: !!s.hidden, chain: s.id === "chain"
+    id: s.id, name: s.name, hidden: !!s.hidden, chain: s.id === "chain", posName: s.posName || ""
   }));
-  if (!out.some(s => s.id === "chain")) out.push({ id: "chain", name: "全店", hidden: false, chain: true });
+  if (!out.some(s => s.id === "chain")) out.push({ id: "chain", name: "全店", hidden: false, chain: true, posName: "" });
   return out;
+}
+/* 店舗のIDは商品や棚卸の記録に書き込まれる印なので、あとから変えられない。
+   日本語は使わず store3, store4 … と自動でつける。
+   いま一覧に無いIDでも、記録に残っているIDは避ける（混ざると数字が狂うため） */
+function storeIdsInUse() {
+  const m = { chain: 1 };
+  S.settings.stores.forEach(s => { m[s.id] = 1; });
+  S.items.forEach(i => { if (i.store) m[i.store] = 1; });
+  S.counts.forEach(c => { if (c.store) m[c.store] = 1; });
+  S.moves.forEach(m2 => { if (m2.store) m[m2.store] = 1; });
+  return m;
+}
+function newStoreId() {
+  const used = storeIdsInUse();
+  for (let n = 3; n < 1000; n++) { const id = "store" + n; if (!used[id]) return id; }
+  return "store" + uid();
+}
+/* その店舗にひもづく記録の数。1件でもあると店舗は消せない */
+function storeDataCount(id) {
+  return {
+    items: S.items.filter(i => i.store === id).length,
+    counts: S.counts.filter(c => c.store === id).length,
+    moves: S.moves.filter(m => m.store === id).length
+  };
 }
 const visibleStores = () => {
   const v = S.settings.stores.filter(s => !s.hidden);
@@ -360,18 +385,48 @@ function sbHeaders(extra) {
     "Content-Type": "application/json"
   }, extra || {});
 }
+/* Supabase は1回の読み込みで 1000件までしか返さない。
+   それを超えると、残りが黙って切り捨てられる（商品が画面から消え、
+   POSの取り込みでは「無い商品」とみなして二重に登録してしまう）。
+   そうならないよう、1000件ずつ最後まで読む。order=id は、
+   ページの境目で取りこぼしや重複が出ないようにするため */
+const SB_PAGE = 1000;
 async function sbSelect(collection) {
-  const r = await fetch(SB_URL + "/rest/v1/stock_docs?select=id,data&collection=eq." + encodeURIComponent(collection), { headers: sbHeaders() });
-  if (!r.ok) throw new Error("読み込みに失敗しました (" + r.status + ")");
-  return (await r.json()).map(x => Object.assign({ id: x.id }, x.data));
+  const out = [];
+  for (let from = 0; from < 200000; from += SB_PAGE) {
+    const r = await fetch(
+      SB_URL + "/rest/v1/stock_docs?select=id,data&order=id&collection=eq." + encodeURIComponent(collection),
+      { headers: sbHeaders({ "Range-Unit": "items", Range: from + "-" + (from + SB_PAGE - 1) }) });
+    if (!r.ok) throw new Error("読み込みに失敗しました (" + r.status + ")");
+    const part = await r.json();
+    for (const x of part) out.push(Object.assign({ id: x.id }, x.data));
+    if (part.length < SB_PAGE) break;
+  }
+  return out;
 }
 async function sbUpsert(collection, id, data) {
+  await sbUpsertMany(collection, [{ id: id, data: data }]);
+}
+/* まとめて保存する。1件ずつ送ると商品数ぶんの往復になり、
+   八千代の651商品ではスマホで何分も固まったように見えるため。
+   PostgREST は配列を渡せば1回のPOSTでまとめて書ける */
+async function sbUpsertMany(collection, rows) {
+  if (!rows.length) return;
   const r = await fetch(SB_URL + "/rest/v1/stock_docs", {
     method: "POST",
     headers: sbHeaders({ Prefer: "resolution=merge-duplicates,return=minimal" }),
-    body: JSON.stringify([{ collection: collection, id: id, data: data }])
+    body: JSON.stringify(rows.map(x => ({ collection: collection, id: x.id, data: x.data })))
   });
   if (!r.ok) throw new Error("保存に失敗しました (" + r.status + ")");
+}
+/* 合言葉が違っても、RLS のせいで「0件が返るだけ」で HTTP は 200 になる。
+   0件かどうかでは「本当に空」と見分けられないので、合言葉そのものをここで確かめる */
+async function sbKeyOk() {
+  const r = await fetch(SB_URL + "/rest/v1/rpc/stock_key_ok", {
+    method: "POST", headers: sbHeaders(), body: "{}"
+  });
+  if (!r.ok) throw new Error("つながりませんでした (" + r.status + ")");
+  return (await r.json()) === true;
 }
 async function sbDelete(collection, id) {
   const q = "?collection=eq." + encodeURIComponent(collection) + "&id=eq." + encodeURIComponent(id);
@@ -390,6 +445,29 @@ async function put(col, doc) {
   if (i < 0) arr.push(full); else arr[i] = full;
   apply();
   return id;
+}
+/* まとめて保存する。画面の作り直しは呼んだ側が最後に1回だけ行う（put は1件ごとに作り直すため）。
+   送れたぶんだけメモリにも反映するので、途中で失敗しても画面と中身がずれない */
+const PUT_CHUNK = 100;
+async function putMany(col, docs, onProgress) {
+  const rows = docs.map(d => {
+    const rec = Object.assign({}, d);
+    const id = rec.id || uid();
+    delete rec.id;
+    return { id: id, data: rec };
+  });
+  for (let i = 0; i < rows.length; i += PUT_CHUNK) {
+    const part = rows.slice(i, i + PUT_CHUNK);
+    await sbUpsertMany(col, part);
+    const arr = S[col];
+    for (const p of part) {
+      const full = Object.assign({ id: p.id }, p.data);
+      const at = arr.findIndex(x => x.id === p.id);
+      if (at < 0) arr.push(full); else arr[at] = full;
+    }
+    if (onProgress) onProgress(Math.min(i + PUT_CHUNK, rows.length), rows.length);
+  }
+  return rows.map(p => p.id);
 }
 async function del(col, id) {
   await sbDelete(col, id);
@@ -429,6 +507,11 @@ async function reloadAll() {
   const [items, counts, moves, meta] = await Promise.all([
     sbSelect("items"), sbSelect("counts"), sbSelect("moves"), sbSelect("meta")
   ]);
+  /* 1件も返らなかったときだけ、合言葉が通っているかを確かめる。
+     合言葉が違うと中身が空で返るので、そのまま進めると
+     「商品0件のアプリ」が何の警告もなく開いてしまう（POS取り込みで全件が新規扱いにもなる）。
+     ここで止めれば、画面に出ている数字もそのまま残る */
+  if (!items.length && !counts.length && !meta.length && !await sbKeyOk()) throw new Error("BADKEY");
   S.items = items; S.counts = counts; S.moves = moves;
   const st = meta.find(x => x.id === "settings");
   if (st) S.settings = { stores: normalizeStores(st.stores), categories: st.categories || DEFAULT_CATS };
@@ -450,7 +533,16 @@ async function boot() {
   render();
   if (!APPKEY) { askKey(); return; }
   try { await reloadAll(); }
-  catch (e) { APPKEY = ""; LS.set("sb.key", ""); askKey("合言葉が違うか、つながりませんでした。"); }
+  catch (e) {
+    if (e && e.message === "BADKEY") {
+      /* 合言葉が変わったとき。覚えている分は消して、入れ直してもらう */
+      APPKEY = ""; LS.set("sb.key", "");
+      askKey("合言葉が違うようです。変わっていないか確かめてください。");
+    } else {
+      /* つながらないだけのときは、覚えている合言葉は消さない */
+      askKey("つながりませんでした。電波の良いところで開き直してください。");
+    }
+  }
 }
 /* 他の端末の変更を拾うため、戻ってきたときと1分おきに読み直す */
 /* 棚卸の入力中は、この端末に下書きとして自動で残す。
@@ -490,7 +582,13 @@ const draftCount = () => Object.keys(readDraft()).length;
 const refresh = () => {
   if (document.hidden || !APPKEY || !S.ready || modalEl) return;
   if (S.tab === "count" && draftCount()) return;
-  reloadAll().catch(() => {});
+  reloadAll().catch(e => {
+    /* 開いている間に合言葉が変わった場合。画面の数字は消さずに入れ直してもらう */
+    if (e && e.message === "BADKEY") {
+      APPKEY = ""; LS.set("sb.key", "");
+      askKey("合言葉が変わったようです。新しい合言葉を入れてください。");
+    }
+  });
 };
 setInterval(refresh, 60000);
 document.addEventListener("visibilitychange", refresh);
@@ -731,7 +829,9 @@ function viewChain() {
 function chainNote() {
   return '<div class="card"><h2 style="font-size:15px;margin-bottom:8px">全店では使えません</h2>' +
     '<p class="muted">「全店」はチェーン合計をPOSから取り込んで<b>見るだけ</b>の欄です。' +
-    "入出庫・棚卸・発注・商品の登録は、船橋か八千代に切り替えてから行ってください。</p>" +
+    "入出庫・棚卸・発注・商品の登録は、" +
+    (realStores().length ? esc(realStores().map(s => s.name).join("か")) : "お店") +
+    "に切り替えてから行ってください。</p>" +
     '<div class="row" style="margin-top:12px">' +
     realStores().map(s => '<button class="btn" data-act="store" data-id="' + esc(s.id) + '">' + esc(s.name) + "に切り替える</button>").join("") +
     "</div></div>";
@@ -933,6 +1033,47 @@ function viewItems() {
 }
 
 /* ---------- 設定 ---------- */
+/* 店舗の1行。並び替えは ↑↓（スマホで指でつかまなくても動かせるように） */
+function storeRow(s, n) {
+  const last = S.settings.stores.length - 1;
+  const d = storeDataCount(s.id);
+  const used = d.items + d.counts + d.moves;
+  return '<div style="border:1px solid var(--line);border-radius:var(--r-s);padding:10px;margin-bottom:8px">' +
+    '<div class="row">' +
+    '<label class="row" style="gap:6px;cursor:pointer;min-width:96px"><input type="checkbox" data-store-show="' + n + '"' +
+    (s.hidden ? "" : " checked") + ' style="width:auto"> 上に出す</label>' +
+    '<input type="text" data-store-name="' + n + '" value="' + esc(s.name) + '" style="max-width:180px" aria-label="店舗名">' +
+    '<span class="spacer"></span>' +
+    '<button class="btn sm ghost" data-act="moveStore" data-n="' + n + '" data-dir="-1"' + (n === 0 ? " disabled" : "") + ' aria-label="上に動かす">↑</button>' +
+    '<button class="btn sm ghost" data-act="moveStore" data-n="' + n + '" data-dir="1"' + (n === last ? " disabled" : "") + ' aria-label="下に動かす">↓</button>' +
+    "</div>" +
+    (s.chain
+      ? '<p class="muted" style="margin-top:6px">POSの全店集計を見るだけの欄です。名前を変えられますが、消せません。</p>'
+      : '<label class="f" style="margin-top:8px">POSでの店舗名（棚卸リストのタイトルに入ります）' +
+        '<input type="text" data-store-pos="' + n + '" value="' + esc(s.posName || "") + '" placeholder="例: ディーボルダリングプラス船橋"></label>' +
+        '<div class="row" style="margin-top:8px">' +
+        '<span class="muted">ID ' + esc(s.id) + " / 商品 " + d.items + " 件・棚卸 " + d.counts + " 件" + (d.moves ? "・入出庫 " + d.moves + " 件" : "") + "</span>" +
+        '<span class="spacer"></span>' +
+        '<button class="btn sm danger" data-act="delStore" data-id="' + esc(s.id) + '">削除</button></div>' +
+        (used ? '<p class="muted">記録があるので消せません。先に商品を消してください。</p>' : "")) +
+    "</div>";
+}
+/* 店舗欄に打ってある内容を、そのまま店舗一覧に取り込む。
+   並び替えや追加で画面を作り直しても、打ちかけの文字が消えないようにするため */
+function readStoreForm() {
+  return S.settings.stores.map((s, n) => {
+    const nm = document.querySelector('[data-store-name="' + n + '"]');
+    const pn = document.querySelector('[data-store-pos="' + n + '"]');
+    const sh = document.querySelector('[data-store-show="' + n + '"]');
+    return {
+      id: s.id,
+      name: nm && nm.value.trim() ? nm.value.trim() : s.name,
+      hidden: sh ? !sh.checked : !!s.hidden,
+      chain: !!s.chain,
+      posName: pn ? pn.value.trim() : (s.posName || "")
+    };
+  });
+}
 function viewSettings() {
   const docs = S.items.length + S.moves.length + S.counts.length;
   return '<div class="card"><h2 style="font-size:15px;margin-bottom:10px">記録する人</h2>' +
@@ -940,14 +1081,20 @@ function viewSettings() {
     '<div class="row"><input type="text" id="who" placeholder="例: 髙井" value="' + esc(S.who) + '" style="max-width:220px">' +
     '<button class="btn" data-act="saveWho">保存</button></div></div>' +
 
-    '<div class="card" style="margin-top:14px"><h2 style="font-size:15px;margin-bottom:6px">上に出す店舗</h2>' +
-    '<p class="muted" style="margin-bottom:10px">チェックを外した店舗は、いちばん上の切り替えボタンから消えます。データは消えません。</p>' +
-    S.settings.stores.map((s, n) =>
-      '<div class="row" style="margin-bottom:8px">' +
-      '<label class="row" style="gap:6px;cursor:pointer;min-width:96px"><input type="checkbox" data-store-show="' + n + '"' + (s.hidden ? "" : " checked") + ' style="width:auto"> 上に出す</label>' +
-      '<input type="text" data-store-name="' + n + '" value="' + esc(s.name) + '" style="max-width:180px">' +
-      '<span class="muted">' + (s.chain ? "見るだけ" : esc(s.id)) + "</span></div>").join("") +
-    '<button class="btn" data-act="saveStores">店舗を保存</button></div>' +
+    '<div class="card" style="margin-top:14px"><h2 style="font-size:15px;margin-bottom:6px">店舗</h2>' +
+    '<p class="muted" style="margin-bottom:10px">担当するお店を自分で増やせます。名前を直したら「店舗を保存」を押してください。' +
+    "チェックを外した店舗は、いちばん上の切り替えボタンから消えます（データは消えません）。</p>" +
+    S.settings.stores.map(storeRow).join("") +
+    '<button class="btn" data-act="saveStores">店舗を保存</button>' +
+    '<div style="border-top:1px solid var(--line);margin-top:14px;padding-top:12px">' +
+    '<div style="font-size:13px;font-weight:700;margin-bottom:8px">店舗を追加する</div>' +
+    '<label class="f" style="margin-bottom:8px">店舗名（画面に出る名前）' +
+    '<input type="text" id="newStore" placeholder="例: 津田沼"></label>' +
+    '<label class="f" style="margin-bottom:8px">POSでの店舗名（空でも大丈夫）' +
+    '<input type="text" id="newStorePos" placeholder="例: ディーボルダリングプラス津田沼"></label>' +
+    '<button class="btn primary" data-act="addStore">この店舗を追加</button>' +
+    '<p class="muted" style="margin-top:6px">追加するとすぐ、いちばん上の切り替えボタンに出ます。商品はこのあと「商品」タブで登録します。</p>' +
+    "</div></div>" +
 
     '<div class="card" style="margin-top:14px"><h2 style="font-size:15px;margin-bottom:10px">カテゴリ</h2>' +
     '<div class="chips" style="margin-bottom:10px">' + categories().map(c => '<span class="chip" aria-pressed="false">' + esc(c) + "</span>").join("") + "</div>" +
@@ -1001,6 +1148,14 @@ function viewSettings() {
     "<li>「CSVファイル」からそのファイルを選ぶと、<b>何件変わるかが先に出ます</b>。中身を見てから「この内容で取り込む」を押してください。</li>" +
     "<li>商品名で照らし合わせます。CSVにしか無い商品は新しく登録し、CSVに無い商品はそのまま残します（消しません）。</li>" +
     "<li>取り込むと、それより前の入出庫の記録は数に影響しなくなります（棚卸と同じ扱いです）。</li></ol>" +
+    "<b style=\"display:block;margin-top:10px\">お店を増やす・名前を直す</b>" +
+    "<ol><li>この設定タブの<b>「店舗」</b>の欄を使います。</li>" +
+    "<li>増やすときは、下の「店舗を追加する」に<b>店舗名</b>（画面に出る名前）を入れて「この店舗を追加」。</li>" +
+    "<li><b>POSでの店舗名</b>も入れておくと、棚卸リストを書き出したときのタイトルに入ります。あとからでも入れられます。</li>" +
+    "<li>名前を直したいときは、その店舗の名前の欄を書き換えて<b>「店舗を保存」</b>を押します。</li>" +
+    "<li>切り替えボタンの<b>並び順</b>は ↑ ↓ で変えられます。</li>" +
+    "<li>消すときは「削除」。<b>商品や棚卸の記録が1件でもあると消せません。</b>先に商品を消してください。</li>" +
+    "<li>この設定は<b>全部の端末で同じ</b>になります（スマホで増やせばパソコンにも出ます）。</li></ol>" +
     "<b style=\"display:block;margin-top:10px\">「全店」の欄について</b>" +
     "<ol><li>チェーン25店舗の合計をPOSから取り込んだ、<b>見るだけ</b>の欄です。入出庫も棚卸もできません。</li>" +
     "<li>どんな商品がチェーンにあるか、どれが売れているかを調べるのに使います。</li>" +
@@ -1160,6 +1315,13 @@ function detailModal(id) {
     '<button class="btn" data-act="edit" data-id="' + esc(it.id) + '">編集</button><span class="spacer"></span>' +
     '<button class="btn" data-act="quick" data-id="' + esc(it.id) + '" data-kind="out">使用</button>' +
     '<button class="btn primary" data-act="quick" data-id="' + esc(it.id) + '" data-kind="in">入荷</button>');
+}
+
+async function copyItemTo(it, to) {
+  const c = Object.assign({}, it);
+  delete c.id; delete c._qty; c.store = to.id; c.createdAt = nowISO();
+  await put("items", c);
+  closeModal(); toast(to.name + " にコピーしました");
 }
 
 function pasteModal() {
@@ -1536,7 +1698,7 @@ function planHTML(p) {
       (p.create.length > 8 ? " ほか " + (p.create.length - 8) + " 件" : "") + "</p>" : "");
 }
 function importModal() {
-  if (isChain()) { toast("全店では取り込めません。船橋か八千代に切り替えてください"); return; }
+  if (isChain()) { toast("全店では取り込めません。お店に切り替えてください"); return; }
   IMPORT = null;
   const body =
     '<p class="muted">POS の「商品在庫表」CSV を読み込んで、<b>' + esc(storeName(S.store)) + '</b> のいまの在庫数を一括で書き換えます。' +
@@ -1567,27 +1729,44 @@ async function runImport() {
   if (!p || p.error) return;
   const go = $("#impGo", modalEl);
   const at = nowISO();
-  const label = n => { if (go) go.textContent = "取り込み中… " + n + "/" + (p.update.length + p.create.length); };
   if (go) go.disabled = true;
-  let n = 0;
+
+  /* 送るものを先に全部組み立てる。1件ずつ送って1件ずつ画面を作り直すと、
+     商品数ぶんの往復と作り直しになって、スマホでは終わらないほど遅くなるため */
+  const itemDocs = [], countDocs = [];
+  for (const u of p.update) {
+    const c = S.lastCount[u.item.id];
+    /* 棚卸ドキュメントは使い回す（件数を増やさないため） */
+    countDocs.push({
+      id: c ? c.id : undefined, itemId: u.item.id, store: u.item.store,
+      qty: u.to, at: at, memo: "POSの在庫表から取り込み", by: S.who
+    });
+    if (!num(u.item.price) && u.price) itemDocs.push(Object.assign({}, u.item, { price: u.price }));
+  }
+  for (const c of p.create) {
+    /* 商品のIDはここで決める。棚卸から参照するため */
+    const id = uid();
+    itemDocs.push({
+      id: id, name: c.name, store: S.store, category: guessCategory(c.supplier), unit: "個",
+      minQty: 0, parQty: 0, cost: 0, price: c.price, supplier: c.supplier,
+      note: "", archived: false, createdAt: at
+    });
+    if (c.qty !== 0) countDocs.push({ itemId: id, store: S.store, qty: c.qty, at: at, memo: "POSの在庫表から取り込み", by: S.who });
+  }
+
+  const total = itemDocs.length + countDocs.length;
+  let done = 0;
+  const label = n => { done = n; if (go) go.textContent = "取り込み中… " + n + "/" + total; };
+  label(0);
   try {
-    for (const u of p.update) {
-      const c = S.lastCount[u.item.id];
-      await put("counts", { id: c ? c.id : undefined, itemId: u.item.id, store: u.item.store, qty: u.to, at: at, memo: "POSの在庫表から取り込み", by: S.who });
-      if (!num(u.item.price) && u.price) await put("items", Object.assign({}, u.item, { price: u.price }));
-      label(++n);
-    }
-    for (const c of p.create) {
-      const id = await put("items", {
-        name: c.name, store: S.store, category: guessCategory(c.supplier), unit: "個",
-        minQty: 0, parQty: 0, cost: 0, price: c.price, supplier: c.supplier,
-        note: "", archived: false, createdAt: at
-      });
-      if (c.qty !== 0) await put("counts", { itemId: id, store: S.store, qty: c.qty, at: at, memo: "POSの在庫表から取り込み", by: S.who });
-      label(++n);
-    }
+    /* 商品を先に入れる。途中で止まっても、商品の無い棚卸が残らないようにするため */
+    await putMany("items", itemDocs, n => label(n));
+    await putMany("counts", countDocs, n => label(itemDocs.length + n));
   } catch (e) {
-    closeModal(); toast("途中で失敗しました: " + (e && e.code ? e.code : "エラー")); apply(); return;
+    closeModal();
+    apply();
+    toast("途中で失敗しました（" + done + "/" + total + " 件まで保存）。もう一度取り込むと続きから入ります");
+    return;
   }
   closeModal();
   toast("取り込みました（在庫 " + p.update.length + "件・新規 " + p.create.length + "件）");
@@ -1649,8 +1828,11 @@ document.addEventListener("click", async (e) => {
     const v = $("#akKey", modalEl).value.trim();
     if (!v) return;
     APPKEY = v;
-    try { await reloadAll(); LS.set("sb.key", v); closeModal(); }
-    catch (e) { APPKEY = ""; toast("合言葉が違うようです"); }
+    try {
+      if (!await sbKeyOk()) { APPKEY = ""; toast("合言葉が違うようです"); return; }
+      await reloadAll(); LS.set("sb.key", v); closeModal();
+    }
+    catch (e) { APPKEY = ""; toast(e && e.message === "BADKEY" ? "合言葉が違うようです" : "つながりませんでした"); }
     return;
   }
   if (act === "doExportPos") { await runExportPos(); return; }
@@ -1705,12 +1887,25 @@ document.addEventListener("click", async (e) => {
 
   if (act === "copyItem") {
     const it = itemById(id); if (!it) return;
-    const other = realStores().find(s => s.id !== it.store);
-    if (!other) { toast("コピー先の店舗がありません"); return; }
-    const c = Object.assign({}, it);
-    delete c.id; delete c._qty; c.store = other.id; c.createdAt = nowISO();
-    await put("items", c);
-    closeModal(); toast(other.name + " にコピーしました");
+    const others = realStores().filter(s => s.id !== it.store);
+    if (!others.length) { toast("コピー先の店舗がありません"); return; }
+    /* お店が3つ以上あるときは、どこへコピーするか選んでもらう */
+    if (others.length === 1) { await copyItemTo(it, others[0]); return; }
+    openModal("他店にコピー",
+      '<p class="muted">' + esc(it.name) + " を、どのお店にコピーしますか。</p>" +
+      '<label class="f">コピー先<select id="cpStore">' +
+      others.map(s => '<option value="' + esc(s.id) + '">' + esc(s.name) + "</option>").join("") +
+      "</select></label>" +
+      '<p class="muted">選んだお店の商品リストに、同じ内容で新しく登録します。在庫数は0から始まります。</p>',
+      '<button class="btn" data-act="closeModal">やめる</button>' +
+      '<button class="btn primary" data-act="doCopyItem" data-id="' + esc(it.id) + '">コピーする</button>');
+    return;
+  }
+  if (act === "doCopyItem") {
+    const it = itemById(id); if (!it) return;
+    const to = realStores().find(s => s.id === $("#cpStore", modalEl).value);
+    if (!to) return;
+    await copyItemTo(it, to);
     return;
   }
 
@@ -1731,19 +1926,31 @@ document.addEventListener("click", async (e) => {
     const prune = $("#prune") && $("#prune").checked;
     const at = nowISO();
     let diffCount = 0, pruned = 0;
+    /* 帳簿の数を先に全部読み取ってから、まとめて保存する。
+       1件ずつ送ると入力した件数ぶんの往復になるため */
+    const docs = [];
     for (const inp of inputs) {
       const itemId = inp.dataset.count, it = itemById(itemId);
       if (!it) continue;
-      const q = num(inp.value);
-      if (q !== stockOf(it)) diffCount++;
+      const q = num(inp.value), sys = stockOf(it);
+      if (q !== sys) diffCount++;
       const noteEl = document.querySelector('[data-note="' + itemId + '"]');
-      const note = q !== stockOf(it) && noteEl ? noteEl.value.trim() : "";
-      await put("counts", { itemId: itemId, store: it.store, qty: q, systemQty: stockOf(it), note: note, at: at, memo: "棚卸", by: S.who });
-      // 同じ商品の古い棚卸は数に影響しないので、直近3件だけ残す
-      const olds = S.counts.filter(c => c.itemId === itemId).sort((a, b) => String(b.at).localeCompare(String(a.at))).slice(3);
+      const note = q !== sys && noteEl ? noteEl.value.trim() : "";
+      docs.push({ itemId: itemId, store: it.store, qty: q, systemQty: sys, note: note, at: at, memo: "棚卸", by: S.who });
+    }
+    try {
+      await putMany("counts", docs, n => { b.textContent = "保存中… " + n + "/" + docs.length; });
+    } catch (e) {
+      SAVING = false; b.disabled = false; b.textContent = "棚卸を保存";
+      apply(); toast("途中で失敗しました。入力は残っているので、もう一度押してください");
+      return;
+    }
+    // 同じ商品の古い棚卸は数に影響しないので、直近3件だけ残す
+    for (const d of docs) {
+      const olds = S.counts.filter(c => c.itemId === d.itemId).sort((a, b) => String(b.at).localeCompare(String(a.at))).slice(3);
       for (const o of olds) await del("counts", o.id);
       if (prune) {
-        for (const m of S.moves.filter(m => m.itemId === itemId && String(m.at) <= at)) { await del("moves", m.id); pruned++; }
+        for (const m of S.moves.filter(m => m.itemId === d.itemId && String(m.at) <= at)) { await del("moves", m.id); pruned++; }
       }
     }
     clearDraft();
@@ -1756,14 +1963,63 @@ document.addEventListener("click", async (e) => {
 
   if (act === "saveWho") { S.who = $("#who").value.trim(); LS.set("sb.who", S.who); toast("保存しました"); return; }
   if (act === "saveStores") {
-    const next = S.settings.stores.map((s, n) => {
-      const el = document.querySelector('[data-store-name="' + n + '"]');
-      const sh = document.querySelector('[data-store-show="' + n + '"]');
-      return { id: s.id, name: el && el.value.trim() ? el.value.trim() : s.name, hidden: sh ? !sh.checked : !!s.hidden, chain: !!s.chain };
-    });
+    const next = readStoreForm();
     if (!next.some(s => !s.hidden)) { toast("少なくとも1つは「上に出す」にしてください"); return; }
+    const renamed = [];
+    next.forEach((s, n) => {
+      const o = S.settings.stores[n];
+      if (o && o.name !== s.name) renamed.push(o.name + " → " + s.name);
+    });
+    if (renamed.length && !await askConfirm(
+      "店舗の名前を変えます。" + renamed.join("、") + "。この名前は全員の画面に出ます。", "変える")) return;
     S.settings.stores = next;
     await saveSettings(); toast("保存しました"); apply(); return;
+  }
+  if (act === "addStore") {
+    const nm = $("#newStore").value.trim();
+    if (!nm) { toast("店舗名を入れてください"); return; }
+    if (S.settings.stores.some(s => s.name === nm)) { toast("同じ名前の店舗があります"); return; }
+    const pos = $("#newStorePos") ? $("#newStorePos").value.trim() : "";
+    const list = readStoreForm();
+    const rec = { id: newStoreId(), name: nm, hidden: false, chain: false, posName: pos };
+    const at = list.findIndex(s => s.chain);   /* 「全店」はいちばん後ろのままにする */
+    if (at < 0) list.push(rec); else list.splice(at, 0, rec);
+    S.settings.stores = list;
+    await saveSettings();
+    toast(nm + " を追加しました");
+    apply(); return;
+  }
+  if (act === "moveStore") {
+    const n = parseInt(b.dataset.n, 10), to = n + parseInt(b.dataset.dir, 10);
+    const list = readStoreForm();
+    if (!(n >= 0 && n < list.length && to >= 0 && to < list.length)) return;
+    const t = list[n]; list[n] = list[to]; list[to] = t;
+    S.settings.stores = list;
+    await saveSettings(); apply(); return;
+  }
+  if (act === "delStore") {
+    const s = S.settings.stores.find(x => x.id === id);
+    if (!s || s.chain) return;
+    const d = storeDataCount(s.id);
+    if (d.items + d.counts + d.moves) {
+      openModal(s.name + " は消せません",
+        '<p class="muted">' + esc(s.name) + " には、商品 <b>" + d.items + "</b> 件・棚卸 <b>" + d.counts + "</b> 件" +
+        (d.moves ? "・入出庫 <b>" + d.moves + "</b> 件" : "") + " の記録があります。" +
+        "記録を残したまま店舗を消すと、その数字が見えなくなります。<b>先に商品を消してください。</b></p>" +
+        '<p class="muted">「商品」タブで ' + esc(s.name) + " に切り替えて、1件ずつ「編集」→「削除」で消せます。</p>",
+        '<button class="btn primary" data-act="closeModal">閉じる</button>');
+      return;
+    }
+    if (!await askConfirm(s.name + " を店舗の一覧から消します。元に戻せません。", "消す", true)) return;
+    const list = readStoreForm().filter(x => x.id !== s.id);
+    if (!list.some(x => !x.chain)) { toast("お店が1つも無くなるので消せません"); return; }
+    if (!list.some(x => !x.hidden)) list.forEach(x => { x.hidden = false; });
+    S.settings.stores = list;
+    if (S.store === s.id) {
+      S.store = (list.find(x => !x.chain) || list[0]).id;
+      LS.set("sb.store", S.store);
+    }
+    await saveSettings(); toast("消しました"); apply(); return;
   }
   if (act === "addCat") {
     const v = $("#newCat").value.trim(); if (!v) return;
