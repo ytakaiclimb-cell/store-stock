@@ -52,11 +52,14 @@ jobs:
       - name: 実行した日を記録する
         # GitHub は60日間なにも動きがないリポジトリの定期実行を止めてしまう。
         # 日付だけのファイルを更新して、この仕組み自体が止まらないようにする。
+        # 記録は keepalive という別のブランチに置く（main を触ると
+        # そのたびにサイトが再公開されてしまうため）。
         run: |
           set -euo pipefail
-          date -u '+%Y-%m-%d %H:%M UTC' > .keepalive
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -q -B keepalive
+          date -u '+%Y-%m-%d %H:%M UTC' > .keepalive
           git add .keepalive
-          git commit -m "Supabase の生存確認（自動）" || exit 0
-          git push
+          git commit -q -m "Supabase の生存確認（自動）"
+          git push -q -f origin keepalive
