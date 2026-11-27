@@ -196,6 +196,15 @@ tfoot td{font-weight:700;background:var(--surface-2);border-top:1px solid var(--
 .why .lb{font-size:11.5px;color:var(--warn);font-weight:600;white-space:nowrap}
 .why select{width:auto;min-width:132px;font-size:13px;padding:6px 8px}
 .why input{flex:1;min-width:150px;font-size:13px;padding:6px 9px}
+/* 数えながら押すボタン。スマホの指で押せる大きさにする */
+.cact{display:flex;gap:6px;padding:0 12px 10px}
+.cact button{border:1px solid var(--line-2);background:var(--surface-2);border-radius:999px;min-height:42px;padding:0 12px;font-size:14px;font-weight:600;color:var(--ink-2);cursor:pointer;line-height:1}
+.cact button:hover{background:var(--surface-3);color:var(--ink)}
+.cact .book{flex:1}
+.cact .step{width:58px;font-family:var(--mono);font-size:17px}
+/* 入力の進みぐあい。打つたびに文字だけ書き換える（画面は作り直さない） */
+.prog{margin-top:10px;font-size:13px;color:var(--ink-2)}
+.prog b{font-family:var(--mono);font-size:15px;color:var(--ink)}
 
 /* ---------- modal ---------- */
 .modal{position:fixed;inset:0;z-index:60;background:rgba(10,18,17,.45);display:grid;place-items:end center;padding:0}
@@ -335,7 +344,7 @@ const S = {
   chain: [], chainAt: "", posref: {}, posrefList: [], posrefLoose: {}, files: [],
   store: LS.get("sb.store") || "funabashi",
   tab: "stock",
-  q: "", cat: "", filter: "active", countAll: false, countSort: LS.get("sb.countSort") || "cat",
+  q: "", cat: "", filter: "active", countAll: false, countTodo: false, countSort: LS.get("sb.countSort") || "cat",
   posPer: LS.get("sb.posPer") || 100,
   who: LS.get("sb.who") || "",
   stock: {}, lastCount: {}
@@ -555,28 +564,55 @@ function readDraft() {
   return DRAFT;
 }
 function saveDraft() {
-  const m = {};
-  document.querySelectorAll("[data-count]").forEach(i => {
+  const inputs = document.querySelectorAll("[data-count]");
+  /* 棚卸の画面が出ていないときは下書きに触らない（タブを切り替えた直後に消さないため） */
+  if (!inputs.length) return readDraft();
+  /* 画面に出ている商品だけ書き換える。カテゴリで絞っているときに、
+     隠れている商品の入力を消さないため */
+  const m = Object.assign({}, readDraft());
+  inputs.forEach(i => {
     if (i.value !== "") (m[i.dataset.count] = m[i.dataset.count] || {}).qty = i.value;
+    else delete m[i.dataset.count];
   });
   document.querySelectorAll("[data-note]").forEach(i => {
-    if (i.value !== "" && m[i.dataset.note]) m[i.dataset.note].note = i.value;
+    const e = m[i.dataset.note];
+    if (!e) return;
+    if (i.value !== "") e.note = i.value; else delete e.note;
   });
   DRAFT = m;
   LS.set(draftKey(), JSON.stringify(m));
   return m;
 }
 function clearDraft() { DRAFT = {}; LS.set(draftKey(), "{}"); }
+/* 保存できた商品だけ下書きから外す（画面に出ていない入力を消さないため） */
+function dropDraftFor(ids) {
+  const m = readDraft();
+  ids.forEach(id => { delete m[id]; });
+  DRAFT = m;
+  LS.set(draftKey(), JSON.stringify(m));
+}
+/* 画面を作り直す前に、打ったばかりの値を下書きへ書き出す（400ms待ちの取りこぼしを防ぐ） */
+function flushDraft() {
+  if (S.tab !== "count" || isChain()) return;
+  clearTimeout(draftTimer);
+  saveDraft();
+}
+let RESTORING = false;
 function restoreDraft() {
   const m = readDraft();
-  Object.keys(m).forEach(id => {
-    const q = document.querySelector('[data-count="' + id + '"]');
-    if (q && m[id].qty != null) { q.value = m[id].qty; q.dispatchEvent(new Event("input", { bubbles: true })); }
-    const n = document.querySelector('[data-note="' + id + '"]');
-    if (n && m[id].note != null) n.value = m[id].note;
-  });
+  RESTORING = true;   /* 復元の1件ごとに進捗を数え直さないように */
+  try {
+    Object.keys(m).forEach(id => {
+      const q = document.querySelector('[data-count="' + id + '"]');
+      if (q && m[id].qty != null) { q.value = m[id].qty; q.dispatchEvent(new Event("input", { bubbles: true })); }
+      const n = document.querySelector('[data-note="' + id + '"]');
+      if (n && m[id].note != null) n.value = m[id].note;
+    });
+  } finally { RESTORING = false; }
 }
 const draftCount = () => Object.keys(readDraft()).length;
+/* その商品を入力済みとみなすか。下書きに数字（0 も含む）が入っていれば入力済み */
+const draftDone = (m, id) => !!(m[id] && m[id].qty != null && m[id].qty !== "");
 
 /* 入力中は読み直さない（打った数字が消えるため） */
 const refresh = () => {
@@ -714,7 +750,7 @@ function render() {
     ? { stock: viewChain, items: viewChain, move: chainNote, count: chainNote, order: chainNote, settings: viewSettings }
     : { stock: viewStock, move: viewMove, count: viewCount, order: viewOrder, items: viewItems, settings: viewSettings };
   v.innerHTML = (views[S.tab] || views.stock)();
-  if (S.tab === "count" && !isChain()) { restoreDraft(); updateDraftNote(); }
+  if (S.tab === "count" && !isChain()) { restoreDraft(); updateDraftNote(); updateProgress(); }
 }
 
 /* ---------- 在庫 ---------- */
@@ -916,14 +952,24 @@ function viewCount() {
   const last = Object.values(S.lastCount).filter(c => c.store === S.store)
     .sort((a, b) => String(b.at).localeCompare(String(a.at)))[0];
 
+  /* 「未入力だけ表示」は、入力済みの行を画面から取り除くのではなく隠すだけ。
+     取り除くと、保存と下書きがその入力を見失うため */
+  const draft = readDraft();
+  const todo = list.filter(it => !draftDone(draft, it.id)).length;
+
   const rows = list.map(it =>
-    '<div class="ctw">' +
+    '<div class="ctw"' + (S.countTodo && draftDone(draft, it.id) ? " hidden" : "") + ">" +
     '<div class="ct" data-count-row="' + esc(it.id) + '">' +
     "<div><div style=\"font-weight:600;font-size:14px\">" + esc(it.name) + "</div>" +
     '<div class="muted">' + esc(it.category || "") + " / " + esc(it.unit || "個") + "</div></div>" +
     '<div class="theo">' + esc(fmt(stockOf(it))) + '<div class="muted" style="font-size:11px">帳簿</div></div>' +
     '<div><input type="number" inputmode="decimal" step="any" data-count="' + esc(it.id) + '" placeholder="実数" aria-label="' + esc(it.name) + 'の実数">' +
     '<div class="diff" data-diff="' + esc(it.id) + '"></div></div>' +
+    "</div>" +
+    '<div class="cact">' +
+    '<button class="book" data-act="asBook" data-id="' + esc(it.id) + '" aria-label="' + esc(it.name) + 'を帳簿どおりにする">帳簿どおり</button>' +
+    '<button class="step" data-act="countDown" data-id="' + esc(it.id) + '" aria-label="' + esc(it.name) + 'を1減らす">−1</button>' +
+    '<button class="step" data-act="countUp" data-id="' + esc(it.id) + '" aria-label="' + esc(it.name) + 'を1増やす">＋1</button>' +
     "</div>" +
     '<div class="why" data-why="' + esc(it.id) + '">' +
     '<span class="lb">ズレの理由</span>' +
@@ -941,15 +987,20 @@ function viewCount() {
     '<button class="chip" data-act="cat" data-id="" aria-pressed="' + (S.cat === "") + '">全カテゴリ</button>' +
     cats.map(c => '<button class="chip" data-act="cat" data-id="' + esc(c) + '" aria-pressed="' + (S.cat === c) + '">' + esc(c) + "</button>").join("") +
     '<button class="chip" data-act="countAll" aria-pressed="' + S.countAll + '">未使用の商品も出す</button>' +
+    '<button class="chip" data-act="countTodo" aria-pressed="' + S.countTodo + '">未入力だけ表示</button>' +
     "</div>" +
     '<div class="row" style="margin-top:10px">' +
     '<label class="f" style="flex-direction:row;align-items:center;gap:8px">並び順' +
     '<select id="countSort" style="width:auto;min-width:190px">' +
     COUNT_SORTS.map(s => '<option value="' + s[0] + '"' + (S.countSort === s[0] ? " selected" : "") + ">" + esc(s[1]) + "</option>").join("") +
     "</select></label>" +
-    "</div></div>" +
-    '<div class="sec-head"><h2>' + esc(storeName(S.store)) + " " + (S.cat ? esc(S.cat) : "全品") + "</h2><span class=\"note\">" + list.length + " 件</span></div>" +
-    (list.length ? '<div class="list"><div class="ct" style="background:var(--surface-2)"><div class="muted">商品</div><div class="th">帳簿</div><div class="th">実数</div></div>' + rows + "</div>" : '<div class="empty">商品がありません。</div>') +
+    "</div>" +
+    '<p class="prog" data-prog></p>' +
+    "</div>" +
+    '<div class="sec-head"><h2>' + esc(storeName(S.store)) + " " + (S.cat ? esc(S.cat) : "全品") + "</h2><span class=\"note\">" +
+    (S.countTodo ? "未入力 " + todo + " 件を表示中 / 全 " + list.length + " 件" : list.length + " 件") + "</span></div>" +
+    (S.countTodo && list.length && !todo ? '<div class="empty">未入力の商品はありません。</div>' : "") +
+    (list.length ? '<div class="list"' + (S.countTodo && !todo ? " hidden" : "") + '><div class="ct" style="background:var(--surface-2)"><div class="muted">商品</div><div class="th">帳簿</div><div class="th">実数</div></div>' + rows + "</div>" : '<div class="empty">商品がありません。</div>') +
     '<div class="card" style="margin-top:14px">' +
     '<p class="muted" data-draft-note style="margin-bottom:10px"></p>' +
     '<label class="row" style="gap:8px;font-size:13px;cursor:pointer"><input type="checkbox" id="prune" style="width:auto"> 棚卸より前の入出庫の記録を消す（在庫数は変わりません。保存できる件数を節約できます）</label>' +
@@ -1817,11 +1868,30 @@ document.addEventListener("click", async (e) => {
   if (!b) return;
   const act = b.dataset.act, id = b.dataset.id;
 
-  if (act === "store") { S.store = id; DRAFT = null; LS.set("sb.store", id); apply(); if (id === "chain") ensureChain().catch(e => toast(e.message)); return; }
-  if (act === "tab") { S.tab = id; apply(); if (id === "settings") ensureFiles().catch(() => {}); return; }
-  if (act === "cat") { S.cat = id; apply(); return; }
+  /* 棚卸の画面を作り直す操作は、先に下書きへ書き出す（打ったばかりの値を落とさないため） */
+  if (act === "store") { flushDraft(); S.store = id; DRAFT = null; LS.set("sb.store", id); apply(); if (id === "chain") ensureChain().catch(e => toast(e.message)); return; }
+  if (act === "tab") { flushDraft(); S.tab = id; apply(); if (id === "settings") ensureFiles().catch(() => {}); return; }
+  if (act === "cat") { flushDraft(); S.cat = id; apply(); return; }
   if (act === "filter") { S.filter = id; apply(); return; }
-  if (act === "countAll") { S.countAll = !S.countAll; apply(); return; }
+  if (act === "countAll") { flushDraft(); S.countAll = !S.countAll; apply(); return; }
+  if (act === "countTodo") { flushDraft(); S.countTodo = !S.countTodo; apply(); return; }
+  /* 1商品ずつ数えるボタン。値を入れたら必ず input を通して、
+     ズレの表示・理由欄・下書きが今までと同じ経路で動くようにする */
+  if (act === "asBook" || act === "countUp" || act === "countDown") {
+    const inp = document.querySelector('[data-count="' + id + '"]');
+    if (!inp) return;
+    if (act === "asBook") {
+      const it = itemById(id);
+      if (!it) return;
+      setCountValue(inp, stockOf(it));   /* 帳簿が0でも0を入れる（空欄とは意味が違う） */
+      return;
+    }
+    if (act === "countUp") { setCountValue(inp, (inp.value === "" ? 0 : num(inp.value)) + 1); return; }
+    /* −1 は、実際に数えている最中の数なのでマイナスにしない。手入力でのマイナスは今までどおり */
+    if (inp.value === "") { toast("先に数を入れるか ＋1 を押してください"); return; }
+    setCountValue(inp, Math.max(0, num(inp.value) - 1));
+    return;
+  }
   if (act === "dropDraft") {
     if (!await askConfirm("入力中の " + draftCount() + " 件を捨てます。保存していないので元に戻せません。", "捨てる", true)) return;
     clearDraft(); apply(); toast("入力を捨てました");
@@ -1991,7 +2061,8 @@ document.addEventListener("click", async (e) => {
         for (const m of S.moves.filter(m => m.itemId === d.itemId && String(m.at) <= at)) { await del("moves", m.id); pruned++; }
       }
     }
-    clearDraft();
+    /* 保存できた商品だけ下書きから外す。カテゴリで絞っていて画面に出ていなかった入力は残す */
+    dropDraftFor(docs.map(d => d.itemId));
     SAVING = false;
     toast("棚卸を保存しました（" + inputs.length + "件・ズレ " + diffCount + "件" + (pruned ? " / 記録 " + pruned + "件を整理" : "") + "）");
     apply();
@@ -2126,11 +2197,29 @@ function updateDraftNote() {
       ' <button class="btn ghost sm" data-act="dropDraft">入力を捨てる</button>'
     : "実数を入れると、この端末に自動で残ります。画面を閉じても消えません。";
 }
+/* 「◯件中 ◯件 入力済み」の表示だけ、画面を作り直さずに書き換える。
+   数えるのは画面にある入力欄（隠れている行も含む）。描画の直後は restoreDraft が
+   下書きの値を入れ終わっているので、ここは入力欄を見れば足りる */
+function updateProgress() {
+  const el = document.querySelector("[data-prog]");
+  if (!el) return;
+  let total = 0, done = 0;
+  document.querySelectorAll("[data-count]").forEach(i => { total++; if (i.value !== "") done++; });
+  el.innerHTML = total
+    ? total + "件中 <b>" + done + "</b>件 入力済み／あと <b>" + (total - done) + "</b>件"
+    : "";
+}
+/* ボタンから値を入れるときも、手で打ったときと同じ経路を通す */
+function setCountValue(inp, v) {
+  inp.value = String(v);
+  inp.dispatchEvent(new Event("input", { bubbles: true }));
+}
 
 document.addEventListener("input", e => {
   if (e.target.id === "q") { S.q = e.target.value; const p = document.activeElement; recompute(); render(); const n = $("#q"); if (n && p && p.id === "q") { n.focus(); n.setSelectionRange(n.value.length, n.value.length); } return; }
   if (e.target.dataset && (e.target.dataset.count || e.target.dataset.note)) scheduleDraftSave();
   if (e.target.dataset && e.target.dataset.count) {
+    if (!RESTORING) updateProgress();   /* 復元中は1件ごとに数え直さない（最後に1回だけ） */
     const it = itemById(e.target.dataset.count);
     const d = document.querySelector('[data-diff="' + e.target.dataset.count + '"]');
     if (!it || !d) return;
@@ -2150,6 +2239,7 @@ document.addEventListener("input", e => {
 document.addEventListener("change", async e => {
   if (e.target.id === "posPer") { S.posPer = num(e.target.value) || 100; LS.set("sb.posPer", String(S.posPer)); posEntryModal(); return; }
   if (e.target.id === "countSort") {
+    flushDraft();
     S.countSort = e.target.value;
     LS.set("sb.countSort", S.countSort);
     if (S.countSort === "pos" && !S.posrefList.length) {
