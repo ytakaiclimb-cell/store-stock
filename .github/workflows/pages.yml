@@ -5,6 +5,9 @@ name: Deploy to GitHub Pages
 on:
   push:
     branches: [main]
+    # 生存確認の自動コミット（.keepalive だけの更新）では公開しなおさない
+    paths-ignore:
+      - ".keepalive"
   workflow_dispatch:
 
 permissions:

@@ -1,0 +1,62 @@
+name: Supabase を眠らせない
+
+# 無料プランの Supabase は、1週間ほど誰も使わないとデータベースを休止させる。
+# 休止すると「アプリの画面は開けるのに在庫が表示されない」状態になるため、
+# 週2回（月・木）だけ軽くアクセスして、起きている状態を保つ。
+#
+# 合言葉は使わない。合言葉なしのアクセスでも 0件が返るだけで
+# データベースへの問い合わせ自体は実行されるので、休止防止には足りる。
+# （合言葉は公開リポジトリに置けないため、この作り方にしている）
+on:
+  schedule:
+    # 日本時間の月曜・木曜 朝9時（UTC では日曜・水曜の 0時）
+    - cron: "0 0 * * 0,3"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: keepalive
+  cancel-in-progress: false
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Supabase にアクセスする
+        run: |
+          set -euo pipefail
+          # 接続先と anon キーは index.html から読む（書く場所を1つにするため）
+          URL=$(grep -oP 'SB_URL\s*=\s*"\K[^"]+' index.html)
+          KEY=$(grep -oP 'SB_ANON\s*=\s*"\K[^"]+' index.html)
+          echo "接続先: $URL"
+
+          # 復帰直後は応答までに時間がかかることがあるので、少し待ちながら試す
+          for i in $(seq 1 10); do
+            CODE=$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 \
+              -H "apikey: $KEY" -H "Authorization: Bearer $KEY" \
+              "$URL/rest/v1/stock_docs?select=id&limit=1" || echo 000)
+            echo "$i 回目: HTTP $CODE"
+            if [ "$CODE" = "200" ]; then
+              echo "起きています"
+              exit 0
+            fi
+            sleep 30
+          done
+          echo "::error::Supabase が応答しません。休止しているか、設定が変わった可能性があります。"
+          exit 1
+
+      - name: 実行した日を記録する
+        # GitHub は60日間なにも動きがないリポジトリの定期実行を止めてしまう。
+        # 日付だけのファイルを更新して、この仕組み自体が止まらないようにする。
+        run: |
+          set -euo pipefail
+          date -u '+%Y-%m-%d %H:%M UTC' > .keepalive
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add .keepalive
+          git commit -m "Supabase の生存確認（自動）" || exit 0
+          git push
