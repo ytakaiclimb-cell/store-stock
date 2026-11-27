@@ -341,7 +341,8 @@ const S = {
   ready: false, sample: false, cloud: false,
   items: [], moves: [], counts: [],
   settings: { stores: DEFAULT_STORES, categories: DEFAULT_CATS },
-  chain: [], chainAt: "", posref: {}, posrefList: [], posrefLoose: {}, files: [],
+  chain: [], chainAt: "", chainDocIds: [],
+  posref: {}, posrefList: [], posrefLoose: {}, posrefAt: "", posrefDocIds: [], files: [],
   store: LS.get("sb.store") || "funabashi",
   tab: "stock",
   q: "", cat: "", filter: "active", countAll: false, countTodo: false, countSort: LS.get("sb.countSort") || "cat",
@@ -492,6 +493,7 @@ async function ensureChain() {
   if (S.chain.length) return;
   const parts = (await sbSelect("chain")).sort((x, y) => num(x.seq) - num(y.seq));
   let rows = [];
+  S.chainDocIds = parts.map(p => p.id);
   for (const p of parts) { if (Array.isArray(p.rows)) rows = rows.concat(p.rows); if (p.at) S.chainAt = p.at; }
   S.chain = rows; apply();
 }
@@ -505,6 +507,8 @@ async function ensurePosref() {
   if (S.posrefList.length) return;
   const parts = (await sbSelect("posref")).sort((x, y) => num(x.seq) - num(y.seq));
   const m = {}, list = [];
+  S.posrefDocIds = parts.map(p => p.id);
+  for (const p of parts) { if (p.at) S.posrefAt = p.at; }
   for (const p of parts) if (Array.isArray(p.rows)) for (const r of p.rows) { m[normName(r[0])] = r; list.push(r); }
   S.posref = m; S.posrefList = list;
   S.posrefLoose = uniqueBy(list, r => looseKey(r[0]));
@@ -822,7 +826,8 @@ function chainRows() {
 function viewChain() {
   if (!S.chain.length) {
     return '<div class="card"><h2 style="font-size:15px">全店</h2>' +
-      '<div class="empty">全店のデータがまだ入っていません。</div></div>';
+      '<div class="empty">全店のデータがまだ入っていません。</div>' +
+      '<div class="row" style="margin-top:12px"><button class="btn primary" data-act="importChain">POSの一覧を取り込む</button></div></div>';
   }
   const all = S.chain;
   const hit = chainRows();
@@ -840,7 +845,8 @@ function viewChain() {
 
   const controls = '<div class="row" style="margin-top:14px">' +
     '<input type="text" id="q" placeholder="商品名・ブランドで探す" value="' + esc(S.q) + '" style="flex:1;min-width:180px">' +
-    '<button class="btn" data-act="csvChain">CSVで書き出す</button></div>' +
+    '<button class="btn" data-act="csvChain">CSVで書き出す</button>' +
+    '<button class="btn primary" data-act="importChain">POSの一覧を取り込む</button></div>' +
     '<div class="chips" style="margin-top:8px">' +
     '<button class="chip" data-act="cat" data-id="" aria-pressed="' + (S.cat === "") + '">全カテゴリ</button>' +
     cats.map(c => '<button class="chip" data-act="cat" data-id="' + esc(c) + '" aria-pressed="' + (S.cat === c) + '">' + esc(c) + "</button>").join("") +
@@ -1529,6 +1535,15 @@ const posPer = () => num(S.posPer) || 100;
 const posNo = r => r.order >= 1e9 ? null : r.order + 1;
 const posPage = r => r.order >= 1e9 ? null : Math.floor(r.order / posPer()) + 1;
 
+/* 番号がいつのPOSの一覧から出ているかを必ず見せる。古いと番号がずれるため */
+function posrefNote() {
+  if (!S.posrefList.length) return "<b>番号の基準がまだありません。</b>全店タブの「POSの一覧を取り込む」で、POSの棚卸リストを取り込んでください。";
+  return "番号の基準: <b>" + esc(mdLabel(S.posrefAt)) + "の棚卸リスト（" + fmt(S.posrefList.length) + "件）</b>" +
+    "。POSの商品が増えていたら、全店タブの「POSの一覧を取り込む」で新しい棚卸リストを入れ直してください。";
+}
+const posrefNoteText = () => S.posrefList.length
+  ? "※ 番号の基準: " + mdLabel(S.posrefAt) + "の棚卸リスト（" + fmt(S.posrefList.length) + "件）"
+  : "※ 番号の基準がまだありません（全店タブでPOSの棚卸リストを取り込んでください）";
 function posEntryText() {
   const ses = countSessions()[0];
   const rows = posEntryRows();
@@ -1541,7 +1556,8 @@ function posEntryText() {
     lines.push((posNo(r) ? "No." + posNo(r) : "No.?") + "　" + r.name + "　実数 " + fmt(r.qty) + "　備考 " + r.note);
   });
   lines.push("", "※ ここに無い商品は入力不要（空欄のままでPOSの数字が確定します）",
-    "※ 番号とページは取り込んだPOSの一覧から計算した目安です。商品名で確かめてください");
+    "※ 番号とページは取り込んだPOSの一覧から計算した目安です。商品名で確かめてください",
+    posrefNoteText());
   return lines.join("\n");
 }
 function posEntryModal() {
@@ -1581,6 +1597,7 @@ function posEntryModal() {
         '<td class="w">' + esc(r.note) + "</td></tr>";
     }).join("") +
     "</tbody></table></div>" +
+    '<p class="muted">' + posrefNote() + "</p>" +
     '<p class="muted">番号とページは、取り込んだPOSの一覧から計算した<b>目安</b>です。' +
     "POSの一覧に商品が増えていると少しずれます。商品名で確かめてください。</p>";
   openModal("POSに打つ一覧", body,
@@ -1862,6 +1879,249 @@ async function runImport() {
   apply();
 }
 
+/* ---------- 全店：POSの一覧を取り込む ----------
+   POS から書き出せる CSV は3種類ある。どれを入れられても見出しで見分ける。
+   - 棚卸リスト        → 番号とページの基準（posref）。「POSに打つ一覧」の No. はこれで決まる
+   - 全店の商品在庫表  → 全店タブの数字（chain）
+   - 店舗の商品在庫表  → ここでは扱わない。お店のタブで取り込むよう案内する
+   POSの出し口によってタイトル行があったりなかったり、列が増えたりするので、
+   タイトル行や列の位置では判別しない。必ず見出しの名前で探す。 */
+const POSREF_PER = 900;   /* 基準は900件ずつ1ドキュメント（既存と同じ） */
+const CHAIN_PER = 500;    /* 全店は500件ずつ1ドキュメント（既存と同じ） */
+const POS_CSV_COLS = {
+  name: ["商品名", "品名"],
+  group: ["商品グループ"],
+  sys: ["システム在庫数"],
+  theory: ["在庫数(理論)", "在庫数（理論）"],
+  supplier: ["仕入先", "取引先"],
+  sold: ["店販販売・業務消費数", "店販販売数"],
+  value: ["在庫金額"]
+};
+function posCsvKind(rows) {
+  for (let r = 0; r < Math.min(rows.length, 6); r++) {
+    const cells = rows[r].map(c => String(c == null ? "" : c).trim());
+    const idx = {};
+    for (const key of Object.keys(POS_CSV_COLS)) {
+      idx[key] = -1;
+      for (const nm of POS_CSV_COLS[key]) { const i = cells.indexOf(nm); if (i >= 0) { idx[key] = i; break; } }
+    }
+    if (idx.name < 0) continue;
+    /* 棚卸リスト。商品グループとシステム在庫数があるのはこれだけ */
+    if (idx.group >= 0 && idx.sys >= 0) return { kind: "stocktake", header: r, idx: idx };
+    /* 商品在庫表。仕入先の列があるのは店舗ぶん、無いのが全店ぶん */
+    if (idx.theory >= 0) return { kind: idx.supplier >= 0 ? "store" : "chain", header: r, idx: idx };
+  }
+  return { kind: "unknown" };
+}
+/* タイトル行の「作成日:2026/9/25」を基準の日付として読む。無ければ空 */
+function posTitleDate(rows, header) {
+  for (let r = 0; r < header; r++) {
+    const m = /作成日[:：]\s*(\d{4})[\/年-](\d{1,2})[\/月-](\d{1,2})/.exec(rows[r].join(" "));
+    if (m) return new Date(+m[1], +m[2] - 1, +m[3]).toISOString();
+  }
+  return "";
+}
+const mdLabel = iso => { const d = new Date(iso); return isNaN(d) ? "-" : (d.getMonth() + 1) + "月" + d.getDate() + "日"; };
+/* POSの商品名は「商品名 /ブランド」で統一されている。最後の / より後ろをブランドとみなす */
+function brandOf(name) { const i = String(name).lastIndexOf("/"); return i < 0 ? "" : String(name).slice(i + 1).trim(); }
+/* 全店に初めて出てきた商品の分類。すでにある商品は前の分類をそのまま引き継ぐので、
+   ここを通るのは毎回ごく少数 */
+const CHAIN_GUESS = [
+  [/テーピング|テープ/, "テーピング", "巻"],
+  [/ソックス|ｿｯｸｽ/, "ウェア", "足"],
+  [/シューズ|ｼｭｰｽﾞ|パッド|Pad|マット|ソール|リソール/i, "シューズ", "足"],
+  [/Tシャツ|Ｔシャツ|シャツ|パーカー|スウェット|ウェア|パンツ|キャップ|Tee/i, "ウェア", "枚"],
+  [/チョーク|ｼﾞｮｰｸ|chalk/i, "チョーク", "個"],
+  [/サプリ|プロテイン|アミノ|BCAA|ＢＣＡＡ|ドリンク|ジェル/i, "サプリ", "個"]
+];
+function guessChainCat(name) {
+  for (const g of CHAIN_GUESS) if (g[0].test(name)) return [g[1], g[2]];
+  return ["雑貨・その他", "個"];
+}
+/* 何件ずつに分けて、どのドキュメントを消すかまで先に決めておく */
+function chunkDocs(rows, per, prefix, at, source) {
+  const docs = [];
+  for (let i = 0; i < rows.length; i += per) {
+    const seq = docs.length + 1;
+    docs.push({ id: prefix + String(seq).padStart(2, "0"), data: { at: at, seq: seq, rows: rows.slice(i, i + per), source: source } });
+  }
+  return docs;
+}
+function buildPosPlan(text, filename) {
+  const rows = parseCSV(text);
+  const k = posCsvKind(rows);
+  if (k.kind === "unknown") {
+    return { error: "このCSVは形が違うようです。見出しに「商品名」が見つかりませんでした。POSの「棚卸リスト」か「商品在庫表」を書き出したCSVを選んでください。" };
+  }
+  if (k.kind === "store") {
+    return { error: "これは店舗の商品在庫表です（「仕入先」の列があります）。全店の欄では取り込めません。上の切り替えで船橋・八千代などのお店に変えてから、設定タブの「POSの在庫表を取り込む」で入れてください。" };
+  }
+  const cell = (c, i) => String(i >= 0 && c[i] != null ? c[i] : "").trim();
+  const n = v => num(String(v).replace(/,/g, ""));
+  const src = String(filename || "貼り付け");
+
+  if (k.kind === "stocktake") {
+    /* POSの行と1:1で持つ。商品名が重なっていても落とさない。
+       1件でも落とすと、そこから先の番号が全部ずれる。
+       名前は POS の書き方のまま持つ（前後の全角スペースも含めて。POSの画面と同じ見た目にするため） */
+    const raw = (c, i) => String(i >= 0 && c[i] != null ? c[i] : "");
+    const list = [];
+    for (let r = k.header + 1; r < rows.length; r++) {
+      const nm = raw(rows[r], k.idx.name);
+      if (!nm.trim()) continue;
+      list.push([nm, raw(rows[r], k.idx.group)]);
+    }
+    if (!list.length) return { error: "見出しは読めましたが、商品の行が1つもありませんでした。POSの「棚卸リスト」を書き出したCSVか確かめてください。" };
+    const at = posTitleDate(rows, k.header) || nowISO();
+    const docs = chunkDocs(list, POSREF_PER, "p", at, src);
+    const names = {};
+    list.forEach(r => { names[r[0]] = (names[r[0]] || 0) + 1; });
+    return {
+      kind: "stocktake", at: at, dated: !!posTitleDate(rows, k.header), rows: list, docs: docs,
+      dropIds: S.posrefDocIds.filter(id => !docs.some(d => d.id === id)),
+      prevN: S.posrefList.length, prevAt: S.posrefAt,
+      dup: Object.keys(names).filter(x => names[x] > 1).length, source: src
+    };
+  }
+
+  /* 全店の商品在庫表。分類・単位・ブランドは、いま全店にある同じ商品から引き継ぐ */
+  const was = {}, wasLoose = {};
+  S.chain.forEach(r => { was[normName(r[0])] = r; });
+  S.chain.forEach(r => { const key = looseKey(r[0]); if (wasLoose[key] === undefined) wasLoose[key] = r; });
+  const out = [], fresh = [];
+  for (let r = k.header + 1; r < rows.length; r++) {
+    const nm = normName(cell(rows[r], k.idx.name));
+    if (!nm) continue;
+    const qty = n(cell(rows[r], k.idx.theory));
+    const value = n(cell(rows[r], k.idx.value));
+    const price = qty !== 0 && value !== 0 ? Math.round(Math.abs(value / qty)) : 0;
+    const sold = n(cell(rows[r], k.idx.sold));
+    const old = was[nm] || wasLoose[looseKey(nm)];
+    let cat, unit;
+    if (old) { cat = old[1]; unit = old[2]; }
+    else { const g = guessChainCat(nm); cat = g[0]; unit = g[1]; fresh.push(nm); }
+    out.push([nm, cat, unit, qty, price, brandOf(nm) || (old ? old[5] : ""), sold]);
+  }
+  if (!out.length) return { error: "見出しは読めましたが、商品の行が1つもありませんでした。POSの「商品在庫表」を書き出したCSVか確かめてください。" };
+  const at = nowISO();
+  const docs = chunkDocs(out, CHAIN_PER, "s", at, src);
+  /* 番号の基準（棚卸リスト）に無い商品。これがあるぶんだけPOSの番号がずれうる */
+  const noRef = S.posrefList.length
+    ? out.filter(r => !S.posref[normName(r[0])] && !S.posrefLoose[looseKey(r[0])]).map(r => r[0])
+    : null;
+  return {
+    kind: "chain", at: at, rows: out, docs: docs,
+    dropIds: S.chainDocIds.filter(id => !docs.some(d => d.id === id)),
+    prevN: S.chain.length, prevAt: S.chainAt, fresh: fresh, noRef: noRef, source: src
+  };
+}
+function posPlanHTML(p) {
+  if (p.error) return '<p class="muted" style="color:var(--crit)">' + esc(p.error) + "</p>";
+  if (p.kind === "stocktake") {
+    return '<div class="strip">' +
+      '<div><div class="k">読み取った商品</div><div class="v">' + fmt(p.rows.length) + '<small>件</small></div></div>' +
+      '<div><div class="k">いまの基準</div><div class="v">' + fmt(p.prevN) + '<small>件</small></div></div>' +
+      '<div><div class="k">基準の日付</div><div class="v" style="font-size:16px">' + esc(mdLabel(p.at)) + "</div></div>" +
+      '<div><div class="k">保存の形</div><div class="v">' + p.docs.length + '<small>個に分割</small></div></div>' +
+      "</div>" +
+      '<p class="muted"><b>「POSに打つ一覧」の番号とページの基準を、この棚卸リストで作り直します。</b>' +
+      "商品の数字（在庫数など）は取り込みません。商品名と商品グループ、そして<b>POSでの並び順</b>だけを覚えます。</p>" +
+      (p.dated ? "" : '<p class="muted" style="color:var(--warn)">このCSVにはタイトル行（作成日）がありませんでした。今日の日付を基準の日付にします。</p>') +
+      (p.dup ? '<p class="muted">同じ商品名が ' + p.dup + " 種類あります。POSの行とそのまま1対1で覚えるので、まとめずに全部そのまま入れます。</p>" : "") +
+      '<p class="muted">先頭: ' + esc(p.rows.slice(0, 3).map(r => r[0]).join(" / ")) + " …</p>";
+  }
+  const warn = p.noRef == null
+    ? '<p class="muted" style="color:var(--warn)">番号の基準（棚卸リスト）がまだ読み込めていないので、ずれの確認ができませんでした。</p>'
+    : p.noRef.length
+      ? '<p class="muted" style="color:var(--warn)"><b>番号の基準に無い商品が ' + fmt(p.noRef.length) + " 件あります。</b>" +
+        "POSの棚卸画面の番号が、最大 " + fmt(p.noRef.length) + " 件ぶんずれている可能性があります。" +
+        "POSの<b>棚卸リスト</b>のCSVを、この同じボタンから取り込むと番号が正しくなります。<br>" +
+        esc(p.noRef.slice(0, 5).join(" / ")) + (p.noRef.length > 5 ? " ほか" : "") + "</p>"
+      : '<p class="muted" style="color:var(--accent-ink)">番号の基準に無い商品はありませんでした。POSに打つ一覧の番号はそのまま使えます。</p>';
+  return '<div class="strip">' +
+    '<div><div class="k">読み取った商品</div><div class="v">' + fmt(p.rows.length) + '<small>件</small></div></div>' +
+    '<div><div class="k">いまの全店</div><div class="v">' + fmt(p.prevN) + '<small>件</small></div></div>' +
+    '<div><div class="k">初めての商品</div><div class="v">' + fmt(p.fresh.length) + '<small>件</small></div></div>' +
+    '<div><div class="k">保存の形</div><div class="v">' + p.docs.length + '<small>個に分割</small></div></div>' +
+    "</div>" + warn +
+    '<p class="muted">全店タブの数字を、このCSVでそっくり入れ替えます。店舗（船橋・八千代）の商品や棚卸の記録は変わりません。' +
+    "すでに全店にある商品は、分類・単位をそのまま引き継ぎます" +
+    (p.fresh.length ? "（初めての " + p.fresh.length + " 件は名前から推測します）" : "") + "。</p>";
+}
+let CIMPORT = null;
+async function chainImportModal() {
+  CIMPORT = null;
+  /* 「番号の基準に無い商品」を数えるのに要る */
+  try { await ensurePosref(); } catch (e) { /* 読めなくてもプレビューは出す */ }
+  const body =
+    '<p class="muted">POS から書き出した CSV を読み込みます。<b>どの種類かは中身を見て判断します。</b></p>' +
+    '<ul class="muted" style="margin:0 0 10px;padding-left:18px;line-height:1.9">' +
+    "<li><b>棚卸リスト</b> → 「POSに打つ一覧」の<b>番号とページの基準</b>を作り直します</li>" +
+    "<li><b>全店の商品在庫表</b> → この全店タブの数字を入れ替えます</li>" +
+    "<li><b>店舗の商品在庫表</b> → ここでは取り込めません。お店のタブで入れてください</li></ul>" +
+    '<p class="muted">いまの基準: <b>' + (S.posrefList.length ? esc(mdLabel(S.posrefAt)) + " の棚卸リスト（" + fmt(S.posrefList.length) + "件）" : "まだありません") + "</b></p>" +
+    '<label class="f">CSVファイル<input type="file" id="cimFile" accept=".csv,text/csv"></label>' +
+    '<div id="cimPreview"></div>';
+  const el = openModal("POSの一覧を取り込む", body,
+    '<button class="btn" data-act="closeModal">やめる</button>' +
+    '<button class="btn primary" data-act="doImportPos" id="cimGo" disabled>この内容で取り込む</button>');
+
+  const note = html => { const nd = $("#cimPreview", el); if (nd) nd.innerHTML = html; };
+  const fail = msg => {
+    CIMPORT = null;
+    const go = $("#cimGo", el); if (go) go.disabled = true;
+    note('<p class="muted" style="color:var(--crit)">' + esc(msg) + "</p>");
+  };
+  $("#cimFile", el).addEventListener("change", async e => {
+    const f = e.target.files && e.target.files[0];
+    if (!f) return;
+    note('<p class="muted">読み込んでいます…</p>');
+    /* どんなファイルでも「読み込んでいます…」のまま固まらせない */
+    try {
+      const text = decodeCsv(await f.arrayBuffer());
+      if (!String(text || "").trim()) { fail("中身が空でした。別のファイルを選んでください。"); return; }
+      CIMPORT = buildPosPlan(text, f.name);
+    } catch (err) {
+      fail("このファイルは読み取れませんでした（" + (err && err.message ? err.message : "原因不明") +
+        "）。POSの「棚卸リスト」か「商品在庫表」をCSVで書き出したファイルを選んでください。");
+      return;
+    }
+    note(posPlanHTML(CIMPORT));
+    const go = $("#cimGo", el);
+    if (go) go.disabled = !!CIMPORT.error;
+  });
+}
+async function runImportPos() {
+  const p = CIMPORT;
+  if (!p || p.error) return;
+  const go = $("#cimGo", modalEl);
+  if (go) go.disabled = true;
+  const col = p.kind === "stocktake" ? "posref" : "chain";
+  let done = 0;
+  try {
+    /* 新しいぶんを全部書いてから、余った古いドキュメントを消す。
+       逆にすると、途中で失敗したときに基準が欠けたまま残る */
+    for (const d of p.docs) {
+      await sbUpsertMany(col, [d]);
+      done++;
+      if (go) go.textContent = "取り込み中… " + done + "/" + p.docs.length;
+    }
+    for (const id of p.dropIds) await sbDelete(col, id);
+  } catch (e) {
+    if (go) { go.disabled = false; go.textContent = "この内容で取り込む"; }
+    toast("途中で失敗しました（" + done + "/" + p.docs.length + " 個まで保存）。もう一度押すと最初から入れ直します");
+    return;
+  }
+  /* 読み直す。使うときだけ読む作りなので、いったん空にしてから */
+  if (col === "posref") { S.posref = {}; S.posrefList = []; S.posrefLoose = {}; S.posrefDocIds = []; await ensurePosref(); }
+  else { S.chain = []; S.chainDocIds = []; await ensureChain(); }
+  closeModal();
+  toast(p.kind === "stocktake"
+    ? "番号の基準を " + mdLabel(p.at) + " の棚卸リスト（" + fmt(p.rows.length) + "件）にしました"
+    : "全店を入れ替えました（" + fmt(p.rows.length) + "件）");
+  apply();
+}
+
 /* ---------- 操作 ---------- */
 document.addEventListener("click", async (e) => {
   const b = e.target.closest("[data-act]");
@@ -1903,6 +2163,7 @@ document.addEventListener("click", async (e) => {
   if (act === "detail") { detailModal(id); return; }
   if (act === "paste") { pasteModal(); return; }
   if (act === "importCsv") { importModal(); return; }
+  if (act === "importChain") { await chainImportModal(); return; }
   if (act === "exportPos") { await ensurePosref().catch(e => toast(e.message)); exportPosModal(); return; }
   if (act === "posEntry") { await ensurePosref().catch(e => toast(e.message)); posEntryModal(); return; }
   if (act === "csvPosEntry") { await saveCSV(posEntryCSV(), "POSに打つ一覧_" + storeName(S.store) + "_" + new Date().toISOString().slice(0, 10) + ".csv"); return; }
@@ -1945,6 +2206,7 @@ document.addEventListener("click", async (e) => {
   }
   if (act === "doExportPos") { await runExportPos(); return; }
   if (act === "doImport") { await runImport(); return; }
+  if (act === "doImportPos") { await runImportPos(); return; }
   if (act === "quick") { quickModal(id, b.dataset.kind || "in"); return; }
   if (act === "mMinus" || act === "mPlus") {
     const inp = $("#mQty", modalEl);
