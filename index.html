@@ -1669,6 +1669,9 @@ function buildPlan(text) {
   }
   const missing = storeItems().filter(i => !seen[normName(i.name)]);
   const total = update.length + create.length + same;
+  /* 見出しは見つかったのに中身が1行も無いCSV。「変わるものがない」と出すと
+     読めたように見えてしまうので、形が違うものとして知らせる */
+  if (!total) return { error: "商品の行が1つも読み取れませんでした。見出しの行はありましたが、その下に中身がありません。POSの「商品在庫表」を書き出したCSVか確かめてください。" };
   return {
     update: update, create: create, same: same, missing: missing,
     tooMany: total > 1000
@@ -1676,6 +1679,12 @@ function buildPlan(text) {
 }
 function planHTML(p) {
   if (p.error) return '<p class="muted" style="color:var(--crit)">' + esc(p.error) + "</p>";
+  /* 差が無いときは取り込むボタンが押せなくなる。
+     無言で押せないと壊れているのと区別がつかないので、理由を出す */
+  const nothing = !p.update.length && !p.create.length
+    ? '<p class="muted" style="color:var(--accent-ink)"><b>取り込むものはありません。</b>CSVの数字は、いまの在庫と同じでした（' +
+      p.same + " 件を照合）。このまま「やめる」で閉じて大丈夫です。</p>"
+    : "";
   const warn = p.tooMany
     ? '<p class="muted" style="color:var(--warn)">商品が ' + fmt(p.update.length + p.create.length + p.same) +
       " 件あります。全店の在庫表ではありませんか？ 全店の合計を店舗の在庫として取り込むと、数字が合わなくなります。</p>"
@@ -1683,7 +1692,7 @@ function planHTML(p) {
   const rows = p.update.slice(0, 12).map(u =>
     "<tr><td class=\"w\">" + esc(u.item.name) + '</td><td class="n">' + esc(fmt(stockOf(u.item))) +
     '</td><td class="n">→</td><td class="n"><b>' + esc(fmt(u.to)) + "</b></td></tr>").join("");
-  return warn +
+  return warn + nothing +
     '<div class="strip">' +
     '<div><div class="k">在庫が変わる</div><div class="v">' + p.update.length + '<small>件</small></div></div>' +
     '<div><div class="k">変わらない</div><div class="v">' + p.same + '<small>件</small></div></div>' +
@@ -1710,19 +1719,48 @@ function importModal() {
     '<button class="btn" data-act="closeModal">やめる</button>' +
     '<button class="btn primary" data-act="doImport" id="impGo" disabled>この内容で取り込む</button>');
 
+  const note = html => { const n = $("#impPreview", el); if (n) n.innerHTML = html; };
+  const fail = msg => {
+    IMPORT = null;
+    const go = $("#impGo", el); if (go) go.disabled = true;
+    note('<p class="muted" style="color:var(--crit)">' + esc(msg) + "</p>");
+  };
+  /* どんなCSVでも「読み込んでいます…」のまま固まらせない。
+     読めなかったときは、理由を画面に出して、押せない訳が分かるようにする */
   const show = (text) => {
-    IMPORT = buildPlan(text);
-    $("#impPreview", el).innerHTML = planHTML(IMPORT);
+    if (!String(text || "").trim()) { fail("中身が空でした。CSVファイルを選ぶか、中身を貼り付けてください。"); return; }
+    try {
+      IMPORT = buildPlan(text);
+    } catch (err) {
+      fail("このCSVは読み取れませんでした（" + (err && err.message ? err.message : "原因不明") +
+        "）。POSの「商品在庫表」を書き出したCSVか確かめてください。");
+      return;
+    }
+    note(planHTML(IMPORT));
     const go = $("#impGo", el);
-    go.disabled = !!IMPORT.error || (!IMPORT.update.length && !IMPORT.create.length);
+    if (go) go.disabled = !!IMPORT.error || (!IMPORT.update.length && !IMPORT.create.length);
   };
   $("#impFile", el).addEventListener("change", async e => {
     const f = e.target.files && e.target.files[0];
     if (!f) return;
-    $("#impPreview", el).innerHTML = '<p class="muted">読み込んでいます…</p>';
-    show(decodeCsv(await f.arrayBuffer()));
+    note('<p class="muted">読み込んでいます…</p>');
+    try {
+      show(decodeCsv(await f.arrayBuffer()));
+    } catch (err) {
+      fail("このファイルは読み取れませんでした（" + (err && err.message ? err.message : "原因不明") +
+        "）。POSの「商品在庫表」をCSVで書き出したファイルを選んでください。");
+    }
   });
-  $("#impPaste", el).addEventListener("change", e => { if (e.target.value.trim()) show(e.target.value); });
+  /* change は入力欄から離れたときにしか起きない。貼ってすぐボタンを押すと
+     「押しても何も起きない」ように見えるので、input でも拾う */
+  let pasteTimer = null;
+  const onPaste = e => {
+    const v = e.target.value;
+    clearTimeout(pasteTimer);
+    pasteTimer = setTimeout(() => { if (v.trim()) show(v); }, 300);
+  };
+  $("#impPaste", el).addEventListener("input", onPaste);
+  $("#impPaste", el).addEventListener("change", onPaste);
 }
 async function runImport() {
   const p = IMPORT;
