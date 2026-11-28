@@ -316,8 +316,9 @@ function storeIdsInUse() {
   S.moves.forEach(m2 => { if (m2.store) m[m2.store] = 1; });
   return m;
 }
-function newStoreId() {
+function newStoreId(alsoTaken) {
   const used = storeIdsInUse();
+  (alsoTaken || []).forEach(id => { used[id] = 1; });   /* 保存直前に読み直した最新の一覧のID */
   for (let n = 3; n < 1000; n++) { const id = "store" + n; if (!used[id]) return id; }
   return "store" + uid();
 }
@@ -329,9 +330,39 @@ function storeDataCount(id) {
     moves: S.moves.filter(m => m.store === id).length
   };
 }
+/* 上の切り替えに出す店舗は、端末（スマホ）ごとの設定。他の人の画面には影響しない。
+   この端末で切り替えた店舗だけ {店舗ID: true/false} で覚えておき、
+   覚えていない店舗は共通設定の hidden に従う（端末ごとにする前の表示をそのまま引き継ぐため。
+   新しい店舗は hidden: true で作るので、他の端末では隠れたまま出てくる） */
+const SHOWN_KEY = "sb.shownStores";
+let SHOWN_MEM = null;   /* localStorage が使えない環境用。開いている間だけ覚える */
+function shownMap() {
+  const raw = LS.get(SHOWN_KEY);
+  if (raw == null) return SHOWN_MEM || {};
+  try { const m = JSON.parse(raw); return m && typeof m === "object" && !Array.isArray(m) ? m : {}; }
+  catch (e) { return {}; }
+}
+function writeShown(m) { SHOWN_MEM = m; LS.set(SHOWN_KEY, JSON.stringify(m)); }
+function setShown(id, on) { const m = shownMap(); m[id] = !!on; writeShown(m); }
+const isShown = (s, m) => {
+  m = m || shownMap();
+  return Object.prototype.hasOwnProperty.call(m, s.id) ? !!m[s.id] : !s.hidden;
+};
+/* 全部隠れてしまったとき（他の人が店舗を消した場合など）は、共通設定で出している店舗、
+   それも無ければ全部を出す。切り替えボタンが空になって何も開けなくなるのを防ぐため */
+/* 店舗を消す直前に、クラウド側にその店舗の記録が1件でもあるかを確かめる */
+async function storeHasRecords(id) {
+  const r = await fetch(SB_URL + "/rest/v1/stock_docs?select=id&collection=in.(items,counts,moves)&data->>store=eq." +
+    encodeURIComponent(id) + "&limit=1", { headers: sbHeaders() });
+  if (!r.ok) throw new Error("確かめられませんでした (" + r.status + ")");
+  return (await r.json()).length > 0;
+}
 const visibleStores = () => {
-  const v = S.settings.stores.filter(s => !s.hidden);
-  return v.length ? v : S.settings.stores;
+  const m = shownMap();
+  const v = S.settings.stores.filter(s => isShown(s, m));
+  if (v.length) return v;
+  const c = S.settings.stores.filter(s => !s.hidden);
+  return c.length ? c : S.settings.stores;
 };
 const isChain = () => S.store === "chain";
 const realStores = () => S.settings.stores.filter(s => !s.chain);
@@ -484,8 +515,47 @@ async function del(col, id) {
   S[col] = S[col].filter(x => x.id !== id);
   apply();
 }
-async function saveSettings() {
-  await sbUpsert("meta", "settings", { stores: S.settings.stores, categories: S.settings.categories });
+/* 共通設定（店舗の一覧とカテゴリ）は全員で1つ。手元に持っている一覧を丸ごと書き戻すと、
+   古い一覧を持っている端末が、他の人の変更（名前・POSでの店舗名・追加した店舗）を消してしまう。
+   そこで保存の直前に最新を読み直し、fn でその上に「自分が変えたところだけ」を当ててから書く。
+   fn が false を返したら書かない。
+   読み直してから書くまでの間に他の人が保存した場合に備えて、updated_at が読んだときのままの
+   ときだけ書き換える（変わっていたら読み直してやり直す）。 */
+async function readSettingsDoc() {
+  const r = await fetch(SB_URL + "/rest/v1/stock_docs?select=data,updated_at&collection=eq.meta&id=eq.settings",
+    { headers: sbHeaders() });
+  if (!r.ok) throw new Error("読み込みに失敗しました (" + r.status + ")");
+  const rows = await r.json();
+  return rows.length ? rows[0] : null;
+}
+let SETTINGS_GEN = 0;   /* この端末で設定を書き換えるたびに増える */
+async function updateSettings(fn) {
+  for (let tries = 0; tries < 4; tries++) {
+    const doc = await readSettingsDoc();
+    /* まだ一度も保存されていないときだけ、手元の一覧を元にする */
+    const base = doc && doc.data ? doc.data : { stores: S.settings.stores, categories: S.settings.categories };
+    const next = JSON.parse(JSON.stringify(base));
+    if (!Array.isArray(next.stores) || !next.stores.length) next.stores = JSON.parse(JSON.stringify(normalizeStores(next.stores)));
+    if (!Array.isArray(next.categories)) next.categories = (S.settings.categories || DEFAULT_CATS).slice();
+    if (fn(next) === false) { S.settings = { stores: normalizeStores(next.stores), categories: next.categories }; SETTINGS_GEN++; return false; }
+    if (doc && doc.updated_at) {
+      const q = "?collection=eq.meta&id=eq.settings&updated_at=eq." + encodeURIComponent(doc.updated_at);
+      const r = await fetch(SB_URL + "/rest/v1/stock_docs" + q, {
+        method: "PATCH",
+        headers: sbHeaders({ Prefer: "return=representation" }),
+        body: JSON.stringify({ data: next })
+      });
+      if (!r.ok) throw new Error("保存に失敗しました (" + r.status + ")");
+      const done = await r.json();
+      if (!done.length) continue;   /* 間に他の人が保存した。読み直して当て直す */
+    } else {
+      await sbUpsert("meta", "settings", next);
+    }
+    S.settings = { stores: normalizeStores(next.stores), categories: next.categories };
+    SETTINGS_GEN++;
+    return true;
+  }
+  throw new Error("他の人が同時に保存しています。少し待ってもう一度押してください");
 }
 
 /* 全店とPOSの参照表は大きいので、使うときだけ読み込む */
@@ -517,6 +587,7 @@ async function ensurePosref() {
 
 /* ---------- 起動 ---------- */
 async function reloadAll() {
+  const gen = SETTINGS_GEN;
   const [items, counts, moves, meta] = await Promise.all([
     sbSelect("items"), sbSelect("counts"), sbSelect("moves"), sbSelect("meta")
   ]);
@@ -527,7 +598,16 @@ async function reloadAll() {
   if (!items.length && !counts.length && !meta.length && !await sbKeyOk()) throw new Error("BADKEY");
   S.items = items; S.counts = counts; S.moves = moves;
   const st = meta.find(x => x.id === "settings");
-  if (st) S.settings = { stores: normalizeStores(st.stores), categories: st.categories || DEFAULT_CATS };
+  /* 読み込み中にこの端末で設定を保存していたら、読んだ設定は古いので使わない（保存した内容が画面で戻らないように） */
+  if (st && gen === SETTINGS_GEN) {
+    S.settings = { stores: normalizeStores(st.stores), categories: st.categories || DEFAULT_CATS };
+    /* 消された店舗の表示設定は端末からも外す（同じIDの店舗がまた作られたときに、古い設定が効かないように） */
+    const m = shownMap(), ids = new Set(S.settings.stores.map(s => s.id));
+    if (Object.keys(m).some(k => !ids.has(k))) {
+      Object.keys(m).forEach(k => { if (!ids.has(k)) delete m[k]; });
+      writeShown(m);
+    }
+  }
   S.cloud = true; S.ready = true;
   apply();
 }
@@ -622,6 +702,10 @@ const draftDone = (m, id) => !!(m[id] && m[id].qty != null && m[id].qty !== "");
 const refresh = () => {
   if (document.hidden || !APPKEY || !S.ready || modalEl) return;
   if (S.tab === "count" && draftCount()) return;
+  /* 文字を打っている最中に画面を作り直すと、カーソルが外れて打ちかけの文字が消える。
+     打ち終わって欄から離れたあとの読み直しで拾う */
+  const ae = document.activeElement;
+  if (S.tab === "settings" && ae && /^(INPUT|TEXTAREA)$/.test(ae.tagName) && ae.type !== "checkbox" && $("#view").contains(ae)) return;
   reloadAll().catch(e => {
     /* 開いている間に合言葉が変わった場合。画面の数字は消さずに入れ直してもらう */
     if (e && e.message === "BADKEY") {
@@ -729,11 +813,19 @@ const TABS = [
 ];
 
 function apply() { recompute(); render(); }
+const KEEP_IDS = ["newStore", "newStorePos", "newCat", "who"];
 
 function render() {
-  // 店舗切り替え（設定で隠した店舗は出さない）
+  // 店舗切り替え（この端末で隠した店舗は出さない）
   const shown = visibleStores();
-  if (!shown.some(s => s.id === S.store)) S.store = shown[0].id;
+  /* 開いていた店舗が隠れた・消えたときは、出ている店舗に移る。
+     棚卸の下書きは店舗ごとなので、手元の下書きも読み直す（前の店舗の下書きを持ち込まないため）。
+     読み込みが終わる前は店舗の一覧がまだ仮のものなので、ここでは移らない */
+  if (S.ready && !shown.some(s => s.id === S.store)) {
+    S.store = (shown.find(s => !s.chain) || shown[0]).id;
+    DRAFT = null; LS.set("sb.store", S.store);
+    if (S.store === "chain") setTimeout(() => ensureChain().catch(e => toast(e.message)), 0);
+  }
   $("#storeSeg").innerHTML = shown.map(s =>
     '<button data-act="store" data-id="' + esc(s.id) + '" aria-pressed="' + (s.id === S.store) + '">' + esc(s.name) + "</button>"
   ).join("");
@@ -753,7 +845,12 @@ function render() {
   const views = isChain()
     ? { stock: viewChain, items: viewChain, move: chainNote, count: chainNote, order: chainNote, settings: viewSettings }
     : { stock: viewStock, move: viewMove, count: viewCount, order: viewOrder, items: viewItems, settings: viewSettings };
+  /* 設定タブの入力欄（店舗の追加・カテゴリ・記録する人）に打ちかけの文字は、
+     読み直しや店舗の切り替えで画面を作り直しても残す */
+  const keep = {};
+  if (S.tab === "settings") KEEP_IDS.forEach(k => { const el = document.getElementById(k); if (el) keep[k] = el.value; });
   v.innerHTML = (views[S.tab] || views.stock)();
+  Object.keys(keep).forEach(k => { const el = document.getElementById(k); if (el) el.value = keep[k]; });
   if (S.tab === "count" && !isChain()) { restoreDraft(); updateDraftNote(); updateProgress(); }
 }
 
@@ -866,7 +963,7 @@ function viewChain() {
     '<div class="sec-head"><h2>全店の在庫</h2><span class="note">' +
     fmt(hit.length) + " 件" + (hit.length > shown.length ? "（在庫の多い順に " + CHAIN_MAX + " 件を表示）" : "") + "</span></div>" +
     '<div class="list">' + rows + "</div>" +
-    '<p class="muted" style="margin-top:10px">この欄が要らないときは、設定の「上に出す店舗」から外せます。</p>';
+    '<p class="muted" style="margin-top:10px">この欄が要らないときは、設定の「店舗」で「このスマホに出す」のチェックを外せます（この端末だけ）。</p>';
 }
 function chainNote() {
   return '<div class="card"><h2 style="font-size:15px;margin-bottom:8px">全店では使えません</h2>' +
@@ -1095,19 +1192,20 @@ function storeRow(s, n) {
   const last = S.settings.stores.length - 1;
   const d = storeDataCount(s.id);
   const used = d.items + d.counts + d.moves;
+  const sid = esc(s.id);
   return '<div style="border:1px solid var(--line);border-radius:var(--r-s);padding:10px;margin-bottom:8px">' +
     '<div class="row">' +
-    '<label class="row" style="gap:6px;cursor:pointer;min-width:96px"><input type="checkbox" data-store-show="' + n + '"' +
-    (s.hidden ? "" : " checked") + ' style="width:auto"> 上に出す</label>' +
-    '<input type="text" data-store-name="' + n + '" value="' + esc(s.name) + '" style="max-width:180px" aria-label="店舗名">' +
+    '<label class="row" style="gap:6px;cursor:pointer;min-width:120px"><input type="checkbox" data-store-show="' + sid + '"' +
+    (isShown(s) ? " checked" : "") + ' style="width:auto"> このスマホに出す</label>' +
+    '<input type="text" data-store-name="' + sid + '" value="' + esc(storeFormValue(s, "name")) + '" style="max-width:180px" aria-label="店舗名">' +
     '<span class="spacer"></span>' +
-    '<button class="btn sm ghost" data-act="moveStore" data-n="' + n + '" data-dir="-1"' + (n === 0 ? " disabled" : "") + ' aria-label="上に動かす">↑</button>' +
-    '<button class="btn sm ghost" data-act="moveStore" data-n="' + n + '" data-dir="1"' + (n === last ? " disabled" : "") + ' aria-label="下に動かす">↓</button>' +
+    '<button class="btn sm ghost" data-act="moveStore" data-id="' + sid + '" data-dir="-1"' + (n === 0 ? " disabled" : "") + ' aria-label="上に動かす">↑</button>' +
+    '<button class="btn sm ghost" data-act="moveStore" data-id="' + sid + '" data-dir="1"' + (n === last ? " disabled" : "") + ' aria-label="下に動かす">↓</button>' +
     "</div>" +
     (s.chain
       ? '<p class="muted" style="margin-top:6px">POSの全店集計を見るだけの欄です。名前を変えられますが、消せません。</p>'
       : '<label class="f" style="margin-top:8px">POSでの店舗名（棚卸リストのタイトルに入ります）' +
-        '<input type="text" data-store-pos="' + n + '" value="' + esc(s.posName || "") + '" placeholder="例: ディーボルダリングプラス船橋"></label>' +
+        '<input type="text" data-store-pos="' + sid + '" value="' + esc(storeFormValue(s, "posName")) + '" placeholder="例: ディーボルダリングプラス船橋"></label>' +
         '<div class="row" style="margin-top:8px">' +
         '<span class="muted">ID ' + esc(s.id) + " / 商品 " + d.items + " 件・棚卸 " + d.counts + " 件" + (d.moves ? "・入出庫 " + d.moves + " 件" : "") + "</span>" +
         '<span class="spacer"></span>' +
@@ -1115,21 +1213,33 @@ function storeRow(s, n) {
         (used ? '<p class="muted">記録があるので消せません。先に商品を消してください。</p>' : "")) +
     "</div>";
 }
-/* 店舗欄に打ってある内容を、そのまま店舗一覧に取り込む。
-   並び替えや追加で画面を作り直しても、打ちかけの文字が消えないようにするため */
-function readStoreForm() {
-  return S.settings.stores.map((s, n) => {
-    const nm = document.querySelector('[data-store-name="' + n + '"]');
-    const pn = document.querySelector('[data-store-pos="' + n + '"]');
-    const sh = document.querySelector('[data-store-show="' + n + '"]');
-    return {
-      id: s.id,
-      name: nm && nm.value.trim() ? nm.value.trim() : s.name,
-      hidden: sh ? !sh.checked : !!s.hidden,
-      chain: !!s.chain,
-      posName: pn ? pn.value.trim() : (s.posName || "")
-    };
+/* 店舗欄に打ちかけの内容。{店舗ID: {name: {v: 打った値, base: 打ち始めたときの値}, posName: …}}
+   店舗IDで覚えるので、並び替え・追加・1分ごとの読み直しで画面を作り直しても消えず、
+   別の店舗の欄にずれることもない。「店舗を保存」で、本当に変えた項目だけを共通設定に当てる */
+let STORE_EDIT = {};
+function storeFormValue(s, field) {
+  const e = STORE_EDIT[s.id] && STORE_EDIT[s.id][field];
+  return e ? e.v : (s[field] || "");
+}
+function noteStoreEdit(id, field, v) {
+  const s = S.settings.stores.find(x => x.id === id);
+  if (!s) return;
+  const e = (STORE_EDIT[id] = STORE_EDIT[id] || {});
+  if (!e[field]) e[field] = { v: v, base: s[field] || "" };
+  else e[field].v = v;
+}
+/* 打ちかけのうち、打ち始めたときから本当に変わっている項目だけを返す。
+   名前を空にした場合は変えない扱い（今までどおり） */
+function storeEdits() {
+  const out = [];
+  Object.keys(STORE_EDIT).forEach(id => {
+    const s = S.settings.stores.find(x => x.id === id);
+    if (!s) return;
+    const e = STORE_EDIT[id];
+    if (e.name) { const v = e.name.v.trim(); if (v && v !== e.name.base) out.push({ id: id, field: "name", v: v, old: e.name.base }); }
+    if (e.posName && !s.chain) { const v = e.posName.v.trim(); if (v !== e.posName.base) out.push({ id: id, field: "posName", v: v, old: e.posName.base }); }
   });
+  return out;
 }
 function viewSettings() {
   const docs = S.items.length + S.moves.length + S.counts.length;
@@ -1139,10 +1249,13 @@ function viewSettings() {
     '<button class="btn" data-act="saveWho">保存</button></div></div>' +
 
     '<div class="card" style="margin-top:14px"><h2 style="font-size:15px;margin-bottom:6px">店舗</h2>' +
-    '<p class="muted" style="margin-bottom:10px">担当するお店を自分で増やせます。名前を直したら「店舗を保存」を押してください。' +
-    "チェックを外した店舗は、いちばん上の切り替えボタンから消えます（データは消えません）。</p>" +
+    '<p class="muted" style="margin-bottom:10px">「このスマホに出す」は<b>この端末だけの設定</b>です。チェックを外した店舗は、' +
+    "この端末のいちばん上の切り替えボタンから消えます（他の人の画面は変わりません。データも消えません）。押すとすぐ切り替わります。</p>" +
+    '<p class="muted" style="margin-bottom:10px">店舗の名前・POSでの店舗名・並び順・追加と削除は<b>全員共通</b>です。' +
+    "名前を直したら「店舗を保存」を押してください。担当するお店を自分で増やせます。</p>" +
     S.settings.stores.map(storeRow).join("") +
     '<button class="btn" data-act="saveStores">店舗を保存</button>' +
+    (storeEdits().length ? '<span class="muted" style="margin-left:8px">まだ保存していない変更があります</span>' : "") +
     '<div style="border-top:1px solid var(--line);margin-top:14px;padding-top:12px">' +
     '<div style="font-size:13px;font-weight:700;margin-bottom:8px">店舗を追加する</div>' +
     '<label class="f" style="margin-bottom:8px">店舗名（画面に出る名前）' +
@@ -1150,7 +1263,9 @@ function viewSettings() {
     '<label class="f" style="margin-bottom:8px">POSでの店舗名（空でも大丈夫）' +
     '<input type="text" id="newStorePos" placeholder="例: ディーボルダリングプラス津田沼"></label>' +
     '<button class="btn primary" data-act="addStore">この店舗を追加</button>' +
-    '<p class="muted" style="margin-top:6px">追加するとすぐ、いちばん上の切り替えボタンに出ます。商品はこのあと「商品」タブで登録します。</p>' +
+    '<p class="muted" style="margin-top:6px">追加するとすぐ、この端末のいちばん上の切り替えボタンに出ます。' +
+    "他の人の端末では隠れた状態で増えるので、使う人はそれぞれ「このスマホに出す」にチェックしてください。" +
+    "商品はこのあと「商品」タブで登録します。</p>" +
     "</div></div>" +
 
     '<div class="card" style="margin-top:14px"><h2 style="font-size:15px;margin-bottom:10px">カテゴリ</h2>' +
@@ -1212,11 +1327,13 @@ function viewSettings() {
     "<li>名前を直したいときは、その店舗の名前の欄を書き換えて<b>「店舗を保存」</b>を押します。</li>" +
     "<li>切り替えボタンの<b>並び順</b>は ↑ ↓ で変えられます。</li>" +
     "<li>消すときは「削除」。<b>商品や棚卸の記録が1件でもあると消せません。</b>先に商品を消してください。</li>" +
-    "<li>この設定は<b>全部の端末で同じ</b>になります（スマホで増やせばパソコンにも出ます）。</li></ol>" +
+    "<li>店舗の<b>名前・POSでの店舗名・並び順・追加と削除</b>は<b>全員共通</b>です（スマホで直せばパソコンにも出ます）。</li>" +
+    "<li>上の切り替えボタンに<b>どの店舗を出すか</b>は、<b>スマホ（端末）ごと</b>の設定です。「このスマホに出す」のチェックで切り替えます。他の人の画面は変わりません。</li>" +
+    "<li>増やした店舗は、増やした端末にはすぐ出ます。他の人の端末では隠れているので、使う人がそれぞれチェックを入れてください。</li></ol>" +
     "<b style=\"display:block;margin-top:10px\">「全店」の欄について</b>" +
     "<ol><li>チェーン25店舗の合計をPOSから取り込んだ、<b>見るだけ</b>の欄です。入出庫も棚卸もできません。</li>" +
     "<li>どんな商品がチェーンにあるか、どれが売れているかを調べるのに使います。</li>" +
-    "<li>使わないときは、この設定タブの「上に出す店舗」でチェックを外すと、上のボタンから消えます。</li></ol>" +
+    "<li>使わないときは、この設定タブの「店舗」で「このスマホに出す」のチェックを外すと、この端末の上のボタンから消えます。</li></ol>" +
     "<b style=\"display:block;margin-top:10px\">「未使用」について</b>" +
     "<ol><li>棚卸も入出庫も一度も記録していない商品は「未使用」と出ます。POSに登録だけあって、いまは扱っていない商品です。</li>" +
     "<li>未使用の商品は、在庫が0でも欠品にはならず、発注リストにも出ません。</li>" +
@@ -1642,11 +1759,19 @@ async function runExportPos() {
     approved: $("#exAppDate", el).value.trim(),
     approver: $("#exApprover", el).value.trim()
   };
-  /* POSでの店舗名は次回のために覚えておく */
-  const st = S.settings.stores.find(s => s.id === S.store);
-  if (st && st.posName !== head.store) {
-    S.settings.stores = S.settings.stores.map(s => s.id === S.store ? Object.assign({}, s, { posName: head.store }) : s);
-    try { await saveSettings(); } catch (e) { /* 保存できなくても書き出しは続ける */ }
+  /* POSでの店舗名は次回のために覚えておく。書き換えるのはこの店舗の posName だけ。
+     欄を空のまま書き出したとき（画面の店舗名で代用したとき）は覚えない */
+  const typed = $("#exStore", el).value.trim();
+  const sid = S.store;
+  const st = S.settings.stores.find(s => s.id === sid);
+  if (st && typed && st.posName !== typed) {
+    try {
+      await updateSettings(d => {
+        const t = d.stores.find(s => s.id === sid);
+        if (!t || t.posName === typed) return false;
+        t.posName = typed;
+      });
+    } catch (e) { /* 保存できなくても書き出しは続ける */ }
   }
   const text = posStocktakeCSV(session, head);
   closeModal();
@@ -2333,40 +2458,62 @@ document.addEventListener("click", async (e) => {
   }
 
   if (act === "saveWho") { S.who = $("#who").value.trim(); LS.set("sb.who", S.who); toast("保存しました"); return; }
+  /* 共通設定（店舗・カテゴリ）の保存は、どれも updateSettings で
+     「最新を読み直して、自分が変えたところだけ当てる」。手元の一覧を丸ごと書き戻さない */
   if (act === "saveStores") {
-    const next = readStoreForm();
-    if (!next.some(s => !s.hidden)) { toast("少なくとも1つは「上に出す」にしてください"); return; }
-    const renamed = [];
-    next.forEach((s, n) => {
-      const o = S.settings.stores[n];
-      if (o && o.name !== s.name) renamed.push(o.name + " → " + s.name);
-    });
+    const edits = storeEdits();
+    if (!edits.length) { STORE_EDIT = {}; toast("変わったところはありません"); apply(); return; }
+    const renamed = edits.filter(x => x.field === "name").map(x => x.old + " → " + x.v);
     if (renamed.length && !await askConfirm(
       "店舗の名前を変えます。" + renamed.join("、") + "。この名前は全員の画面に出ます。", "変える")) return;
-    S.settings.stores = next;
-    await saveSettings(); toast("保存しました"); apply(); return;
+    let gone = 0;
+    try {
+      await updateSettings(d => {
+        gone = 0;
+        edits.forEach(x => {
+          const t = d.stores.find(s => s.id === x.id);
+          if (t) t[x.field] = x.v; else gone++;   /* 他の人が消した店舗は直さない */
+        });
+      });
+    } catch (e) { toast(e.message); return; }
+    STORE_EDIT = {};
+    toast(gone ? "保存しました（他の人が消した店舗 " + gone + " 件は直せませんでした）" : "保存しました");
+    apply(); return;
   }
   if (act === "addStore") {
     const nm = $("#newStore").value.trim();
     if (!nm) { toast("店舗名を入れてください"); return; }
     if (S.settings.stores.some(s => s.name === nm)) { toast("同じ名前の店舗があります"); return; }
     const pos = $("#newStorePos") ? $("#newStorePos").value.trim() : "";
-    const list = readStoreForm();
-    const rec = { id: newStoreId(), name: nm, hidden: false, chain: false, posName: pos };
-    const at = list.findIndex(s => s.chain);   /* 「全店」はいちばん後ろのままにする */
-    if (at < 0) list.push(rec); else list.splice(at, 0, rec);
-    S.settings.stores = list;
-    await saveSettings();
+    let rec = null, dup = false;
+    try {
+      await updateSettings(d => {
+        dup = d.stores.some(s => s.name === nm);
+        if (dup) return false;
+        /* IDは最新の一覧でも使われていないものにする（同時に別の人が店舗を足した場合に重ならないように） */
+        const newId = newStoreId(d.stores.map(s => s.id));
+        /* 共通では隠した状態で作る（他の人の端末に勝手に出さないため）。この端末では下で出す */
+        rec = { id: newId, name: nm, hidden: true, chain: false, posName: pos };
+        const at = d.stores.findIndex(s => s.chain || s.id === "chain");   /* 「全店」はいちばん後ろのままにする */
+        if (at < 0) d.stores.push(rec); else d.stores.splice(at, 0, rec);
+      });
+    } catch (e) { toast(e.message); return; }
+    if (dup || !rec) { toast("同じ名前の店舗があります"); apply(); return; }
+    setShown(rec.id, true);
+    $("#newStore").value = ""; if ($("#newStorePos")) $("#newStorePos").value = "";
     toast(nm + " を追加しました");
     apply(); return;
   }
   if (act === "moveStore") {
-    const n = parseInt(b.dataset.n, 10), to = n + parseInt(b.dataset.dir, 10);
-    const list = readStoreForm();
-    if (!(n >= 0 && n < list.length && to >= 0 && to < list.length)) return;
-    const t = list[n]; list[n] = list[to]; list[to] = t;
-    S.settings.stores = list;
-    await saveSettings(); apply(); return;
+    const dir = parseInt(b.dataset.dir, 10);
+    try {
+      await updateSettings(d => {
+        const n = d.stores.findIndex(s => s.id === id), to = n + dir;
+        if (!(n >= 0 && to >= 0 && to < d.stores.length)) return false;
+        const t = d.stores[n]; d.stores[n] = d.stores[to]; d.stores[to] = t;
+      });
+    } catch (e) { toast(e.message); return; }
+    apply(); return;
   }
   if (act === "delStore") {
     const s = S.settings.stores.find(x => x.id === id);
@@ -2382,20 +2529,43 @@ document.addEventListener("click", async (e) => {
       return;
     }
     if (!await askConfirm(s.name + " を店舗の一覧から消します。元に戻せません。", "消す", true)) return;
-    const list = readStoreForm().filter(x => x.id !== s.id);
-    if (!list.some(x => !x.chain)) { toast("お店が1つも無くなるので消せません"); return; }
-    if (!list.some(x => !x.hidden)) list.forEach(x => { x.hidden = false; });
-    S.settings.stores = list;
+    /* 手元の記録は最大1分前のもの。その間に他の人が商品を足していないか、消す直前に確かめる */
+    let remote;
+    try { remote = await storeHasRecords(s.id); } catch (e) { toast(e.message); return; }
+    if (remote) { toast(s.name + " には他の人が記録を足しています。読み直してから確かめてください"); return; }
+    let why = "";
+    try {
+      await updateSettings(dd => {
+        why = "";
+        if (!dd.stores.some(x => x.id === s.id)) { why = "すでに消されています"; return false; }
+        const rest = dd.stores.filter(x => x.id !== s.id);
+        if (!rest.some(x => !(x.chain || x.id === "chain"))) { why = "お店が1つも無くなるので消せません"; return false; }
+        dd.stores = rest;
+      });
+    } catch (e) { toast(e.message); return; }
+    if (why) { toast(why); apply(); return; }
+    const m = shownMap();
+    if (Object.prototype.hasOwnProperty.call(m, s.id)) { delete m[s.id]; writeShown(m); }
+    delete STORE_EDIT[s.id];
     if (S.store === s.id) {
-      S.store = (list.find(x => !x.chain) || list[0]).id;
+      /* 開いていた店舗を消したときは、この端末に出ている最初のお店に移る */
+      const v = visibleStores();
+      S.store = (v.find(x => !x.chain) || v[0]).id;
+      DRAFT = null;
       LS.set("sb.store", S.store);
     }
-    await saveSettings(); toast("消しました"); apply(); return;
+    toast("消しました"); apply(); return;
   }
   if (act === "addCat") {
     const v = $("#newCat").value.trim(); if (!v) return;
-    S.settings.categories = [...new Set([...(S.settings.categories || []), v])];
-    await saveSettings(); toast("追加しました"); apply(); return;
+    try {
+      await updateSettings(d => {
+        if (d.categories.includes(v)) return false;
+        d.categories.push(v);
+      });
+    } catch (e) { toast(e.message); return; }
+    $("#newCat").value = "";
+    toast("追加しました"); apply(); return;
   }
 
   if (act === "doPaste") {
@@ -2479,6 +2649,9 @@ function setCountValue(inp, v) {
 
 document.addEventListener("input", e => {
   if (e.target.id === "q") { S.q = e.target.value; const p = document.activeElement; recompute(); render(); const n = $("#q"); if (n && p && p.id === "q") { n.focus(); n.setSelectionRange(n.value.length, n.value.length); } return; }
+  /* 店舗欄に打った内容は、店舗IDごとに覚えておく（画面を作り直しても消えないように） */
+  if (e.target.dataset && e.target.dataset.storeName) { noteStoreEdit(e.target.dataset.storeName, "name", e.target.value); return; }
+  if (e.target.dataset && e.target.dataset.storePos) { noteStoreEdit(e.target.dataset.storePos, "posName", e.target.value); return; }
   if (e.target.dataset && (e.target.dataset.count || e.target.dataset.note)) scheduleDraftSave();
   if (e.target.dataset && e.target.dataset.count) {
     if (!RESTORING) updateProgress();   /* 復元中は1件ごとに数え直さない（最後に1回だけ） */
@@ -2499,6 +2672,18 @@ document.addEventListener("input", e => {
 });
 /* ズレの理由を選ぶと、備考の文をその場で作る。あとから手で直せる */
 document.addEventListener("change", async e => {
+  /* 「このスマホに出す」は端末だけの設定なので、押したらすぐ反映する（共通設定には書かない） */
+  if (e.target.dataset && e.target.dataset.storeShow) {
+    const sid = e.target.dataset.storeShow;
+    if (!e.target.checked) {
+      const m = shownMap();
+      const rest = S.settings.stores.filter(s => s.id !== sid && isShown(s, m));
+      if (!rest.length) { e.target.checked = true; toast("少なくとも1つは「このスマホに出す」にしてください"); return; }
+    }
+    setShown(sid, e.target.checked);
+    apply();
+    return;
+  }
   if (e.target.id === "posPer") { S.posPer = num(e.target.value) || 100; LS.set("sb.posPer", String(S.posPer)); posEntryModal(); return; }
   if (e.target.id === "countSort") {
     flushDraft();
