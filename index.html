@@ -1085,7 +1085,8 @@ function viewCount() {
 
   return '<div class="card"><h2 style="font-size:15px;margin-bottom:8px">棚卸</h2>' +
     '<p class="muted">数えた実数を入れて、いちばん下の「棚卸を保存」を押します。空欄の商品はそのままです。' +
-    (last ? "前回の棚卸は " + esc(stampLabel(last.at)) + "。" : "この店舗ではまだ棚卸をしていません。") + "</p>" +
+    (last ? "前回の棚卸は " + esc(stampLabel(last.at)) + "。" : "この店舗ではまだ棚卸をしていません。") +
+    ' <a href="stocktake.html" target="_blank" rel="noopener">棚卸のやり方（図つき）</a></p>' +
     '<div class="chips" style="margin-top:10px">' +
     '<button class="chip" data-act="cat" data-id="" aria-pressed="' + (S.cat === "") + '">全カテゴリ</button>' +
     cats.map(c => '<button class="chip" data-act="cat" data-id="' + esc(c) + '" aria-pressed="' + (S.cat === c) + '">' + esc(c) + "</button>").join("") +
