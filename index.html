@@ -2269,7 +2269,7 @@ function buildPosPlan(text, filename) {
     return { error: "このCSVは形が違うようです。見出しに「商品名」が見つかりませんでした。POSの「棚卸リスト」か「商品在庫表」を書き出したCSVを選んでください。" };
   }
   if (k.kind === "store") {
-    return { error: "これは店舗の商品在庫表です（「仕入先」の列があります）。全店の欄では取り込めません。上の切り替えで船橋・八千代などのお店に変えてから、設定タブの「POSの在庫表を取り込む」で入れてください。" };
+    return { error: "これは店舗の商品在庫表です（「仕入先」の列があります）。全店の欄では取り込めません。上の切り替えで自分のお店に変えてから、設定タブの「POSの在庫表を取り込む」で入れてください。" };
   }
   const cell = (c, i) => String(i >= 0 && c[i] != null ? c[i] : "").trim();
   const n = v => num(String(v).replace(/,/g, ""));
@@ -2359,7 +2359,7 @@ function posPlanHTML(p) {
     '<div><div class="k">初めての商品</div><div class="v">' + fmt(p.fresh.length) + '<small>件</small></div></div>' +
     '<div><div class="k">保存の形</div><div class="v">' + p.docs.length + '<small>個に分割</small></div></div>' +
     "</div>" + warn +
-    '<p class="muted">全店タブの数字を、このCSVでそっくり入れ替えます。店舗（船橋・八千代）の商品や棚卸の記録は変わりません。' +
+    '<p class="muted">全店タブの数字を、このCSVでそっくり入れ替えます。各店舗の商品や棚卸の記録は変わりません。' +
     "すでに全店にある商品は、分類・単位をそのまま引き継ぎます" +
     (p.fresh.length ? "（初めての " + p.fresh.length + " 件は名前から推測します）" : "") + "。</p>";
 }

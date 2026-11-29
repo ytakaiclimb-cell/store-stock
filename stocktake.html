@@ -126,7 +126,7 @@ ol.lg li::before{content:counter(lg, upper-alpha);position:absolute;left:0;top:2
 
 <div class="note">図の中の <span class="keybox"><i></i>ピンクの枠</span> と <b>A・B・C</b> の記号が、<b>押す場所・見る場所</b>です。図の下に、記号ごとの説明があります。</div>
 <div class="note"><span class="app">アプリ</span>の印がついた図は、<b>アプリの実際の画面</b>です（スマホの大きさで撮影）。ただし、商品名・数字・日付は説明用の<b>架空のサンプル</b>で、お店の本物の在庫ではありません。</div>
-<div class="note"><span class="pos">POS</span>の印がついた図は、<b>POS（BXシステム）の実際の画面</b>です（2026年11月29日に船橋店で撮影。パソコンで開いた画面）。人の名前と売上の数字は灰色で隠しています。図を押すと大きく開きます。</div>
+<div class="note"><span class="pos">POS</span>の印がついた図は、<b>POS（BXシステム）の実際の画面</b>です（2026年11月29日に船橋店で撮影。パソコンで開いた画面。ほかのお店でも、お店を選ぶ以外は同じ操作です）。人の名前と売上の数字は灰色で隠しています。図を押すと大きく開きます。</div>
 
 <nav class="card toc" aria-label="目次">
 <b>目次</b>
@@ -193,9 +193,10 @@ ol.lg li::before{content:counter(lg, upper-alpha);position:absolute;left:0;top:2
 <ol style="margin-bottom:0">
 <li><b>POS</b>：お店の<b>いまの在庫</b>をCSVでダウンロード（在庫管理商品一覧出力）…… 0-1</li>
 <li><b>POS</b>：<b>棚卸開始</b>を押して、<b>棚卸用リスト</b>をCSVでダウンロード …… 0-2</li>
-<li><b>アプリ</b>：<span class="btnname">全店</span>にして、棚卸用リストを取り込む …… 0-3</li>
-<li><b>アプリ</b>：<b>お店</b>（例：船橋）にして、いまの在庫を取り込む …… 0-4</li>
+<li><b>アプリ</b>：<span class="btnname">全店</span>にして、棚卸用リストを取り込む（チェーン共通の番号の基準） …… 0-3</li>
+<li><b>アプリ</b>：<b>自分のお店</b>（例：船橋）にして、いまの在庫を取り込む …… 0-4</li>
 </ol>
+<p class="term" style="margin:8px 0 0"><b>自分のお店がアプリの上のボタンに出ていないとき</b>は、先に<a href="help.html#store-start" style="color:var(--accent-ink);font-weight:700">説明書の「自分のお店を出す」</a>で、設定タブの「このスマホに出す」にチェックを入れます（お店が一覧に無いときは「店舗を追加する」で足します）。</p>
 <p class="term" style="margin:8px 0 0">このあと、お店の棚を数えながらスマホのアプリに入れていきます（手順1から）。</p>
 </div>
 
@@ -220,7 +221,7 @@ ol.lg li::before{content:counter(lg, upper-alpha);position:absolute;left:0;top:2
 
 <p><b>③ お店を選ぶ。</b>最初は「全店」になっています。<span class="btnname">店舗切替</span>を押し、出てきた店舗の一覧から自分のお店（例：船橋）を押します。</p>
 <figure class="fg">
-<a class="shot" href="img/pos-04-pick.jpg"><img class="shot narrow" src="img/pos-04-pick.jpg" alt="店舗の一覧。船橋のボタンに枠がついている。" loading="lazy"></a>
+<a class="shot" href="img/pos-04-pick.jpg"><img class="shot narrow" src="img/pos-04-pick.jpg" alt="店舗の一覧（たくさんのお店が並ぶ）。例として船橋のボタンに枠がついている。" loading="lazy"></a>
 <figcaption><span class="pos">POS</span>図1-3　店舗切替で出る一覧から、お店を押す（一覧は下へ動かせます）</figcaption>
 </figure>
 <figure class="fg">
@@ -228,7 +229,7 @@ ol.lg li::before{content:counter(lg, upper-alpha);position:absolute;left:0;top:2
 <figcaption><span class="pos">POS</span>図1-4　お店を選ぶと、<b>A 店舗切替</b>の右に店舗名が出る。<b>B 棚卸開始</b>は次の0-2で押します</figcaption>
 </figure>
 
-<p><b>④ 在庫管理商品一覧出力を押す。</b>店舗名が「ディーボルダリングプラス船橋」のように変わったのを確かめてから、一覧の右上の<span class="btnname">在庫管理商品一覧出力</span>を押します。</p>
+<p><b>④ 在庫管理商品一覧出力を押す。</b>店舗名が「ディーボルダリングプラス船橋」（例）のように変わったのを確かめてから、一覧の右上の<span class="btnname">在庫管理商品一覧出力</span>を押します。</p>
 <figure class="fg">
 <a class="shot" href="img/pos-11-export.jpg"><img class="shot" src="img/pos-11-export.jpg" alt="在庫管理の画面の右側。在庫管理商品一覧出力のリンクに枠がついている。" loading="lazy"></a>
 <figcaption><span class="pos">POS</span>図1-5　<b>A 在庫管理商品一覧出力</b>（画面の右のほう。見えないときは右へ動かす）</figcaption>
@@ -261,8 +262,9 @@ ol.lg li::before{content:counter(lg, upper-alpha);position:absolute;left:0;top:2
 
 <h3 style="font-size:15.5px;margin:22px 0 6px">0-3　アプリ：「全店」にして、棚卸用リストを入れる</h3>
 <p class="term">パソコンのブラウザでアプリ（https://ytakaiclimb-cell.github.io/store-stock/）を開きます。合言葉を聞かれたら入れてください。</p>
+<p class="term">「全店」はお店の1つではなく、<b>チェーン全体の合計を見る欄</b>です。ここに入れる棚卸用リスト（商品名とPOSでの並び順）は、<b>どのお店でも共通の「番号の基準」</b>として1つだけ使われます。入れるたびに入れ替わるので、<b>自分のお店の棚卸の直前に、自分のお店の棚卸用リスト（0-2）を入れてください</b>。</p>
 <ol>
-<li>アプリを開き、いちばん上のボタンで<span class="btnname">全店</span>を選ぶ。</li>
+<li>アプリを開き、いちばん上のボタンで<span class="btnname">全店</span>を選ぶ。（出ていないときは、設定タブの「このスマホに出す」で全店にチェックを入れます）</li>
 <li><span class="btnname">POSの一覧を取り込む</span>を押す。（全店に何も入っていないときは、真ん中にも同じボタンがあります）</li>
 <li><b>CSVファイル</b>の欄を押して、0-2でダウンロードした<b>棚卸用リスト</b>のCSV（<code>goods_stock_table_…csv</code>）を選ぶ。</li>
 <li>画面に「読み取った商品」「基準の日付」などが出ます。<b>基準の日付が今日になっているか</b>見て、<span class="btnname">この内容で取り込む</span>を押す。</li>
@@ -299,7 +301,7 @@ ol.lg li::before{content:counter(lg, upper-alpha);position:absolute;left:0;top:2
 <li>変わる商品の一覧（プレビュー）が出ます。中身を見てから<span class="btnname">この内容で取り込む</span>を押す。</li>
 </ol>
 <div class="crit"><b>プレビューに赤い枠「お店を間違えていませんか？」が出たら、止まってください。</b><br>
-別のお店のCSVを入れようとしているか、新しく登録される商品が20件以上のときに出ます。赤い枠の中の<b>「このお店（○○）のCSVで間違いありません」にチェックを入れるまで、「この内容で取り込む」は押せません</b>（押しても反応しません）。CSVに無い商品は消えないので、お店を間違えて取り込むと、間違った商品がそのお店に残ってしまいます。<b>お店の選び方とCSVを見直して、本当に合っているときだけチェックを入れます。</b>図つきの説明は<a href="help.html#import-guard" style="color:var(--accent-ink);font-weight:700">説明書の「5. POSからの取り込み」</a>にあります。</div>
+別のお店のCSVを入れようとしているか、新しく登録される商品が20件以上のときに出ます。<b>そのお店で初めて取り込むときは、商品がほとんど新しいので、赤い枠が出るのが正常です</b>（お店が合っていればチェックを入れて進みます）。赤い枠の中の<b>「このお店（○○）のCSVで間違いありません」にチェックを入れるまで、「この内容で取り込む」は押せません</b>（押しても反応しません）。CSVに無い商品は消えないので、お店を間違えて取り込むと、間違った商品がそのお店に残ってしまいます。<b>お店の選び方とCSVを見直して、本当に合っているときだけチェックを入れます。</b>図つきの説明は<a href="help.html#import-guard" style="color:var(--accent-ink);font-weight:700">説明書の「5. POSからの取り込み」</a>にあります。</div>
 <div class="warn"><b>入れる場所に注意。</b>いまの在庫のCSVは<b>お店ごと</b>のものです。アプリの「全店」ではなく、<b>同じお店</b>を選んでから取り込みます。全店に入れるのは、0-3の棚卸用リストのほうです。</div>
 <div class="note">ここまでで準備は終わりです。パソコンは閉じて、<b>スマホでアプリを開き</b>、棚を回りながら数えていきます（手順1）。</div>
 
@@ -312,9 +314,9 @@ ol.lg li::before{content:counter(lg, upper-alpha);position:absolute;left:0;top:2
 <figcaption><span class="app">アプリ</span>図4　棚卸タブの画面（「物販」で絞ったところ）。数を入れた行には色がつく</figcaption>
 </figure>
 <ol class="lg">
-<li>いちばん上のボタンで、<b>棚卸するお店</b>（船橋・八千代など）を選ぶ。<b>「全店」では棚卸できません</b>。</li>
+<li>いちばん上のボタンで、<b>棚卸する自分のお店</b>（例：船橋）を選ぶ。<b>「全店」では棚卸できません</b>。</li>
 <li><span class="tab">棚卸</span>タブを押す。タブは横にスワイプ（指で横に滑らせる）すると、隠れている分も出ます。</li>
-<li>数える棚が決まっているなら、<b>カテゴリ</b>のボタン（図では「物販」）で絞る。全部を順に数えるなら「全カテゴリ」のままで大丈夫です。絞ると、下の見出しが「船橋 物販 28件」のように変わります。</li>
+<li>数える棚が決まっているなら、<b>カテゴリ</b>のボタン（図では「物販」）で絞る。全部を順に数えるなら「全カテゴリ」のままで大丈夫です。絞ると、下の見出しが「船橋 物販 28件」（例）のように変わります。</li>
 <li><b>色のついた行</b>。数を入れた行は<b>緑・赤・黄色</b>のどれかに色がつき、まだ入れていない行は色がありません（くわしくは次の手順2の「行の色」）。</li>
 </ol>
 <div class="note">商品の並びは、「並び順」で変えられます。棚を回る順に近いものを選ぶと数えやすくなります。「<b>POSの棚卸リストと同じ順</b>」にしておくと、あとでPOSに打つときも見比べやすいです。</div>
