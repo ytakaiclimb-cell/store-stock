@@ -122,6 +122,8 @@ nav.tabs .count.alert{background:var(--crit-soft);color:var(--crit)}
 .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
 .btn.primary:hover{background:var(--accent-ink);border-color:var(--accent-ink)}
 .btn.ghost{border-color:transparent;background:transparent;color:var(--ink-3)}
+/* 押せないボタンは薄くして、押せないことが見て分かるようにする */
+.btn:disabled,.btn:disabled:hover{opacity:.4;cursor:not-allowed}
 .btn.ghost:hover{background:var(--surface-3);color:var(--ink)}
 .btn.sm{padding:4px 11px;font-size:12.5px}
 .btn.danger{color:var(--crit);border-color:var(--crit)}

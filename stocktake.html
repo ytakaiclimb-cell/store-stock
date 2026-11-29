@@ -298,6 +298,8 @@ ol.lg li::before{content:counter(lg, upper-alpha);position:absolute;left:0;top:2
 <li><b>CSVファイル</b>の欄を押して、0-1でダウンロードしたCSV（いまの在庫）を選ぶ。</li>
 <li>変わる商品の一覧（プレビュー）が出ます。中身を見てから<span class="btnname">この内容で取り込む</span>を押す。</li>
 </ol>
+<div class="crit"><b>プレビューに赤い枠「お店を間違えていませんか？」が出たら、止まってください。</b><br>
+別のお店のCSVを入れようとしているか、新しく登録される商品が20件以上のときに出ます。赤い枠の中の<b>「このお店（○○）のCSVで間違いありません」にチェックを入れるまで、「この内容で取り込む」は押せません</b>（押しても反応しません）。CSVに無い商品は消えないので、お店を間違えて取り込むと、間違った商品がそのお店に残ってしまいます。<b>お店の選び方とCSVを見直して、本当に合っているときだけチェックを入れます。</b>図つきの説明は<a href="help.html#import-guard" style="color:var(--accent-ink);font-weight:700">説明書の「5. POSからの取り込み」</a>にあります。</div>
 <div class="warn"><b>入れる場所に注意。</b>いまの在庫のCSVは<b>お店ごと</b>のものです。アプリの「全店」ではなく、<b>同じお店</b>を選んでから取り込みます。全店に入れるのは、0-3の棚卸用リストのほうです。</div>
 <div class="note">ここまでで準備は終わりです。パソコンは閉じて、<b>スマホでアプリを開き</b>、棚を回りながら数えていきます（手順1）。</div>
 
@@ -306,20 +308,21 @@ ol.lg li::before{content:counter(lg, upper-alpha);position:absolute;left:0;top:2
 <p class="lead">数える前に、<b>どのお店</b>の棚卸か、<b>どの棚（カテゴリ）</b>を数えるかを選びます。</p>
 
 <figure class="fg">
-<a class="shot" href="img/app-03-count.jpg"><img class="shot narrow" src="img/app-03-count.jpg" alt="アプリの棚卸タブの画面。上の船橋のボタン、棚卸タブ、物販のカテゴリのボタンに枠がついている。下に商品の行が並んでいる。" loading="lazy"></a>
-<figcaption><span class="app">アプリ</span>図4　棚卸タブの画面（「物販」で絞ったところ）</figcaption>
+<a class="shot" href="img/app-03-count.jpg"><img class="shot narrow" src="img/app-03-count.jpg" alt="アプリの棚卸タブの画面。上の船橋のボタン、棚卸タブ、物販のカテゴリのボタンに枠がついている。下の商品の行のうち、数を入れた行は緑色になっていて、枠がついている。数を入れていない行は色がない。" loading="lazy"></a>
+<figcaption><span class="app">アプリ</span>図4　棚卸タブの画面（「物販」で絞ったところ）。数を入れた行には色がつく</figcaption>
 </figure>
 <ol class="lg">
 <li>いちばん上のボタンで、<b>棚卸するお店</b>（船橋・八千代など）を選ぶ。<b>「全店」では棚卸できません</b>。</li>
 <li><span class="tab">棚卸</span>タブを押す。タブは横にスワイプ（指で横に滑らせる）すると、隠れている分も出ます。</li>
-<li>数える棚が決まっているなら、<b>カテゴリ</b>のボタン（図では「物販」）で絞る。全部を順に数えるなら「全カテゴリ」のままで大丈夫です。絞ると、下の見出しが「船橋 物販 22件」のように変わります。</li>
+<li>数える棚が決まっているなら、<b>カテゴリ</b>のボタン（図では「物販」）で絞る。全部を順に数えるなら「全カテゴリ」のままで大丈夫です。絞ると、下の見出しが「船橋 物販 28件」のように変わります。</li>
+<li><b>色のついた行</b>。数を入れた行は<b>緑か赤</b>に色がつき、まだ入れていない行は色がありません（くわしくは次の手順2の「行の色」）。</li>
 </ol>
 <div class="note">商品の並びは、「並び順」で変えられます。棚を回る順に近いものを選ぶと数えやすくなります。「<b>POSの棚卸リストと同じ順</b>」にしておくと、あとでPOSに打つときも見比べやすいです。</div>
 
 <!-- ============================================================ 2 -->
 <h2 id="s2"><span class="no">2</span>数える</h2>
 <p class="lead">棚の物を数えて、<b>その商品の行</b>に入れます。入れ方は3つあります。やりやすいものでかまいません。</p>
-<p><b>行の色で、入力の状態が分かります。</b>色がない行は<b>まだ入れていない</b>（未入力）、<b>緑</b>の行は<b>入れた数が帳簿と同じ</b>、<b>赤</b>の行は<b>帳簿とズレている</b>という意味です。数を入れたり、ボタンを押したりすると、その場で色が変わります。なお、Tシャツの「S・M・L」や靴の「US6・US6.5」のようにサイズだけが違う商品は、この棚卸の画面でだけ<b>小さいサイズから大きいサイズの順</b>に並びます（「POSに打つ一覧」は今までどおりPOSの順です）。</p>
+<p>数えた数を入れると、<b>その行に色がつきます</b>。色の見方と、サイズ違いの商品の並び方は、このあとの「行の色の見方」「サイズ違いの商品は小さい順」で説明します。</p>
 
 <figure class="fg">
 <a class="shot" href="img/app-04-row.jpg"><img class="shot mid" src="img/app-04-row.jpg" alt="棚卸タブの商品1つの行。帳簿どおりのボタン、マイナス1とプラス1のボタン、実数の入力欄に枠がついている。" loading="lazy"></a>
@@ -332,6 +335,47 @@ ol.lg li::before{content:counter(lg, upper-alpha);position:absolute;left:0;top:2
 </ol>
 
 <div class="warn"><b>「残り全部を帳簿どおりにする」ボタンは、わざと付けていません。</b>数えずに棚卸が終わってしまうからです。1商品ずつ、数えてから押してください。</div>
+
+<h3 style="font-size:15.5px;margin:22px 0 6px">行の色の見方（未入力・緑・赤）</h3>
+<p>各商品の行は、入れた数によって<b>3つの状態</b>のどれかになります。<b>数を入れた瞬間に、その場で色が変わります。</b></p>
+<div class="tw" style="overflow-x:auto;margin:10px 0">
+<table style="border-collapse:collapse;width:100%;font-size:13.5px;background:var(--surface);border:1px solid var(--line)">
+<thead><tr><th style="background:var(--surface-2);font-size:12.5px;color:var(--ink-2);padding:7px 10px;text-align:left;border-bottom:1px solid var(--line)">見た目</th><th style="background:var(--surface-2);font-size:12.5px;color:var(--ink-2);padding:7px 10px;text-align:left;border-bottom:1px solid var(--line)">意味</th></tr></thead>
+<tbody>
+<tr><td style="padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top;white-space:nowrap"><b>色なし</b>（白）</td><td style="padding:7px 10px;border-bottom:1px solid var(--line)"><b>未入力</b>。まだ数を入れていない。この商品は、保存しても何も変わりません。</td></tr>
+<tr><td style="padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top;white-space:nowrap"><b>緑</b>（左に緑の線）</td><td style="padding:7px 10px;border-bottom:1px solid var(--line)"><b>入力済みで、帳簿と同じ</b>。「ぴったり」と出ています。ズレなし。</td></tr>
+<tr><td style="padding:7px 10px;vertical-align:top;white-space:nowrap"><b>赤</b>（左に赤の線）</td><td style="padding:7px 10px"><b>入力済みで、帳簿と違う（ズレ）</b>。差（-3 など）と、ズレの理由の欄が出ています。</td></tr>
+</tbody></table></div>
+
+<figure class="fg">
+<a class="shot" href="img/app-04b-colors.jpg"><img class="shot narrow" src="img/app-04b-colors.jpg" alt="棚卸タブの3つの行。上から、数を入れていない色なしの行、実数7で帳簿7と同じ緑の行、実数9で帳簿12とズレた赤の行。それぞれに枠がついている。" loading="lazy"></a>
+<figcaption><span class="app">アプリ</span>図5-2　行の3つの状態。上から、未入力・緑・赤</figcaption>
+</figure>
+<ol class="lg">
+<li><b>色なし（未入力）</b>。実数の欄が「実数」という薄い文字のまま。</li>
+<li><b>緑（帳簿どおり）</b>。実数7、帳簿7。「ぴったり」と出る。</li>
+<li><b>赤（ズレ）</b>。実数9、帳簿12で「-3」。下に「ズレの理由」と備考の欄が開く（手順3）。</li>
+</ol>
+<div class="note"><b>色は、次のどの方法で入れても同じようにつきます。</b>数字を直接打ったとき、<span class="btnname">＋1</span>・<span class="btnname">−1</span>を押したとき、<span class="btnname">帳簿どおり</span>を押したとき。そして、<b>途中でやめて、あとで棚卸タブを開き直して下書きが戻ったとき</b>も、色つきで戻ります。数を直して帳簿と同じになれば、赤は緑に変わります。</div>
+<p><b>赤い行は、あとでPOSに打つ商品です。</b>赤い行だけ見直せば、打ち間違いに気づけます（手順4で説明します）。</p>
+
+<h3 style="font-size:15.5px;margin:22px 0 6px">サイズ違いの商品は、小さい順に並ぶ</h3>
+<p>Tシャツの「S・M・L」や、靴の「US6・US6.5」のように、<b>名前が同じでサイズだけ違う商品</b>は、棚卸の画面ではひとまとまりになり、<b>小さいサイズから大きいサイズの順</b>に並びます。棚に並んでいる順に数えやすくするためです。</p>
+
+<figure class="fg">
+<a class="shot" href="img/app-04c-size.jpg"><img class="shot narrow" src="img/app-04c-size.jpg" alt="棚卸タブのサイズ違いの商品。ロゴTシャツがSS、S、M、L、XLの順に並び、その下にボルダリングシューズがUS6、US6.5、US10の順に並んでいる。それぞれのまとまりに枠がついている。" loading="lazy"></a>
+<figcaption><span class="app">アプリ</span>図5-3　サイズ違いの並び方（各行の上の部分だけを切り出して並べています）</figcaption>
+</figure>
+<ol class="lg">
+<li><b>服</b>。SS → S → M → L → XL の順。（XS・2XL・3XL なども同じ考え方です）</li>
+<li><b>靴</b>。US6 → US6.5 → US10 のように、<b>数字の小さい順</b>。（US・UK・EUの数字、24.0cm のようなcm表記、キッズの80〜160なども小さい順です）</li>
+</ol>
+<ul>
+<li>図のように、<b>10は6.5より後ろ</b>に来ます（「1」で始まるからといって先頭には来ません）。</li>
+<li>まとまり全体は、そのグループの<b>最初の商品がいた場所</b>に置かれます。ほかの商品の並びは変わりません。</li>
+<li>「並び順」（カテゴリ順・商品名順など）を変えても、サイズ違いはそのまとまりの中で小さい順になります。</li>
+</ul>
+<div class="warn"><b>この並べ替えは、棚卸タブの画面だけです。</b>在庫・入出庫・発注など、ほかのタブの並びは変わりません。<b>「POSに打つ一覧」の番号と順番も、これまでどおりPOSの並びのままです</b>（番号がずれないようにするためです）。棚卸タブで見る順番と、POSに打つ一覧の順番は、違っていて大丈夫です。</div>
 
 <h3 style="font-size:15.5px;margin:18px 0 6px">空欄と「0」は、まったく違う</h3>
 <figure class="fg">
@@ -364,10 +408,10 @@ ol.lg li::before{content:counter(lg, upper-alpha);position:absolute;left:0;top:2
 
 <!-- ============================================================ 3 -->
 <h2 id="s3"><span class="no">3</span>ズレたとき（理由と備考）</h2>
-<p class="lead">数えた数が帳簿と違うと、その行の下に<b>「ズレの理由」</b>と<b>備考</b>の欄が開きます。</p>
+<p class="lead">数えた数が帳簿と違うと、その行が<b>赤</b>になり、行の下に<b>「ズレの理由」</b>と<b>備考</b>の欄が開きます。</p>
 
 <figure class="fg">
-<a class="shot" href="img/app-05-zure.jpg"><img class="shot mid" src="img/app-05-zure.jpg" alt="実数に9を入れた行。帳簿12との差がマイナス3と出て、ズレの理由に「〇個景品化」、備考に「3個景品化」が入っている。" loading="lazy"></a>
+<a class="shot" href="img/app-05-zure.jpg"><img class="shot mid" src="img/app-05-zure.jpg" alt="実数に9を入れた行。行全体が赤くなり、帳簿12との差がマイナス3と出て、ズレの理由に「〇個景品化」、備考に「3個景品化」が入っている。" loading="lazy"></a>
 <figcaption><span class="app">アプリ</span>図7　数が違った行に出る「ズレの理由」と「備考」</figcaption>
 </figure>
 <ol class="lg">
@@ -393,15 +437,23 @@ ol.lg li::before{content:counter(lg, upper-alpha);position:absolute;left:0;top:2
 <p class="lead">全部の商品を一度に数えなくても大丈夫です。<b>入れた数は、この端末に自動で残ります。</b></p>
 
 <figure class="fg">
-<a class="shot" href="img/app-06-todo.jpg"><img class="shot narrow" src="img/app-06-todo.jpg" alt="未入力だけ表示を押した棚卸タブ。40件中25件入力済み、あと15件と出ている。下に、入力中25件と入力を捨てるボタン。" loading="lazy"></a>
+<a class="shot" href="img/app-06-todo.jpg"><img class="shot narrow" src="img/app-06-todo.jpg" alt="未入力だけ表示を押した棚卸タブ。46件中25件入力済み、あと21件と出ている。表示されているのは色のない未入力の行だけ。下に、入力中25件と入力を捨てるボタン。" loading="lazy"></a>
 <figcaption><span class="app">アプリ</span>図8　「未入力だけ表示」と進み具合。下は、画面のいちばん下にある「入力中」の欄</figcaption>
 </figure>
 <ol class="lg">
-<li><span class="btnname">未入力だけ表示</span>を押すと、<b>まだ数を入れていない商品だけ</b>が並びます。もう一度押すと、全部の表示に戻ります。入れた数字は、切り替えても消えません（隠れるだけです）。</li>
-<li>「<b>40件中 25件 入力済み／あと 15件</b>」。数を入れるたびに増えます。残りがひと目で分かります。</li>
+<li><span class="btnname">未入力だけ表示</span>を押すと、<b>まだ数を入れていない商品だけ</b>が並びます。もう一度押すと、全部の表示に戻ります。入れた数字は、切り替えても消えません（隠れるだけです）。<b>緑と赤の行は、入力済みなので隠れます。</b>色のない行だけが残ります。</li>
+<li>「<b>46件中 25件 入力済み／あと 21件</b>」。数を入れるたびに増えます。残りがひと目で分かります。</li>
 <li><b>入力を捨てる</b>（画面のいちばん下の欄にあります）。入れた数を<b>全部消す</b>ボタンです。ふだんは押しません。間違えて押したときは、確認の画面で<b>「やめる」</b>を押せば消えません。</li>
 </ol>
-<div class="note"><b>途中でやめても大丈夫です。</b>数字と備考は、この端末に自動で残ります（画面を閉じても、ほかのアプリに切り替えても消えません）。続きは、同じお店の<span class="tab">棚卸</span>タブを開き直すと復元されます。</div>
+<h3 style="font-size:15.5px;margin:18px 0 6px">保存の前に、色で見直す</h3>
+<p>数え終わったら、保存の前に一度、<b>色を目印に見直します</b>。</p>
+<ol>
+<li><b>色のない行が残っていないか</b>。<span class="btnname">未入力だけ表示</span>を押して、何も出なければ（あと0件）、全部の商品を入れ終わっています。わざと数えなかった商品は、そのままで大丈夫です（保存しても変わりません）。</li>
+<li><b>赤い行を、もう一度見る</b>。赤は「帳簿と違う」行です。<b>本当にその数か</b>（数え間違い・打ち間違いではないか）を確かめます。直して帳簿と同じになれば、緑に変わります。</li>
+<li>赤い行には、<b>ズレの理由と備考が入っているか</b>も見ます（POSでは必須です）。</li>
+</ol>
+<p>画面を上から下まで滑らせたとき、<b>赤い行が少なければ順調</b>です。9月の棚卸では、335商品のうち赤になるのは25件だけでした。</p>
+<div class="note"><b>途中でやめても大丈夫です。</b>数字と備考は、この端末に自動で残ります（画面を閉じても、ほかのアプリに切り替えても消えません）。続きは、同じお店の<span class="tab">棚卸</span>タブを開き直すと復元され、緑・赤の色も入力した状態に合わせてすぐにつきます。</div>
 <div class="warn"><b>残るのは「下書き」です。</b>「棚卸を保存」を押すまで、アプリの在庫数は変わりません。ほかの端末からも見えません。別のスマホには引き継がれません。下書きは、<b>この端末のこのお店ごと</b>に残ります。<br>
 <b>「入力を捨てる」</b>は、入れた数を全部消します。確認の画面で「捨てる」まで押すと元に戻せないので、間違えて押さないでください。</div>
 
