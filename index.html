@@ -194,6 +194,7 @@ tfoot td{font-weight:700;background:var(--surface-2);border-top:1px solid var(--
 .ct .diff{font-family:var(--mono);font-size:11.5px;text-align:right}
 .ct .diff.minus{color:var(--crit)}
 .ct .diff.plus{color:var(--over)}
+.bh{padding:4px 12px;font-size:12px;font-weight:600;color:var(--ink-2);background:var(--surface-2);border-bottom:1px solid var(--line)}
 .ctw{border-bottom:1px solid var(--line)}
 .ctw:last-child{border-bottom:0}
 .ctw .ct{border-bottom:0}
@@ -1097,11 +1098,45 @@ function groupBySize(list) {
   });
   return out;
 }
+/* ブランド（名前の最後の「/」より後ろ。全角の／も同じ扱い）。
+   スラッシュが無い商品は、POSの商品グループが分かればそれを使う（posGroupOf は名前→グループ名の関数。無くてもよい） */
+function brandLabel(name, posGroupOf) {
+  const norm = String(name == null ? "" : name).normalize("NFKC");
+  const cut = norm.lastIndexOf("/");
+  if (cut >= 0) { const b = norm.slice(cut + 1).trim(); if (b) return b; }
+  else if (typeof posGroupOf === "function") { const g = posGroupOf(name); if (g) return String(g).normalize("NFKC").trim(); }
+  return "";
+}
+function brandKey(name, posGroupOf) { return brandLabel(name, posGroupOf).toLowerCase(); }
+/* シリーズ（ブランドとサイズを除いた名前）。末尾の色の言葉も外す */
+const COLOR_WORDS = /\s+(?:ホワイト|ブラック|レッド|ブルー|グリーン|イエロー|ピンク|オレンジ|パープル|グレー|ネイビー|ベージュ|ブラウン|white|black|red|blue|green|yellow|pink|orange|purple|gray|grey|navy|beige|brown)$/;
+function seriesKey(name) {
+  const sk = sizeKey(name);
+  let base = sk ? sk.base : String(name == null ? "" : name).normalize("NFKC").toUpperCase();
+  const cut = base.lastIndexOf("/");
+  if (cut >= 0) base = base.slice(0, cut);
+  base = base.normalize("NFKC").toLowerCase().trim().replace(/\s+/g, " ");
+  return base.replace(COLOR_WORDS, "").trim();
+}
+/* 並べ替え用の比較関数。ブランドが無い商品は、その区画の最後に置く */
+function brandOrder(list, withCat, posGroupOf) {
+  const k = new Map();
+  list.forEach(it => k.set(it, { c: String(it.category || "￿"), b: brandKey(it.name, posGroupOf) || "￿", s: seriesKey(it.name), n: String(it.name) }));
+  const cmp = (x, y) => String(x).localeCompare(String(y), "ja");
+  return list.sort((a, b) => {
+    const x = k.get(a), y = k.get(b);
+    return (withCat ? cmp(x.c, y.c) : 0) || cmp(x.b, y.b) || (withCat ? cmp(x.s, y.s) : 0) || cmp(x.n, y.n);
+  });
+}
 /*SIZEKEY-END*/
+const posGroupByName = n => {
+  const r = (S.posref && S.posref[normName(n)]) || (S.posrefLoose && S.posrefLoose[looseKey(n)]);
+  return r ? r[1] : "";
+};
 function sortForCount(list) { return groupBySize(sortForCountBase(list)); }
 function sortForCountBase(list) {
   const byName = (a, b) => String(a.name).localeCompare(String(b.name), "ja");
-  if (S.countSort === "name") return list.sort(byName);
+  if (S.countSort === "name") return brandOrder(list, false, posGroupByName);
   if (S.countSort === "qty") return list.sort((a, b) => stockOf(b) - stockOf(a) || byName(a, b));
   if (S.countSort === "supplier") {
     return list.sort((a, b) => String(a.supplier || "￿").localeCompare(String(b.supplier || "￿"), "ja") || byName(a, b));
@@ -1116,10 +1151,15 @@ function sortForCountBase(list) {
     };
     return list.sort((a, b) => pos(a) - pos(b) || byName(a, b));
   }
-  return list.sort((a, b) =>
-    String(a.category || "￿").localeCompare(String(b.category || "￿"), "ja") || byName(a, b));
+  return brandOrder(list, true, posGroupByName);
 }
 function viewCount() {
+  /* 名前に「/ブランド」が無い商品も、POSの商品グループでブランドの並びに入れたいので、
+     棚卸タブを開いたら一度だけ番号の基準（posref）を裏で読む。読めたら並び直す */
+  if (!S.posrefList.length && !S.posrefAsked) {
+    S.posrefAsked = true;
+    setTimeout(() => ensurePosref().catch(() => {}), 0);
+  }
   const list = sortForCount(storeItems().filter(i => (!S.cat || i.category === S.cat) && (S.countAll || statusOf(i) !== "idle")).slice());
   const cats = categories();
   const last = Object.values(S.lastCount).filter(c => c.store === S.store)
@@ -1130,7 +1170,19 @@ function viewCount() {
   const draft = readDraft();
   const todo = list.filter(it => !draftDone(draft, it.id)).length;
 
+  /* カテゴリ順では、同じブランドが2件以上続くところに細い見出しを入れる。行ではないので数えず、保存にも関係しない */
+  const headOf = {};
+  if (S.countSort === "cat") {
+    for (let i = 0; i < list.length; i++) {
+      const lb = brandLabel(list[i].name, posGroupByName), c = list[i].category || "";
+      if (!lb) continue;
+      let j = i; while (j < list.length && (list[j].category || "") === c && brandKey(list[j].name, posGroupByName) === lb.toLowerCase()) j++;
+      if (j - i >= 2) headOf[list[i].id] = { label: lb, n: j - i, all: list.slice(i, j).every(x => draftDone(draft, x.id)) };
+      i = j - 1;
+    }
+  }
   const rows = list.map(it =>
+    (headOf[it.id] ? '<div class="bh"' + (S.countTodo && headOf[it.id].all ? " hidden" : "") + ">" + esc(headOf[it.id].label) + "（" + headOf[it.id].n + "）</div>" : "") +
     '<div class="ctw"' + (S.countTodo && draftDone(draft, it.id) ? " hidden" : "") + ">" +
     '<div class="ct" data-count-row="' + esc(it.id) + '">' +
     "<div><div style=\"font-weight:600;font-size:14px\">" + esc(it.name) + "</div>" +
