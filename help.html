@@ -14,6 +14,7 @@
   --ink:#101a19; --ink-2:#4c5a58; --ink-3:#7b8a87;
   --accent:#0f6f6a; --accent-ink:#0b5450; --accent-soft:#dff0ed;
   --crit:#c1372c; --crit-soft:#fbe7e4; --warn:#c07208; --warn-soft:#fbeed9;
+  --hot:#d6336c;
   --font:"Zen Kaku Gothic New","Hiragino Kaku Gothic ProN","Yu Gothic UI",system-ui,sans-serif;
   --mono:"IBM Plex Mono","Zen Kaku Gothic New",ui-monospace,monospace;
 }
@@ -25,6 +26,7 @@
     --ink:#ecf2f1; --ink-2:#a6b4b1; --ink-3:#7b8a87;
     --accent:#4bb3ab; --accent-ink:#7fd0c9; --accent-soft:#12302e;
     --crit:#e8756a; --crit-soft:#331a18; --warn:#e2a03f; --warn-soft:#312512;
+    --hot:#ff7aa8;
   }
 }
 *{box-sizing:border-box}
@@ -58,6 +60,17 @@ th{background:var(--surface-2);font-size:12.5px;color:var(--ink-2)}
 .tw{overflow-x:auto;border-radius:8px;margin:10px 0}
 code{font-family:var(--mono);font-size:13px;background:var(--surface-3);padding:0 5px;border-radius:4px;overflow-wrap:anywhere}
 footer{margin-top:40px;color:var(--ink-3);font-size:12.5px}
+/* アプリの実際の画面（スクリーンショット）。押すと原寸で開く */
+figure.fg{margin:14px 0;padding:10px 8px 8px;background:var(--surface-2);border:1px solid var(--line);border-radius:12px}
+figure.fg figcaption{font-size:12.5px;color:var(--ink-2);text-align:center;line-height:1.6;padding:4px 6px 0}
+figure.fg a.shot{display:block}
+img.shot{display:block;width:100%;height:auto;margin:0 auto;border-radius:6px;border:1px solid var(--line-2);background:#fff}
+img.shot.narrow{width:auto;max-width:min(100%,340px)}
+.app{display:inline-block;background:var(--accent-soft);color:var(--accent-ink);border:1px solid var(--accent);border-radius:6px;padding:0 6px;font-size:12px;font-weight:700;margin-right:6px}
+/* 図の記号（A・B・C）の説明 */
+ol.lg{list-style:none;padding:0;margin:8px 0 14px;counter-reset:lg}
+ol.lg li{counter-increment:lg;position:relative;padding-left:32px;margin-bottom:8px;min-height:24px}
+ol.lg li::before{content:counter(lg, upper-alpha);position:absolute;left:0;top:2px;width:24px;height:24px;border-radius:50%;background:var(--hot);color:#fff;font-weight:700;font-size:13px;line-height:24px;text-align:center;font-family:var(--mono)}
 </style>
 </head>
 <body>
@@ -65,6 +78,7 @@ footer{margin-top:40px;color:var(--ink-3);font-size:12.5px}
 <main class="wrap">
 
 <p>船橋・八千代の物販や備品の在庫を、スマホで記録するアプリの説明書です。店長本人と、あとから引き継ぐ人に向けて書いています。むずかしい言葉は、そのつど一言で説明します。</p>
+<div class="note"><span class="app">アプリ</span>の印がついた図は、<b>アプリの実際の画面</b>です（スマホの大きさで撮影）。ピンクの枠と <b>A・B・C</b> の記号が押す場所・見る場所で、図の下に記号ごとの説明があります。図の商品名・数字・日付は説明用の<b>架空のサンプル</b>で、お店の本物の在庫ではありません。図を押すと大きく開きます。</div>
 
 <nav class="card toc" aria-label="目次">
 <b>目次</b>
@@ -78,7 +92,7 @@ footer{margin-top:40px;color:var(--ink-3);font-size:12.5px}
 <li><a href="#caution">注意点・ハマりどころ</a></li>
 <li><a href="#trouble">困ったときは</a></li>
 </ol>
-<p style="margin:8px 0 0;font-size:13.5px"><a href="stocktake.html" style="color:var(--accent-ink);font-weight:700">棚卸のやり方を、図つきで見る</a>（スマホの画面の絵つき・1枚の手順書）</p>
+<p style="margin:8px 0 0;font-size:13.5px"><a href="stocktake.html" style="color:var(--accent-ink);font-weight:700">棚卸のやり方を、図つきで見る</a>（アプリとPOSの実際の画面つき・1枚の手順書）</p>
 </nav>
 
 <h2 id="intro">1. はじめに</h2>
@@ -108,6 +122,16 @@ footer{margin-top:40px;color:var(--ink-3);font-size:12.5px}
 
 <h2 id="screen">2. 画面の見方</h2>
 <p>画面の一番上に<b>店舗の切り替えボタン</b>（船橋／八千代／全店）、その下に<b>タブ</b>（画面の切り替え）が並びます。タブは横にスワイプ（指で滑らせる）すると隠れた分も出ます。</p>
+<figure class="fg">
+<a class="shot" href="img/app-h01-stock.jpg"><img class="shot narrow" src="img/app-h01-stock.jpg" alt="アプリを開いたところ。いちばん上の店舗の切り替えボタン、その下のタブ、4つの数字、商品の行のマイナス・プラス・詳細のボタンに枠がついている。" loading="lazy"></a>
+<figcaption><span class="app">アプリ</span>開いたところ（在庫タブ）</figcaption>
+</figure>
+<ol class="lg">
+<li><b>店舗の切り替えボタン</b>。押したお店の画面になります（白く浮いているのが、いま開いているお店）。</li>
+<li><b>タブ</b>。在庫／入出庫／棚卸／発注／商品／設定。スマホでは右の「設定」が少し隠れるので、横にスワイプします。「発注」の横の赤い数字は、発注が要る商品の数です。</li>
+<li><b>4つの数字</b>。欠品・発注どき・取扱中の品目・在庫金額。</li>
+<li>商品の行の <b>−</b>（使った）・<b>＋</b>（届いた）・<b>詳細</b>（その商品の履歴）。</li>
+</ol>
 <div class="tw"><table>
 <thead><tr><th>タブ</th><th>何をするところか</th></tr></thead>
 <tbody>
@@ -122,6 +146,14 @@ footer{margin-top:40px;color:var(--ink-3);font-size:12.5px}
 
 <h3>「全店」は見るだけ</h3>
 <p>上のボタンで「全店」を選ぶと、チェーン25店舗の合計在庫が見られます。<b>見るだけの欄</b>で、入出庫・棚卸・発注はできません（押すと「全店では使えません」と案内が出ます）。日常の記録は必ず<b>お店（船橋・八千代など）</b>に切り替えてから行ってください。</p>
+<figure class="fg">
+<a class="shot" href="img/app-01-chain.jpg"><img class="shot narrow" src="img/app-01-chain.jpg" alt="全店の画面。上の全店のボタンと、POSの一覧を取り込むボタンに枠がついている。商品数や在庫金額などの数字が並ぶ。" loading="lazy"></a>
+<figcaption><span class="app">アプリ</span>「全店」の画面</figcaption>
+</figure>
+<ol class="lg">
+<li><b>全店</b>のボタン。押すと、チェーン合計の数字（商品数・在庫がある商品・在庫金額・取り込んだ日）と一覧が出ます。</li>
+<li><b>POSの一覧を取り込む</b>。POSのCSVを入れて、この数字や「POSに打つ一覧」の番号の基準を新しくします（5章）。</li>
+</ol>
 
 <h3>お店（店舗）を増やす・名前を直す</h3>
 <p>担当するお店が増えたときは、自分で追加できます。店舗の設定には、<b>全員共通のもの</b>と<b>スマホごとのもの</b>があります。</p>
@@ -130,6 +162,16 @@ footer{margin-top:40px;color:var(--ink-3);font-size:12.5px}
 <tr><th>スマホ（端末）ごと</th><td>いちばん上の切り替えボタンに<b>どの店舗を出すか</b>（「このスマホに出す」のチェック）。自分の画面だけが変わり、他の人の画面は変わりません。</td></tr>
 </tbody></table></div>
 <p>全員共通の設定は、保存するときに<b>いちばん新しい内容を読み直して、自分が変えたところだけ</b>を書き換えます。2人が同じころに別々の店舗を直しても、どちらの変更も残ります。</p>
+<figure class="fg">
+<a class="shot" href="img/app-h07-stores.jpg"><img class="shot narrow" src="img/app-h07-stores.jpg" alt="設定タブの店舗の欄。船橋の行の、このスマホに出すのチェック、店舗名の欄、上下の矢印、POSでの店舗名の欄に枠がついている。" loading="lazy"></a>
+<figcaption><span class="app">アプリ</span>設定タブの「店舗」の欄（1店舗ぶん）</figcaption>
+</figure>
+<ol class="lg">
+<li><b>このスマホに出す</b>。チェックを外すと、この端末の切り替えボタンからそのお店が消えます（このスマホだけ。押すとすぐ変わります）。</li>
+<li><b>店舗名</b>。画面に出る名前です。書き換えたら、欄の下の「店舗を保存」を押します。</li>
+<li><b>↑ ↓</b>。切り替えボタンに出る順番を入れ替えます（いちばん上のお店の ↑ は押せません）。</li>
+<li><b>POSでの店舗名</b>。棚卸リストを書き出したときのタイトルに入ります。図の「サンプルジム船橋店」は架空の名前です。</li>
+</ol>
 <p><b>増やすとき</b></p>
 <ol>
 <li><span class="tab">設定</span>タブを開き、下にスクロールして<b>「店舗」</b>の欄を探します。</li>
@@ -138,6 +180,16 @@ footer{margin-top:40px;color:var(--ink-3);font-size:12.5px}
 <li><b>「POSでの店舗名（空でも大丈夫）」</b>に、POSで使われている正式な店舗名を入れます（例: <code>ディーボルダリングプラス津田沼</code>）。これは棚卸リストをCSVに書き出したときの<b>タイトル行</b>に入ります。分からなければ空のままでかまいません（あとから入れられます）。</li>
 <li><b>「この店舗を追加」</b>ボタンを押します。</li>
 <li>追加した<b>自分のスマホでは</b>、いちばん上の切り替えボタンにすぐ出ます。<b>他の人のスマホでは隠れた状態</b>で増えるので、そのお店を使う人は、それぞれ「このスマホに出す」にチェックを入れてください。商品は<span class="tab">商品</span>タブで登録するか、「POSから取り込む」で一気に入れられます。</li>
+</ol>
+<figure class="fg">
+<a class="shot" href="img/app-h08-store-add.jpg"><img class="shot narrow" src="img/app-h08-store-add.jpg" alt="店舗の欄の下のほう。店舗を保存のボタン、店舗を追加するの店舗名の欄、POSでの店舗名の欄、この店舗を追加のボタンに枠がついている。" loading="lazy"></a>
+<figcaption><span class="app">アプリ</span>「店舗」の欄のいちばん下</figcaption>
+</figure>
+<ol class="lg">
+<li><b>店舗を保存</b>。名前やPOSでの店舗名を書き換えたあとに押します。</li>
+<li><b>店舗名（画面に出る名前）</b>。増やすお店の名前を入れます。</li>
+<li><b>POSでの店舗名（空でも大丈夫）</b>。分からなければ空のままでかまいません。</li>
+<li><b>この店舗を追加</b>。押すと、この端末の切り替えボタンにすぐ出ます。</li>
 </ol>
 <p><b>名前を直すとき</b></p>
 <ol>
@@ -180,7 +232,17 @@ footer{margin-top:40px;color:var(--ink-3);font-size:12.5px}
 <li><span class="tab">在庫</span>タブを開く。</li>
 <li>商品の行の右にある <b>＋</b>（届いた）または <b>−</b>（使った）を押す。</li>
 <li>出てきた画面で数量を入れる（<b>−</b>／<b>＋</b>のボタンで1ずつ増減もできる）。メモは任意（例：納品した会社名）。</li>
-<li><span class="btnname">記録する</span>を押す。画面に「12 → 24」のように変化が先に出るので、確認してから押せます。</li>
+<li><span class="btnname">記録する</span>を押す。画面に「エナジージェル：0 → 12個」のように変化が先に出るので、確認してから押せます。</li>
+</ol>
+<figure class="fg">
+<a class="shot" href="img/app-h02-record.jpg"><img class="shot narrow" src="img/app-h02-record.jpg" alt="入出庫を記録の画面。種別の4つのボタン、数量の欄、変化のプレビュー、記録するボタンに枠がついている。" loading="lazy"></a>
+<figcaption><span class="app">アプリ</span>＋を押すと出る「入出庫を記録」の画面</figcaption>
+</figure>
+<ol class="lg">
+<li><b>種別</b>。＋で開くと「入荷」、−で開くと「使用・出庫」が最初から選ばれています。廃棄や返品のときは、ここで選び直します。</li>
+<li><b>数量</b>。数字を打つか、左右の <b>−</b>・<b>＋</b> で1ずつ変えます。</li>
+<li><b>変化の見本</b>。記録すると在庫がいくつになるかが出ます。</li>
+<li><b>記録する</b>。押すと保存されます。やめるときは「やめる」。</li>
 </ol>
 
 <h3>種別を選んで記録する（入出庫タブから）</h3>
@@ -199,11 +261,42 @@ footer{margin-top:40px;color:var(--ink-3);font-size:12.5px}
 <li>商品名、単位、<b>発注点</b>、<b>適正在庫</b>（いつも持っておきたい数）、仕入先などを入れる。</li>
 <li>「はじめの在庫数」にいま棚にある数を入れて「保存」。</li>
 </ol>
+<figure class="fg">
+<a class="shot" href="img/app-h03-items.jpg"><img class="shot narrow" src="img/app-h03-items.jpg" alt="商品タブの上の部分。商品を追加、まとめて登録、POSから取り込むのボタンに枠がついている。" loading="lazy"></a>
+<figcaption><span class="app">アプリ</span>商品タブのいちばん上</figcaption>
+</figure>
+<ol class="lg">
+<li><b>商品を追加</b>。1つずつ登録します（下の図の画面が開きます）。</li>
+<li><b>まとめて登録</b>。エクセルやメモ帳から、何行もまとめて貼り付けて登録します。</li>
+<li><b>POSから取り込む</b>。POSの在庫表のCSVで一気に入れます（5章）。</li>
+</ol>
+<figure class="fg">
+<a class="shot" href="img/app-h04-item-add.jpg"><img class="shot narrow" src="img/app-h04-item-add.jpg" alt="商品を追加の画面。商品名の欄、発注点と適正在庫の欄、はじめの在庫数の欄、保存ボタンに枠がついている。" loading="lazy"></a>
+<figcaption><span class="app">アプリ</span>「商品を追加」の画面（入れてあるのはサンプルです）</figcaption>
+</figure>
+<ol class="lg">
+<li><b>商品名</b>。POSと同じ名前にしておくと、POSの取り込みで照らし合わせやすくなります。</li>
+<li><b>発注点</b>（これ以下になったら発注する数）と<b>適正在庫</b>（いつも持っておきたい数）。</li>
+<li><b>はじめの在庫数</b>。いま棚にある数です。下の「店舗」の欄は、画面を下へ動かすと出ます（最初は、いま開いているお店）。</li>
+<li><b>保存</b>。</li>
+</ol>
 <div class="note">発注点を入れると、「未使用」だった商品も見張りが始まります。両店で同じ商品を持つときは、商品の編集画面の「他店にコピー」が使えます。</div>
+
+<h3>足りない商品を注文する（発注タブ）</h3>
+<p><span class="tab">発注</span>タブには、在庫が発注点以下になった商品が<b>仕入先ごと</b>に並びます。並んだ商品を注文し、届いたら「入荷を記録」で数を足します。</p>
+<figure class="fg">
+<a class="shot" href="img/app-h05-order.jpg"><img class="shot narrow" src="img/app-h05-order.jpg" alt="発注タブの画面。発注タブと赤い数字、文字でコピーのボタン、仕入先の見出しに枠がついている。" loading="lazy"></a>
+<figcaption><span class="app">アプリ</span>発注タブ</figcaption>
+</figure>
+<ol class="lg">
+<li><span class="tab">発注</span>タブ。横の赤い数字が、発注が要る商品の数です。</li>
+<li><b>文字でコピー</b>。仕入先ごとの一覧が文字になるので、LINEやメールに貼れます。「CSVで書き出す」はエクセル用です。</li>
+<li><b>仕入先ごとの表</b>。商品・在庫・発注点・発注数の目安・金額が並びます。スマホでは表が横に長いので、指で左へ滑らせると右の列と「入荷を記録」ボタンが見えます。</li>
+</ol>
 
 <h2 id="count">4. 棚卸の手順（いちばん大事）</h2>
 <p class="term">棚卸（たなおろし）：棚にある物を実際に数えて、帳簿（アプリ上の数）と合っているか確認すること。</p>
-<div class="note"><b><a href="stocktake.html" style="color:var(--accent-ink)">図つきの手順はこちら</a></b>（スマホの画面の絵つき。準備から承認まで、押す場所を丸で示しています）</div>
+<div class="note"><b><a href="stocktake.html" style="color:var(--accent-ink)">図つきの手順はこちら</a></b>（アプリとPOSの実際の画面つき。準備から承認まで、押す場所を枠で示しています）</div>
 <p>アプリで実数を入れて保存し、ズレた商品だけをPOSに入力する、という流れです。POSには棚卸データを流し込む機能がないため、<b>POSへの入力は人の手</b>になります。ただしPOSは、<b>入力しなかった商品は現在の在庫数がそのまま入る</b>ので、ズレた商品だけ打てば足ります。</p>
 
 <h3>全体の流れ</h3>
@@ -268,6 +361,15 @@ footer{margin-top:40px;color:var(--ink-3);font-size:12.5px}
 <li>「CSVファイル」の欄でファイルを選ぶ。（エクセルやメモ帳の中身を貼り付けて取り込むこともできます）</li>
 <li>画面に<b>プレビュー</b>が出る：「在庫が変わる／変わらない／新しく登録／CSVに無い」の件数と、変わる商品の一覧。<b>ここで中身を確認します。</b></li>
 <li>納得したら<span class="btnname">この内容で取り込む</span>を押す。取り込み中は「取り込み中… 3/17」のように進み、終わると画面に件数が出ます。</li>
+</ol>
+<figure class="fg">
+<a class="shot" href="img/app-h06-import.jpg"><img class="shot narrow" src="img/app-h06-import.jpg" alt="POSの在庫表を取り込む画面のプレビュー。在庫が変わる5件、変わらない37件、新しく登録2件、CSVに無い1件の数字と、変わる商品の一覧、この内容で取り込むボタンに枠がついている。" loading="lazy"></a>
+<figcaption><span class="app">アプリ</span>CSVを選ぶと出るプレビュー（数字はサンプルです）</figcaption>
+</figure>
+<ol class="lg">
+<li><b>4つの件数</b>。在庫が変わる／変わらない／新しく登録／CSVに無い。思ったより多すぎたり少なすぎたりしないか見ます。</li>
+<li><b>変わる商品の一覧</b>。「いま」の数が「取り込み後」の数になります。12件より多いときは「ほか ○件」と出ます。その下に、新しく登録する商品の名前が出ます。</li>
+<li><b>この内容で取り込む</b>。中身を見て納得してから押します。</li>
 </ol>
 <ul>
 <li>商品名で照らし合わせます（全角・半角の違いは吸収します）。</li>
@@ -405,7 +507,7 @@ POS側では、数が違う商品の備考が必須で、全角20文字までで
 <h3>それでも解決しないとき</h3>
 <p>何をしようとして、画面にどう出たか（メッセージ文）をメモして、アプリを作った担当（Claude）に伝えてください。画面の写真があると早いです。</p>
 
-<footer>店舗の在庫ボード　使い方（2026-11-28 版）　/　<a href="./" style="color:var(--accent-ink)">アプリを開く</a></footer>
+<footer>店舗の在庫ボード　使い方（2026-11-29 版）　/　<a href="./" style="color:var(--accent-ink)">アプリを開く</a></footer>
 </main>
 </body>
 </html>

@@ -68,6 +68,8 @@ svg.fig{display:block;width:100%;height:auto;max-width:440px;margin:0 auto}
 figure.fg a.shot{display:block}
 img.shot{display:block;width:100%;height:auto;margin:0 auto;border-radius:6px;border:1px solid var(--line-2);background:#fff}
 img.shot.narrow{width:auto;max-width:min(100%,340px)}
+img.shot.mid{width:auto;max-width:min(100%,440px)}
+.app{display:inline-block;background:var(--accent-soft);color:var(--accent-ink);border:1px solid var(--accent);border-radius:6px;padding:0 6px;font-size:12px;font-weight:700;margin-right:6px}
 .pos{display:inline-block;background:var(--warn-soft);color:var(--warn);border-radius:6px;padding:0 7px;font-size:12px;font-weight:700;margin-right:6px}
 
 /* 図の中の部品。色はすべて変数なので、ダークモードでもそのまま読める */
@@ -104,7 +106,7 @@ ol.lg{list-style:none;padding:0;margin:8px 0 14px;counter-reset:lg}
 ol.lg li{counter-increment:lg;position:relative;padding-left:32px;margin-bottom:8px;min-height:24px}
 ol.lg li::before{content:counter(lg, upper-alpha);position:absolute;left:0;top:2px;width:24px;height:24px;border-radius:50%;background:var(--hot);color:#fff;font-weight:700;font-size:13px;line-height:24px;text-align:center;font-family:var(--mono)}
 .keybox{display:inline-flex;align-items:center;gap:6px;font-size:13px}
-.keybox i{display:inline-block;width:18px;height:18px;border-radius:50%;border:3px solid var(--hot)}
+.keybox i{display:inline-block;width:22px;height:16px;border-radius:3px;border:3px solid var(--hot)}
 </style>
 </head>
 <body>
@@ -119,10 +121,11 @@ ol.lg li::before{content:counter(lg, upper-alpha);position:absolute;left:0;top:2
 <header class="top"><div class="top-in"><h1>棚卸のやり方（図つき）</h1><span class="sub">stocktake</span><span class="links"><a href="help.html">説明書</a><a href="./">アプリを開く</a></span></div></header>
 <main class="wrap">
 
-<p>店舗の在庫ボードで<b>棚卸（たなおろし）</b>をするときの手順を、アプリ（スマホ）の画面の絵と、POSの実際の画面つきで説明します。店長本人と、あとから引き継ぐ人に向けて書いています。</p>
+<p>店舗の在庫ボードで<b>棚卸（たなおろし）</b>をするときの手順を、アプリ（スマホ）とPOSの実際の画面つきで説明します。店長本人と、あとから引き継ぐ人に向けて書いています。</p>
 <p class="term">棚卸：棚にある物を実際に数えて、アプリ上の数（帳簿）と合っているか確かめること。</p>
 
-<div class="note">図の中の <span class="keybox"><i></i>ピンクの丸</span> と <b>A・B・C</b> の記号が、<b>押す場所・見る場所</b>です。図の下に、記号ごとの説明があります。アプリの図の商品名や数字は、説明用の<b>架空のサンプル</b>です。</div>
+<div class="note">図の中の <span class="keybox"><i></i>ピンクの枠</span> と <b>A・B・C</b> の記号が、<b>押す場所・見る場所</b>です。図の下に、記号ごとの説明があります。</div>
+<div class="note"><span class="app">アプリ</span>の印がついた図は、<b>アプリの実際の画面</b>です（スマホの大きさで撮影）。ただし、商品名・数字・日付は説明用の<b>架空のサンプル</b>で、お店の本物の在庫ではありません。</div>
 <div class="note"><span class="pos">POS</span>の印がついた図は、<b>POS（BXシステム）の実際の画面</b>です（2026年11月29日に船橋店で撮影。パソコンで開いた画面）。人の名前と売上の数字は灰色で隠しています。図を押すと大きく開きます。</div>
 
 <nav class="card toc" aria-label="目次">
@@ -267,29 +270,8 @@ ol.lg li::before{content:counter(lg, upper-alpha);position:absolute;left:0;top:2
 </ol>
 
 <figure class="fg">
-<svg class="fig" viewBox="0 0 360 252" role="img" aria-label="アプリの全店画面。上の切り替えで全店を選び、POSの一覧を取り込むボタンを押す。">
-  <rect class="fr" x="2" y="2" width="356" height="248" rx="14"/>
-  <text class="t b" style="font-size:14px" x="14" y="27">店舗の在庫ボード</text>
-  <rect class="sf3" x="168" y="10" width="180" height="26" rx="13"/>
-  <rect class="sf" x="291" y="13" width="54" height="20" rx="10" stroke="var(--line-2)"/>
-  <text class="t2" x="198" y="27" text-anchor="middle">船橋</text><text class="t2" x="258" y="27" text-anchor="middle">八千代</text><text class="t b" x="318" y="27" text-anchor="middle">全店</text>
-  <ellipse class="hot" cx="318" cy="23" rx="31" ry="15"/>
-  <circle class="hf" cx="150" cy="23" r="10"/><text class="bd" x="150" y="27" text-anchor="middle">A</text>
-  <text class="t2" x="28" y="62" text-anchor="middle">在庫</text><text class="t2" x="80" y="62" text-anchor="middle">入出庫</text><text class="t2" x="138" y="62" text-anchor="middle">棚卸</text><text class="t2" x="188" y="62" text-anchor="middle">発注</text><text class="t2" x="236" y="62" text-anchor="middle">商品</text><text class="t2" x="284" y="62" text-anchor="middle">設定</text>
-  <path class="lnl" d="M2 72 H358"/>
-  <!-- 全店の数字 -->
-  <rect class="sf2 ln" x="12" y="86" width="336" height="58" rx="8"/>
-  <text class="t3" x="24" y="105">商品数</text><text class="t b mono" x="24" y="128" style="font-size:16px">1,234 件</text>
-  <text class="t3" x="130" y="105">取り込んだ日</text><text class="t b mono" x="130" y="128" style="font-size:16px">11/20</text>
-  <text class="t3" x="230" y="105">在庫金額</text><text class="t b mono" x="230" y="128" style="font-size:16px">¥1,234,000</text>
-  <!-- 検索とボタン -->
-  <rect class="sf2 ln" x="12" y="158" width="336" height="28" rx="6"/><text class="t3" x="24" y="177">商品名・ブランドで探す</text>
-  <rect class="sf3 ln" x="12" y="196" width="112" height="30" rx="8"/><text class="t b" x="68" y="216" text-anchor="middle">CSVで書き出す</text>
-  <rect class="ac" x="132" y="196" width="170" height="30" rx="8"/><text class="w b" style="font-size:13px" x="217" y="216" text-anchor="middle">POSの一覧を取り込む</text>
-  <rect class="hot" x="128" y="192" width="178" height="38" rx="12"/>
-  <circle class="hf" cx="310" cy="196" r="10"/><text class="bd" x="310" y="200" text-anchor="middle">B</text>
-</svg>
-<figcaption>図2　「全店」に切り替えて、「POSの一覧を取り込む」を押す</figcaption>
+<a class="shot" href="img/app-01-chain.jpg"><img class="shot narrow" src="img/app-01-chain.jpg" alt="アプリの全店の画面。いちばん上の全店のボタンと、POSの一覧を取り込むボタンに枠がついている。" loading="lazy"></a>
+<figcaption><span class="app">アプリ</span>図2　「全店」に切り替えて、「POSの一覧を取り込む」を押す</figcaption>
 </figure>
 <ol class="lg">
 <li>いちばん上のボタンで<b>全店</b>を選ぶ。（お店のボタンのままだと、このボタンは出ません）</li>
@@ -297,44 +279,14 @@ ol.lg li::before{content:counter(lg, upper-alpha);position:absolute;left:0;top:2
 </ol>
 
 <figure class="fg">
-<svg class="fig" viewBox="0 0 360 378" role="img" aria-label="POSの一覧を取り込む画面。CSVファイルを選び、この内容で取り込むを押すと、番号の基準が新しくなったと表示される。">
-  <rect class="fr" x="2" y="2" width="356" height="374" rx="14"/>
-  <text class="t b" style="font-size:14px" x="18" y="30">POSの一覧を取り込む</text>
-  <text class="t2" x="18" y="52">POS から書き出した CSV を読み込みます。</text>
-  <text class="t2" x="18" y="68">どの種類かは中身を見て判断します。</text>
-  <rect class="acs" x="14" y="80" width="332" height="30" rx="6"/>
-  <text class="t2" x="24" y="99">いまの基準: <tspan class="b" style="fill:var(--ink)">9月25日 の棚卸リスト（1,200件）</tspan></text>
-  <text class="t2" x="18" y="132">CSVファイル</text>
-  <rect class="sf2 ln" x="14" y="138" width="332" height="30" rx="6"/>
-  <rect class="sf3 ln" x="20" y="143" width="92" height="20" rx="4"/><text class="t" x="66" y="157" text-anchor="middle" style="font-size:11.5px">ファイルを選択</text>
-  <text class="t3" x="122" y="157">goods_stock_table.csv</text>
-  <rect class="hot" x="14" y="136" width="332" height="34" rx="8"/>
-  <circle class="hf" cx="332" cy="136" r="10"/><text class="bd" x="332" y="140" text-anchor="middle">A</text>
-  <!-- プレビュー -->
-  <rect class="sf2 ln" x="14" y="182" width="332" height="86" rx="8"/>
-  <text class="t3" x="24" y="200">読み取った商品</text><text class="t b mono" x="24" y="222" style="font-size:16px">1,234 件</text>
-  <text class="t3" x="130" y="200">基準の日付</text><text class="t b mono" x="130" y="222" style="font-size:16px">11/28</text>
-  <rect class="hot" x="120" y="186" width="84" height="44" rx="8"/>
-  <circle class="hf" cx="204" cy="186" r="10"/><text class="bd" x="204" y="190" text-anchor="middle">B</text>
-  <text class="t2" x="24" y="248">「POSに打つ一覧」の番号とページの基準を、</text>
-  <text class="t2" x="24" y="262">この棚卸リストで作り直します。</text>
-  <!-- ボタン -->
-  <rect class="sf3 ln" x="150" y="284" width="64" height="30" rx="8"/><text class="t b" x="182" y="304" text-anchor="middle">やめる</text>
-  <rect class="ac" x="222" y="284" width="124" height="30" rx="8"/><text class="w b" style="font-size:12.5px" x="284" y="304" text-anchor="middle">この内容で取り込む</text>
-  <rect class="hot" x="218" y="280" width="132" height="38" rx="12"/>
-  <circle class="hf" cx="350" cy="282" r="10"/><text class="bd" x="350" y="286" text-anchor="middle">C</text>
-  <!-- 完了のお知らせ -->
-  <rect class="inkf" x="14" y="334" width="332" height="32" rx="16"/>
-  <text class="bgc" style="font-size:11.5px;font-weight:500" x="180" y="354" text-anchor="middle">番号の基準を 11月28日 の棚卸リスト（1,234件）にしました</text>
-  <circle class="hf" cx="26" cy="334" r="10"/><text class="bd" x="26" y="338" text-anchor="middle">D</text>
-</svg>
-<figcaption>図3　CSVを選んで取り込む（数字は説明用のサンプルです）</figcaption>
+<a class="shot" href="img/app-02-chain-import.jpg"><img class="shot narrow" src="img/app-02-chain-import.jpg" alt="POSの一覧を取り込む画面。CSVファイルの欄、基準の日付、この内容で取り込むボタンに枠がついている。下に、取り込みが終わったときのお知らせが出ている。" loading="lazy"></a>
+<figcaption><span class="app">アプリ</span>図3　CSVを選んで取り込む。いちばん下は、終わったときに出るお知らせ</figcaption>
 </figure>
 <ol class="lg">
-<li><b>CSVファイル</b>の欄を押して、0-2でダウンロードした<b>棚卸用リスト</b>のCSV（<code>goods_stock_table_…csv</code>）を選ぶ。</li>
-<li>読み取った件数と<b>基準の日付</b>。日付が今日のものか見ておきます。</li>
-<li><b>この内容で取り込む</b>を押す。取り込み中は「取り込み中… 3/17」のように進みます。終わるまで待ちます。</li>
-<li>終わると、画面の下にこのお知らせが出ます。<b>「番号の基準: ○月○日の棚卸リスト」</b>が今日の日付になれば、準備は完了です。あとで確認したいときは、この画面の上の「いまの基準」を見ます。</li>
+<li><b>CSVファイル</b>の欄（<span class="btnname">ファイルを選択</span>）を押して、0-2でダウンロードした<b>棚卸用リスト</b>のCSV（<code>goods_stock_table_…csv</code>）を選ぶ。選ぶとすぐ、下に件数などが出ます。</li>
+<li><b>基準の日付</b>。CSVを作った日（棚卸用リストを出した日）です。今日の日付か見ておきます。左上の「読み取った商品」がCSVの件数、右上の「いまの基準」が、これまで入っていた件数です。</li>
+<li><b>この内容で取り込む</b>を押す。取り込み中はボタンが「取り込み中… 1/2」のように進みます。終わるまで待ちます。</li>
+<li>終わると、画面の下に<b>「番号の基準を ○月○日 の棚卸リスト（○件）にしました」</b>と数秒だけ出ます。日付が今日なら、準備は完了です。あとで確かめたいときは、この取り込みの画面を開き直して、上の<b>「いまの基準」</b>を見ます。</li>
 </ol>
 <div class="warn">「番号の基準に無い商品が N 件あります」と出たときは、基準にしている棚卸リストが古い、という意味です。POSの棚卸リストを入れ直してください。（全店の「商品在庫表」を入れても、番号は直りません。番号の元になるのは棚卸リストだけです）</div>
 
@@ -354,57 +306,13 @@ ol.lg li::before{content:counter(lg, upper-alpha);position:absolute;left:0;top:2
 <p class="lead">数える前に、<b>どのお店</b>の棚卸か、<b>どの棚（カテゴリ）</b>を数えるかを選びます。</p>
 
 <figure class="fg">
-<svg class="fig" viewBox="0 0 360 470" role="img" aria-label="棚卸タブの画面。上の船橋ボタン、棚卸タブ、カテゴリのボタンを押す。商品の行には、帳簿の数と実数の入力欄がある。">
-  <rect class="fr" x="2" y="2" width="356" height="466" rx="14"/>
-  <text class="t b" style="font-size:14px" x="14" y="27">店舗の在庫ボード</text>
-  <rect class="sf3" x="168" y="10" width="180" height="26" rx="13"/>
-  <rect class="sf" x="171" y="13" width="54" height="20" rx="10" stroke="var(--line-2)"/>
-  <text class="t b" x="198" y="27" text-anchor="middle">船橋</text><text class="t2" x="258" y="27" text-anchor="middle">八千代</text><text class="t2" x="318" y="27" text-anchor="middle">全店</text>
-  <ellipse class="hot" cx="198" cy="23" rx="31" ry="15"/>
-  <circle class="hf" cx="150" cy="23" r="10"/><text class="bd" x="150" y="27" text-anchor="middle">A</text>
-  <text class="t2" x="24" y="62" text-anchor="middle">在庫</text><text class="t2" x="68" y="62" text-anchor="middle">入出庫</text><text class="t b" x="138" y="62" text-anchor="middle">棚卸</text><text class="t2" x="188" y="62" text-anchor="middle">発注</text><text class="t2" x="236" y="62" text-anchor="middle">商品</text><text class="t2" x="284" y="62" text-anchor="middle">設定</text>
-  <rect class="ac" x="115" y="68" width="46" height="3"/>
-  <path class="lnl" d="M2 72 H358"/>
-  <ellipse class="hot" cx="138" cy="58" rx="23" ry="14"/>
-  <circle class="hf" cx="102" cy="58" r="10"/><text class="bd" x="102" y="62" text-anchor="middle">B</text>
-  <!-- 説明カード -->
-  <rect class="sf ln" x="12" y="84" width="336" height="170" rx="10"/>
-  <text class="t b" x="24" y="106">棚卸</text>
-  <text class="t2" x="24" y="124" style="font-size:11px">数えた実数を入れて、いちばん下の「棚卸を保存」を</text>
-  <text class="t2" x="24" y="138" style="font-size:11px">押します。空欄の商品はそのままです。</text>
-  <rect class="inkf" x="24" y="150" width="70" height="24" rx="12"/><text class="bgc" style="font-size:11.5px" x="59" y="166" text-anchor="middle">全カテゴリ</text>
-  <rect class="sf ln" x="100" y="150" width="66" height="24" rx="12"/><text class="t2" x="133" y="166" text-anchor="middle">カテゴリA</text>
-  <rect class="sf ln" x="172" y="150" width="124" height="24" rx="12"/><text class="t2" x="234" y="166" text-anchor="middle">未使用の商品も出す</text>
-  <rect class="sf ln" x="24" y="180" width="98" height="24" rx="12"/><text class="t2" x="73" y="196" text-anchor="middle">未入力だけ表示</text>
-  <rect class="hot" x="97" y="147" width="72" height="30" rx="15"/>
-  <circle class="hf" cx="172" cy="147" r="10"/><text class="bd" x="172" y="151" text-anchor="middle">C</text>
-  <text class="t2" x="24" y="224">並び順</text>
-  <rect class="sf2 ln" x="66" y="210" width="168" height="26" rx="6"/><text class="t" x="76" y="227">カテゴリ順　▾</text>
-  <text class="t2" x="24" y="248" style="font-size:11px">40件中 <tspan class="b" style="fill:var(--ink)">0</tspan>件 入力済み／あと <tspan class="b" style="fill:var(--ink)">40</tspan>件</text>
-  <!-- 一覧 -->
-  <text class="t b" x="14" y="278" style="font-size:13px">船橋 全品</text><text class="t3" x="346" y="278" text-anchor="end">40 件</text>
-  <rect class="sf ln" x="12" y="288" width="336" height="170" rx="10"/>
-  <rect class="sf2" x="13" y="289" width="334" height="22" rx="9"/>
-  <text class="t3" x="24" y="304">商品</text><text class="t3" x="205" y="304" text-anchor="middle">帳簿</text><text class="t3" x="294" y="304" text-anchor="middle">実数</text>
-  <!-- 行1 -->
-  <text class="t b" x="24" y="332">チョーク 250g</text><text class="t3" x="24" y="347">物販 / 個</text>
-  <text class="t b mono" style="font-size:15px" x="205" y="338" text-anchor="middle">12</text><text class="t3" x="205" y="350" text-anchor="middle" style="font-size:9.5px">帳簿</text>
-  <rect class="sf2 ln" x="252" y="320" width="84" height="30" rx="6"/><text class="t3" x="294" y="340" text-anchor="middle">実数</text>
-  <rect class="sf3 ln" x="24" y="360" width="70" height="22" rx="6"/><text class="t" x="59" y="375" text-anchor="middle" style="font-size:11.5px">帳簿どおり</text>
-  <rect class="sf3 ln" x="100" y="360" width="34" height="22" rx="6"/><text class="t" x="117" y="375" text-anchor="middle" style="font-size:11.5px">−1</text>
-  <rect class="sf3 ln" x="140" y="360" width="34" height="22" rx="6"/><text class="t" x="157" y="375" text-anchor="middle" style="font-size:11.5px">＋1</text>
-  <path class="lnl" d="M13 390 H347"/>
-  <!-- 行2 -->
-  <text class="t b" x="24" y="410">テーピング 12mm</text><text class="t3" x="24" y="425">物販 / 個</text>
-  <text class="t b mono" style="font-size:15px" x="205" y="416" text-anchor="middle">8</text><text class="t3" x="205" y="428" text-anchor="middle" style="font-size:9.5px">帳簿</text>
-  <rect class="sf2 ln" x="252" y="398" width="84" height="30" rx="6"/><text class="t3" x="294" y="418" text-anchor="middle">実数</text>
-</svg>
-<figcaption>図4　棚卸タブの画面（商品名・数字は説明用のサンプルです）</figcaption>
+<a class="shot" href="img/app-03-count.jpg"><img class="shot narrow" src="img/app-03-count.jpg" alt="アプリの棚卸タブの画面。上の船橋のボタン、棚卸タブ、物販のカテゴリのボタンに枠がついている。下に商品の行が並んでいる。" loading="lazy"></a>
+<figcaption><span class="app">アプリ</span>図4　棚卸タブの画面（「物販」で絞ったところ）</figcaption>
 </figure>
 <ol class="lg">
 <li>いちばん上のボタンで、<b>棚卸するお店</b>（船橋・八千代など）を選ぶ。<b>「全店」では棚卸できません</b>。</li>
 <li><span class="tab">棚卸</span>タブを押す。タブは横にスワイプ（指で横に滑らせる）すると、隠れている分も出ます。</li>
-<li>数える棚が決まっているなら、<b>カテゴリ</b>のボタンで絞る。全部を順に数えるなら「全カテゴリ」のままで大丈夫です。</li>
+<li>数える棚が決まっているなら、<b>カテゴリ</b>のボタン（図では「物販」）で絞る。全部を順に数えるなら「全カテゴリ」のままで大丈夫です。絞ると、下の見出しが「船橋 物販 22件」のように変わります。</li>
 </ol>
 <div class="note">商品の並びは、「並び順」で変えられます。棚を回る順に近いものを選ぶと数えやすくなります。「<b>POSの棚卸リストと同じ順</b>」にしておくと、あとでPOSに打つときも見比べやすいです。</div>
 
@@ -413,26 +321,11 @@ ol.lg li::before{content:counter(lg, upper-alpha);position:absolute;left:0;top:2
 <p class="lead">棚の物を数えて、<b>その商品の行</b>に入れます。入れ方は3つあります。やりやすいものでかまいません。</p>
 
 <figure class="fg">
-<svg class="fig" viewBox="0 0 360 150" role="img" aria-label="商品の行の拡大図。帳簿どおりボタン、マイナス1とプラス1のボタン、実数の入力欄。">
-  <rect class="sf ln" x="8" y="8" width="344" height="100" rx="10"/>
-  <text class="t b" x="20" y="34" style="font-size:14px">チョーク 250g</text><text class="t3" x="20" y="50">物販 / 個</text>
-  <text class="t b mono" style="font-size:17px" x="215" y="40" text-anchor="middle">12</text><text class="t3" x="215" y="53" text-anchor="middle" style="font-size:10px">帳簿</text>
-  <rect class="sf2 ln" x="262" y="16" width="80" height="34" rx="6"/><text class="t3" x="302" y="38" text-anchor="middle">実数</text>
-  <rect class="sf3 ln" x="20" y="68" width="78" height="26" rx="6"/><text class="t b" x="59" y="86" text-anchor="middle" style="font-size:12px">帳簿どおり</text>
-  <rect class="sf3 ln" x="106" y="68" width="40" height="26" rx="6"/><text class="t b" x="126" y="86" text-anchor="middle">−1</text>
-  <rect class="sf3 ln" x="152" y="68" width="40" height="26" rx="6"/><text class="t b" x="172" y="86" text-anchor="middle">＋1</text>
-  <!-- 強調 -->
-  <rect class="hot" x="16" y="64" width="86" height="34" rx="9"/>
-  <rect class="hot" x="102" y="64" width="94" height="34" rx="9"/>
-  <rect class="hot" x="258" y="12" width="88" height="42" rx="8"/>
-  <path class="arr" d="M59 128 V102"/><circle class="hf" cx="59" cy="136" r="10"/><text class="bd" x="59" y="140" text-anchor="middle">A</text>
-  <path class="arr" d="M149 128 V102"/><circle class="hf" cx="149" cy="136" r="10"/><text class="bd" x="149" y="140" text-anchor="middle">B</text>
-  <path class="arr" d="M302 128 V58"/><circle class="hf" cx="302" cy="136" r="10"/><text class="bd" x="302" y="140" text-anchor="middle">C</text>
-</svg>
-<figcaption>図5　1つの商品の行。A・B・Cのどれか1つで数を入れます</figcaption>
+<a class="shot" href="img/app-04-row.jpg"><img class="shot mid" src="img/app-04-row.jpg" alt="棚卸タブの商品1つの行。帳簿どおりのボタン、マイナス1とプラス1のボタン、実数の入力欄に枠がついている。" loading="lazy"></a>
+<figcaption><span class="app">アプリ</span>図5　1つの商品の行。A・B・Cのどれか1つで数を入れます</figcaption>
 </figure>
 <ol class="lg">
-<li><span class="btnname">帳簿どおり</span>（商品名の下の左のボタン）。<b>数えてみたら、帳簿の数と同じだった</b>ときに押します。帳簿の数がそのまま実数の欄に入ります。<b>棚卸のほとんどの商品は、これで済みます。</b>（9月の棚卸では、335商品のうちズレたのは25件だけでした）</li>
+<li><span class="btnname">帳簿どおり</span>（商品名の下の、横に長いボタン）。<b>数えてみたら、帳簿の数と同じだった</b>ときに押します。帳簿の数がそのまま実数の欄に入ります。<b>棚卸のほとんどの商品は、これで済みます。</b>（9月の棚卸では、335商品のうちズレたのは25件だけでした）</li>
 <li><span class="btnname">＋1</span>・<span class="btnname">−1</span>。<b>手に取って1つずつ数える</b>ときに使います。1つ数えるたびに＋1を押します。−1は押しすぎたときの取り消しで、0より下にはなりません。</li>
 <li><b>実数</b>の欄を押して、数字を直接打つ。数えた数がはっきりしているときは、これがいちばん早いです。</li>
 </ol>
@@ -473,46 +366,12 @@ ol.lg li::before{content:counter(lg, upper-alpha);position:absolute;left:0;top:2
 <p class="lead">数えた数が帳簿と違うと、その行の下に<b>「ズレの理由」</b>と<b>備考</b>の欄が開きます。</p>
 
 <figure class="fg">
-<svg class="fig" viewBox="0 0 360 400" role="img" aria-label="数えた数が帳簿と違うときの画面。実数に9を入れると差がマイナス3と出て、ズレの理由の選択欄と備考欄が開く。理由の選択肢が5つある。">
-  <rect class="sf ln" x="8" y="8" width="344" height="190" rx="10"/>
-  <text class="t b" x="20" y="32" style="font-size:14px">チョーク 250g</text><text class="t3" x="20" y="48">物販 / 個</text>
-  <text class="t b mono" style="font-size:17px" x="215" y="38" text-anchor="middle">12</text><text class="t3" x="215" y="51" text-anchor="middle" style="font-size:10px">帳簿</text>
-  <rect class="sf2 ln" x="262" y="14" width="80" height="34" rx="6"/><text class="t b mono" x="334" y="37" text-anchor="end" style="font-size:16px">9</text>
-  <text class="t b mono critf" x="334" y="64" text-anchor="end">−3</text>
-  <rect class="hot" x="258" y="10" width="88" height="40" rx="8"/>
-  <circle class="hf" cx="258" cy="10" r="10"/><text class="bd" x="258" y="14" text-anchor="middle">A</text>
-  <rect class="sf3 ln" x="20" y="60" width="70" height="22" rx="6"/><text class="t" x="55" y="75" text-anchor="middle" style="font-size:11.5px">帳簿どおり</text>
-  <rect class="sf3 ln" x="96" y="60" width="34" height="22" rx="6"/><text class="t" x="113" y="75" text-anchor="middle" style="font-size:11.5px">−1</text>
-  <rect class="sf3 ln" x="136" y="60" width="34" height="22" rx="6"/><text class="t" x="153" y="75" text-anchor="middle" style="font-size:11.5px">＋1</text>
-  <!-- ズレの理由 -->
-  <rect class="sf2" x="9" y="92" width="342" height="105" rx="0"/>
-  <path class="lnl" d="M9 92 H351"/>
-  <text class="t2 b" x="20" y="112">ズレの理由</text>
-  <rect class="sf ln" x="20" y="120" width="172" height="28" rx="6"/><text class="t" x="30" y="139">〇個景品化　　▾</text>
-  <rect class="hot" x="16" y="116" width="180" height="36" rx="8"/>
-  <circle class="hf" cx="196" cy="116" r="10"/><text class="bd" x="196" y="120" text-anchor="middle">B</text>
-  <rect class="sf ln" x="20" y="156" width="320" height="30" rx="6"/><text class="t" x="30" y="176">3個景品化</text><text class="t3" x="332" y="176" text-anchor="end">20文字まで</text>
-  <rect class="hot" x="16" y="152" width="328" height="38" rx="8"/>
-  <circle class="hf" cx="344" cy="152" r="10"/><text class="bd" x="344" y="156" text-anchor="middle">C</text>
-  <!-- 選べる理由 -->
-  <text class="t b" x="14" y="224">「ズレの理由」で選べるもの</text>
-  <rect class="sf ln" x="14" y="234" width="224" height="156" rx="8"/>
-  <text class="t3" x="26" y="254">理由を選ぶ…</text>
-  <text class="t" x="26" y="279">〇〇と打ち間違い</text>
-  <rect class="acs" x="15" y="288" width="222" height="24"/><text class="t b acink" x="26" y="304">〇個景品化</text>
-  <text class="t" x="26" y="329">〇個備品化</text>
-  <text class="t" x="26" y="354">他店舗ローリング</text>
-  <text class="t" x="26" y="379">原因不明</text>
-  <path class="arr" d="M244 300 H262"/>
-  <text class="t2" x="268" y="285" style="font-size:11px">選ぶと、備考に</text>
-  <text class="t2" x="268" y="300" style="font-size:11px">文が自動で入る</text>
-  <text class="t2" x="268" y="315" style="font-size:11px">（手で直せる）</text>
-</svg>
-<figcaption>図7　数が違った行に出る「ズレの理由」と「備考」</figcaption>
+<a class="shot" href="img/app-05-zure.jpg"><img class="shot mid" src="img/app-05-zure.jpg" alt="実数に9を入れた行。帳簿12との差がマイナス3と出て、ズレの理由に「〇個景品化」、備考に「3個景品化」が入っている。" loading="lazy"></a>
+<figcaption><span class="app">アプリ</span>図7　数が違った行に出る「ズレの理由」と「備考」</figcaption>
 </figure>
 <ol class="lg">
-<li>実数を入れると、帳簿との差が出ます（ここでは<b>−3</b>）。差が0なら「ぴったり」と出て、理由の欄は出ません。</li>
-<li><b>ズレの理由</b>の欄を押して、近いものを選ぶ。</li>
+<li>実数を入れると、入力欄のすぐ下に帳簿との差が赤い字で出ます（ここでは帳簿12・実数9で<b>-3</b>）。差が0なら「ぴったり」と出て、理由の欄は出ません。</li>
+<li><b>ズレの理由</b>の欄（最初は「理由を選ぶ…」）を押して、近いものを選ぶ。選べるものは下の表のとおりです。</li>
 <li><b>備考</b>の欄に、選んだ理由の文が自動で入る。足りなければ手で直します。<b>全角20文字まで</b>しか入りません。この文は、POSの備考欄にそのまま入れる文です。</li>
 </ol>
 
@@ -533,73 +392,30 @@ ol.lg li::before{content:counter(lg, upper-alpha);position:absolute;left:0;top:2
 <p class="lead">全部の商品を一度に数えなくても大丈夫です。<b>入れた数は、この端末に自動で残ります。</b></p>
 
 <figure class="fg">
-<svg class="fig" viewBox="0 0 360 264" role="img" aria-label="未入力だけ表示を押すと、まだ数を入れていない商品だけが並ぶ。進捗は40件中25件入力済み、あと15件と出る。下には入力中の件数と、押してはいけない入力を捨てるボタンがある。">
-  <rect class="fr" x="2" y="2" width="356" height="260" rx="14"/>
-  <rect class="sf ln" x="14" y="14" width="70" height="24" rx="12"/><text class="t2" x="49" y="30" text-anchor="middle">全カテゴリ</text>
-  <rect class="sf ln" x="90" y="14" width="124" height="24" rx="12"/><text class="t2" x="152" y="30" text-anchor="middle">未使用の商品も出す</text>
-  <rect class="inkf" x="220" y="14" width="98" height="24" rx="12"/><text class="bgc" style="font-size:11.5px" x="269" y="30" text-anchor="middle">未入力だけ表示</text>
-  <rect class="hot" x="216" y="10" width="106" height="32" rx="16"/>
-  <circle class="hf" cx="322" cy="10" r="10"/><text class="bd" x="322" y="14" text-anchor="middle">A</text>
-  <text class="t2" x="16" y="62" style="font-size:12px">40件中 <tspan class="b" style="fill:var(--ink)">25</tspan>件 入力済み／あと <tspan class="b" style="fill:var(--ink)">15</tspan>件</text>
-  <rect class="hot" x="12" y="46" width="206" height="22" rx="6"/>
-  <circle class="hf" cx="226" cy="57" r="10"/><text class="bd" x="226" y="61" text-anchor="middle">B</text>
-  <text class="t3" x="346" y="82" text-anchor="end">未入力 15 件を表示中 / 全 40 件</text>
-  <rect class="sf ln" x="12" y="90" width="336" height="76" rx="10"/>
-  <text class="t b" x="24" y="112">サポーター M</text><rect class="sf2 ln" x="252" y="98" width="84" height="26" rx="6"/><text class="t3" x="294" y="115" text-anchor="middle">実数</text>
-  <path class="lnl" d="M13 128 H347"/>
-  <text class="t b" x="24" y="150">リストバンド</text><rect class="sf2 ln" x="252" y="134" width="84" height="26" rx="6"/><text class="t3" x="294" y="151" text-anchor="middle">実数</text>
-  <!-- 下書きの説明 -->
-  <rect class="sf ln" x="12" y="178" width="336" height="74" rx="10"/>
-  <text class="t2" x="24" y="198" style="font-size:11px">入力中 <tspan class="b" style="fill:var(--ink)">25</tspan> 件。この端末に自動で残しているので、</text>
-  <text class="t2" x="24" y="212" style="font-size:11px">画面を閉じても消えません。</text>
-  <rect class="sf3 ln" x="24" y="222" width="86" height="22" rx="6"/><text class="t2" x="67" y="237" text-anchor="middle" style="font-size:11.5px">入力を捨てる</text>
-  <text class="critf b" x="120" y="237" style="font-size:12px">← 押さない（消えます）</text>
-</svg>
-<figcaption>図8　「未入力だけ表示」と進み具合（数字は説明用のサンプルです）</figcaption>
+<a class="shot" href="img/app-06-todo.jpg"><img class="shot narrow" src="img/app-06-todo.jpg" alt="未入力だけ表示を押した棚卸タブ。40件中25件入力済み、あと15件と出ている。下に、入力中25件と入力を捨てるボタン。" loading="lazy"></a>
+<figcaption><span class="app">アプリ</span>図8　「未入力だけ表示」と進み具合。下は、画面のいちばん下にある「入力中」の欄</figcaption>
 </figure>
 <ol class="lg">
 <li><span class="btnname">未入力だけ表示</span>を押すと、<b>まだ数を入れていない商品だけ</b>が並びます。もう一度押すと、全部の表示に戻ります。入れた数字は、切り替えても消えません（隠れるだけです）。</li>
 <li>「<b>40件中 25件 入力済み／あと 15件</b>」。数を入れるたびに増えます。残りがひと目で分かります。</li>
+<li><b>入力を捨てる</b>（画面のいちばん下の欄にあります）。入れた数を<b>全部消す</b>ボタンです。ふだんは押しません。間違えて押したときは、確認の画面で<b>「やめる」</b>を押せば消えません。</li>
 </ol>
 <div class="note"><b>途中でやめても大丈夫です。</b>数字と備考は、この端末に自動で残ります（画面を閉じても、ほかのアプリに切り替えても消えません）。続きは、同じお店の<span class="tab">棚卸</span>タブを開き直すと復元されます。</div>
 <div class="warn"><b>残るのは「下書き」です。</b>「棚卸を保存」を押すまで、アプリの在庫数は変わりません。ほかの端末からも見えません。別のスマホには引き継がれません。下書きは、<b>この端末のこのお店ごと</b>に残ります。<br>
-<b>「入力を捨てる」</b>は、入れた数を全部消します。元に戻せないので、間違えて押さないでください。</div>
+<b>「入力を捨てる」</b>は、入れた数を全部消します。確認の画面で「捨てる」まで押すと元に戻せないので、間違えて押さないでください。</div>
 
 <!-- ============================================================ 5 -->
 <h2 id="s5"><span class="no">5</span>「棚卸を保存」を1回だけ押す</h2>
 <p class="lead">数え終わったら、いちばん下までスクロールして、<span class="btnname">棚卸を保存</span>を<b>1回だけ</b>押します。</p>
 
 <figure class="fg">
-<svg class="fig" viewBox="0 0 360 336" role="img" aria-label="画面のいちばん下。棚卸を保存ボタンを1回だけ押す。押すと保存中になるので、消えるまで待つ。終わるとズレの一覧が自動で開く。">
-  <rect class="sf ln" x="8" y="8" width="344" height="168" rx="10"/>
-  <rect class="sf2 ln" x="22" y="22" width="14" height="14" rx="3"/>
-  <text class="t2" x="44" y="34" style="font-size:11px">棚卸より前の入出庫の記録を消す（在庫数は</text>
-  <text class="t2" x="44" y="48" style="font-size:11px">変わりません。保存できる件数を節約できます）</text>
-  <text class="acink b" x="44" y="64" style="font-size:11.5px">← 迷ったら、チェックしなくて大丈夫です</text>
-  <rect class="ac" x="22" y="78" width="100" height="34" rx="8"/><text class="w b" x="72" y="100" text-anchor="middle" style="font-size:13px">棚卸を保存</text>
-  <rect class="ac" x="130" y="78" width="118" height="34" rx="8" style="opacity:.55"/><text class="w b" x="189" y="100" text-anchor="middle" style="font-size:13px">POSに打つ一覧</text>
-  <rect class="sf3 ln" x="22" y="120" width="160" height="34" rx="8"/><text class="t b" x="102" y="142" text-anchor="middle" style="font-size:12.5px">POSの形式で書き出す</text>
-  <rect class="hot" x="17" y="73" width="110" height="44" rx="12"/>
-  <circle class="hf" cx="127" cy="73" r="10"/><text class="bd" x="127" y="77" text-anchor="middle">A</text>
-  <text class="t3" x="190" y="142" style="font-size:10.5px">入力した商品だけが保存されます。</text>
-  <!-- 保存の流れ -->
-  <path class="arrg" d="M180 180 V198"/>
-  <rect class="ac" x="14" y="206" width="100" height="36" rx="8"/><text class="w b" x="64" y="229" text-anchor="middle" style="font-size:12.5px">棚卸を保存</text>
-  <path class="arrg" d="M118 224 H134"/>
-  <rect class="sf3 ln" x="140" y="206" width="104" height="36" rx="8"/><text class="t3 b" x="192" y="229" text-anchor="middle" style="font-size:12px">保存中… 12/25</text>
-  <path class="arrg" d="M248 224 H262"/>
-  <rect class="acs" x="268" y="206" width="84" height="36" rx="8"/><text class="acink b" x="310" y="224" text-anchor="middle" style="font-size:11px">POSに打つ</text><text class="acink b" x="310" y="237" text-anchor="middle" style="font-size:11px">一覧が開く</text>
-  <text class="t2 b" x="64" y="262" text-anchor="middle" style="font-size:11.5px">1回だけ押す</text>
-  <text class="critf b" x="192" y="262" text-anchor="middle" style="font-size:11.5px">ここで押さない</text>
-  <text class="t2" x="192" y="277" text-anchor="middle" style="font-size:11px">消えるまで待つ</text>
-  <text class="t2 b" x="310" y="262" text-anchor="middle" style="font-size:11.5px">ズレがあれば</text><text class="t2" x="310" y="277" text-anchor="middle" style="font-size:11px">自動で開く</text>
-  <rect class="crits" x="14" y="292" width="338" height="36" rx="8"/>
-  <text class="critf b" x="26" y="315" style="font-size:12px">連打すると、同じ記録が何度も保存されます</text>
-</svg>
-<figcaption>図9　「棚卸を保存」は1回だけ。「保存中…」が消えるまで待つ</figcaption>
+<a class="shot" href="img/app-07-save.jpg"><img class="shot narrow" src="img/app-07-save.jpg" alt="棚卸タブのいちばん下。棚卸を保存とPOSに打つ一覧のボタンに枠がついている。下は、押したあとボタンが保存中に変わったところ。" loading="lazy"></a>
+<figcaption><span class="app">アプリ</span>図9　「棚卸を保存」は1回だけ。押すと「保存中…」に変わるので、消えるまで待つ</figcaption>
 </figure>
 <ol class="lg">
-<li><span class="btnname">棚卸を保存</span>。押すと、ボタンが「保存中… 12/25」のように変わります。</li>
+<li><span class="btnname">棚卸を保存</span>。いちばん下の欄にある、緑の2つのボタンの左側です。</li>
+<li><span class="btnname">POSに打つ一覧</span>。保存したあとで一覧をもう一度見たいときに押します（手順6）。保存の前に押しても、前回の棚卸の一覧が出るだけです。</li>
+<li>押したあとのボタン。<b>「保存中…」</b>に変わります（件数が多いときは「保存中… 100/335」のように進みます）。この文字が消えるまで待ちます。</li>
 </ol>
 <div class="crit"><b>押したら、「保存中…」が消えるまで待ってください。</b><br>
 保存には少し時間がかかります。連打すると、同じ内容が何度も保存されます。2回目以降は帳簿の数がすでに実数に更新されているため、<b>ズレが消えて「ズレ0件」に見え</b>、POSに打つ一覧が空になることがあります（実際に一度起きました）。</div>
@@ -617,52 +433,8 @@ ol.lg li::before{content:counter(lg, upper-alpha);position:absolute;left:0;top:2
 <p>保存した直後は自動で開きます。閉じてしまったときは、棚卸タブのいちばん下の<span class="btnname">POSに打つ一覧</span>を押すと、また開きます。</p>
 
 <figure class="fg">
-<svg class="fig" viewBox="0 0 360 468" role="img" aria-label="POSに打つ一覧の画面。表示件数、ページ、POSの番号、商品名、実数、備考の並びと、番号の基準の日付。">
-  <rect class="fr" x="2" y="2" width="356" height="464" rx="14"/>
-  <text class="t b" style="font-size:14px" x="18" y="30">POSに打つ一覧</text>
-  <text class="t2" x="18" y="50" style="font-size:11px">11月28日 の棚卸で、帳簿と数が違った <tspan class="b" style="fill:var(--ink)">3</tspan> 件です。</text>
-  <text class="t2" x="18" y="65" style="font-size:11px">POSの棚卸画面で、この商品だけ実数と備考を入れて</text>
-  <text class="t2" x="18" y="80" style="font-size:11px">ください。ここに無い商品は入力不要です。</text>
-  <text class="t2" x="18" y="95" style="font-size:11px">並びはPOSの一覧と同じ順です。</text>
-  <text class="t2" x="18" y="122" style="font-size:12px">POSの表示件数</text>
-  <rect class="sf2 ln" x="108" y="106" width="84" height="26" rx="6"/><text class="t" x="118" y="124">50 件　▾</text>
-  <rect class="hot" x="104" y="102" width="92" height="34" rx="8"/>
-  <circle class="hf" cx="196" cy="102" r="10"/><text class="bd" x="196" y="106" text-anchor="middle">A</text>
-  <!-- 表 -->
-  <rect class="sf2 ln" x="14" y="146" width="332" height="26" rx="4"/>
-  <text class="t3 b" x="22" y="163">POSの番号</text><text class="t3 b" x="86" y="163">商品名（POSでの呼び方）</text><text class="t3 b" x="240" y="163">実数</text><text class="t3 b" x="284" y="163">備考</text>
-  <rect class="sf3" x="14" y="172" width="332" height="24"/><text class="t b" x="22" y="189">12 ページ目</text>
-  <rect class="hot" x="12" y="171" width="108" height="26" rx="6"/>
-  <circle class="hf" cx="120" cy="171" r="10"/><text class="bd" x="120" y="175" text-anchor="middle">B</text>
-  <text class="t b" x="22" y="224">No.571</text>
-  <text class="t" x="86" y="218">チョーク 250g</text><text class="t3" x="86" y="234" style="font-size:10.5px">帳簿 12 → 実数 9</text>
-  <text class="t b" x="245" y="226" style="font-size:16px" text-anchor="middle">9</text>
-  <text class="t" x="284" y="224" style="font-size:11.5px">3個景品化</text>
-  <rect class="hot" x="12" y="202" width="62" height="34" rx="6"/>
-  <circle class="hf" cx="74" cy="202" r="10"/><text class="bd" x="74" y="206" text-anchor="middle">C</text>
-  <path class="lnl" d="M14 244 H346"/>
-  <rect class="sf3" x="14" y="244" width="332" height="24"/><text class="t b" x="22" y="261">13 ページ目</text>
-  <text class="t b" x="22" y="296">No.612</text>
-  <text class="t" x="86" y="290">テーピング 12mm</text><text class="t3" x="86" y="306" style="font-size:10.5px">帳簿 8 → 実数 5</text>
-  <text class="t b" x="245" y="298" style="font-size:16px" text-anchor="middle">5</text>
-  <text class="t" x="284" y="292" style="font-size:11px">他店舗</text><text class="t" x="284" y="306" style="font-size:11px">ローリング</text>
-  <path class="lnl" d="M14 316 H346"/>
-  <text class="t b" x="22" y="344">No.615</text>
-  <text class="t" x="86" y="338">ミニほうき</text><text class="t3" x="86" y="354" style="font-size:10.5px">帳簿 3 → 実数 0</text>
-  <text class="t b" x="245" y="346" style="font-size:16px" text-anchor="middle">0</text>
-  <text class="t" x="284" y="344" style="font-size:11.5px">原因不明</text>
-  <path class="lnl" d="M14 364 H346"/>
-  <!-- 基準 -->
-  <rect class="acs" x="14" y="376" width="332" height="26" rx="6"/>
-  <text class="t2" x="22" y="393" style="font-size:11px">番号の基準: <tspan class="b" style="fill:var(--ink)">11月28日の棚卸リスト（1,234件）</tspan></text>
-  <rect class="hot" x="12" y="374" width="336" height="30" rx="8"/>
-  <circle class="hf" cx="348" cy="374" r="10"/><text class="bd" x="348" y="378" text-anchor="middle">D</text>
-  <text class="t3" x="18" y="422" style="font-size:10.5px">番号とページは目安です。商品名で確かめてください。</text>
-  <rect class="sf3 ln" x="14" y="432" width="92" height="26" rx="6"/><text class="t" x="60" y="449" text-anchor="middle" style="font-size:11.5px">文字でコピー</text>
-  <rect class="sf3 ln" x="112" y="432" width="104" height="26" rx="6"/><text class="t" x="164" y="449" text-anchor="middle" style="font-size:11.5px">CSVで書き出す</text>
-  <rect class="ac" x="286" y="432" width="60" height="26" rx="6"/><text class="w b" x="316" y="449" text-anchor="middle" style="font-size:11.5px">閉じる</text>
-</svg>
-<figcaption>図10　「POSに打つ一覧」（商品名・番号・数字は説明用のサンプルです）</figcaption>
+<a class="shot" href="img/app-08-posentry.jpg"><img class="shot narrow" src="img/app-08-posentry.jpg" alt="POSに打つ一覧の画面。POSの表示件数、12ページ目の見出し、No.571、番号の基準の文に枠がついている。" loading="lazy"></a>
+<figcaption><span class="app">アプリ</span>図10　「POSに打つ一覧」</figcaption>
 </figure>
 <ol class="lg">
 <li><b>POSの表示件数</b>。POSの画面で「1ページに何件出すか」と<b>同じ件数に合わせます</b>（10・25・50・100件）。ここが違うと、ページの数え方がずれます。</li>
@@ -670,6 +442,11 @@ ol.lg li::before{content:counter(lg, upper-alpha);position:absolute;left:0;top:2
 <li><b>POSの番号</b>（No.）。POSの全商品の中での通し番号です（ズレた商品だけの連番ではありません）。たとえば「No.571」は、POSの棚卸リストの571番目の商品、という意味です。</li>
 <li><b>番号の基準</b>。手順0で取り込んだ棚卸リストの日付です。今日の日付になっているか見ておきます。</li>
 </ol>
+<p>スマホでは表が横に長いので、<b>右の「備考」の列は画面の外</b>にあります。表の上で指を左へ滑らせると見えます。</p>
+<figure class="fg">
+<a class="shot" href="img/app-09-posentry-note.jpg"><img class="shot narrow" src="img/app-09-posentry-note.jpg" alt="POSに打つ一覧の表を左へ動かしたところ。実数と備考の列が見え、備考の列に枠がついている。3個景品化、他店舗ローリング、原因不明と入っている。" loading="lazy"></a>
+<figcaption><span class="app">アプリ</span>図10-2　表を左へ滑らせると「備考」の列が見える。この文をPOSの備考欄に写します</figcaption>
+</figure>
 <div class="tw" style="margin:6px 0 10px"><p class="term" style="margin:0">「文字でコピー」「CSVで書き出す」を使うと、別の画面やメモに一覧を持ち出せます。</p></div>
 
 <h3 style="font-size:15.5px;margin:18px 0 6px">6-2　POSの棚卸画面で、その商品だけ入力する</h3>

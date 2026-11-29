@@ -610,6 +610,8 @@ async function reloadAll() {
   }
   S.cloud = true; S.ready = true;
   apply();
+  /* 前回「全店」を開いたまま閉じた場合、全店の数字はボタンで切り替えたときにしか読まれないので、ここで読む */
+  if (S.store === "chain") ensureChain().catch(e => toast(e.message));
 }
 function askKey(msg) {
   const body = '<p class="muted">このアプリを開くには合言葉が要ります。お店で決めた合言葉を入れてください。' +
@@ -2454,7 +2456,8 @@ document.addEventListener("click", async (e) => {
     SAVING = false;
     toast("棚卸を保存しました（" + inputs.length + "件・ズレ " + diffCount + "件" + (pruned ? " / 記録 " + pruned + "件を整理" : "") + "）");
     apply();
-    if (diffCount) posEntryModal();   /* そのままPOSに打てるよう一覧を出す */
+    /* そのままPOSに打てるよう一覧を出す。番号の基準（posref）は必要なときだけ読むので、ここで読んでから開く */
+    if (diffCount) { await ensurePosref().catch(e => toast(e.message)); posEntryModal(); }
     return;
   }
 
