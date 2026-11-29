@@ -1904,6 +1904,43 @@ function guessCategory(supplier) {
   const m = storeItems().find(i => i.supplier === supplier && i.category);
   return m ? m.category : "";
 }
+/* ---- 別のお店のCSVを取り込んでしまう事故を止める ----
+   POSのCSVにはお店の名前が入っていないので、中身（商品名）で見分ける。
+   CSVの各行の名前が、各お店の商品とどれだけ一致するかを数える（取り込みと同じ照らし合わせ方）。
+   次のどちらかなら「確認が必要」とする。
+   (a) 新しく登録される商品が NEW_WARN（20）件以上。
+       ふだんの追加は数件。20件を超えるのは、別のお店のCSVか、初めての取り込みくらい。
+   (b) 別のお店のほうが、はっきり一致する。具体的には
+       - 別のお店の一致数が、選んでいるお店より多い
+       - 選んでいるお店の一致が、CSVの行数の 70%（SELF_OK）に届かない
+       - 別のお店の一致が、CSVの行数の 30%（OTHER_MIN）以上ある（たまたま数件重なっただけでは出さない）
+       正しいお店なら一致はほぼ100%、別のお店なら共通商品が多くても70%を下回ることが多い。
+   csvKeys は [{n: normName, l: looseKey}, ...]。items と stores を省くと画面の状態（S）を使う。 */
+const NEW_WARN = 20, SELF_OK = 0.7, OTHER_MIN = 0.3;
+function storeMismatch(csvKeys, selectedStoreId, items, stores) {
+  items = items || S.items.filter(i => !i.archived);
+  stores = stores || S.settings.stores;
+  const total = csvKeys.length;
+  const matchOf = id => {
+    const mine = items.filter(i => i.store === id);
+    const byName = {};
+    mine.forEach(i => { byName[normName(i.name)] = 1; });
+    const byLoose = uniqueBy(mine, i => looseKey(i.name));
+    let n = 0;
+    csvKeys.forEach(k => { if (byName[k.n] || byLoose[k.l]) n++; });
+    return n;
+  };
+  const selfMatch = matchOf(selectedStoreId);
+  let best = null;
+  stores.forEach(s => {
+    if (s.chain || s.id === "chain" || s.id === selectedStoreId) return;
+    const n = matchOf(s.id);
+    if (!best || n > best.match) best = { id: s.id, name: s.name, match: n };
+  });
+  const mismatch = !!(best && total > 0 && best.match > selfMatch &&
+    selfMatch < total * SELF_OK && best.match >= total * OTHER_MIN);
+  return { total: total, selfMatch: selfMatch, best: best, mismatch: mismatch };
+}
 function buildPlan(text) {
   const rows = parseCSV(text);
   const found = findCols(rows);
@@ -1912,7 +1949,7 @@ function buildPlan(text) {
   const byName = {};
   storeItems().forEach(i => { byName[normName(i.name)] = i; });
   const byLoose = uniqueBy(storeItems(), i => looseKey(i.name));
-  const update = [], create = [], seen = {};
+  const update = [], create = [], seen = {}, csvKeys = [];
   let same = 0;
   for (let r = found.header + 1; r < rows.length; r++) {
     const cells = rows[r];
@@ -1924,6 +1961,7 @@ function buildPlan(text) {
     const supplier = ix.supplier != null ? normName(cells[ix.supplier]) : "";
     /* 記号の化けだけが違う同じ商品を、二重登録しないように拾う */
     const it = byName[name] || byLoose[looseKey(name)];
+    csvKeys.push({ n: name, l: looseKey(name) });
     seen[name] = true;
     if (it) seen[normName(it.name)] = true;
     if (it) { if (stockOf(it) !== qty) update.push({ item: it, to: qty, price: price }); else same++; }
@@ -1934,9 +1972,13 @@ function buildPlan(text) {
   /* 見出しは見つかったのに中身が1行も無いCSV。「変わるものがない」と出すと
      読めたように見えてしまうので、形が違うものとして知らせる */
   if (!total) return { error: "商品の行が1つも読み取れませんでした。見出しの行はありましたが、その下に中身がありません。POSの「商品在庫表」を書き出したCSVか確かめてください。" };
+  /* お店の取り違えの確認。guard があるあいだは、チェックを入れるまで取り込めない */
+  const mm = storeMismatch(csvKeys, S.store);
+  const manyNew = create.length >= NEW_WARN;
   return {
     update: update, create: create, same: same, missing: missing,
-    tooMany: total > 1000
+    tooMany: total > 1000,
+    guard: (mm.mismatch || manyNew) ? { mm: mm, manyNew: manyNew, mismatch: mm.mismatch, store: storeName(S.store) } : null
   };
 }
 function planHTML(p) {
@@ -1951,10 +1993,25 @@ function planHTML(p) {
     ? '<p class="muted" style="color:var(--warn)">商品が ' + fmt(p.update.length + p.create.length + p.same) +
       " 件あります。全店の在庫表ではありませんか？ 全店の合計を店舗の在庫として取り込むと、数字が合わなくなります。</p>"
     : "";
+  let guard = "";
+  if (p.guard) {
+    const g = p.guard, me = esc(g.store);
+    const lines = [];
+    if (g.mismatch) lines.push("このCSVは、いま選んでいる『" + me + "』より『" + esc(g.mm.best.name) +
+      "』の商品とよく一致します（CSV " + g.mm.total + " 行のうち、" + esc(g.mm.best.name) + " と " + g.mm.best.match +
+      " 行、" + me + " と " + g.mm.selfMatch + " 行）。別のお店のCSVではありませんか？");
+    if (g.manyNew) lines.push("新しく登録される商品が " + p.create.length + " 件あります。お店を間違えていないか確認してください。");
+    guard = '<div id="impGuard" style="background:var(--crit-soft);border-left:4px solid var(--crit);border-radius:8px;padding:10px 12px;margin:10px 0">' +
+      '<p style="margin:0 0 6px;color:var(--crit)"><b>お店を間違えていませんか？</b></p>' +
+      lines.map(l => '<p style="margin:0 0 6px">' + l + "</p>").join("") +
+      '<p style="margin:0 0 8px">CSVに無い商品は消えません。間違えて取り込むと、間違った商品が『' + me + '』に残ってしまい、あとから取り消せません。</p>' +
+      '<label class="row" style="gap:8px;cursor:pointer;font-weight:600"><input type="checkbox" id="impOk" style="width:auto"> このお店（' + me + '）のCSVで間違いありません</label>' +
+      '<p class="muted" id="impWhy" style="margin:6px 0 0;color:var(--crit)">チェックを入れると「この内容で取り込む」が押せます。</p></div>';
+  }
   const rows = p.update.slice(0, 12).map(u =>
     "<tr><td class=\"w\">" + esc(u.item.name) + '</td><td class="n">' + esc(fmt(stockOf(u.item))) +
     '</td><td class="n">→</td><td class="n"><b>' + esc(fmt(u.to)) + "</b></td></tr>").join("");
-  return warn + nothing +
+  return guard + warn + nothing +
     '<div class="strip">' +
     '<div><div class="k">在庫が変わる</div><div class="v">' + p.update.length + '<small>件</small></div></div>' +
     '<div><div class="k">変わらない</div><div class="v">' + p.same + '<small>件</small></div></div>' +
@@ -2000,7 +2057,15 @@ function importModal() {
     }
     note(planHTML(IMPORT));
     const go = $("#impGo", el);
-    if (go) go.disabled = !!IMPORT.error || (!IMPORT.update.length && !IMPORT.create.length);
+    const gate = () => {
+      const ok = $("#impOk", el), why = $("#impWhy", el);
+      const need = !!IMPORT.guard && !(ok && ok.checked);
+      if (go) go.disabled = !!IMPORT.error || (!IMPORT.update.length && !IMPORT.create.length) || need;
+      if (why) why.style.display = need ? "" : "none";
+    };
+    const ck = $("#impOk", el);
+    if (ck) ck.addEventListener("change", gate);
+    gate();
   };
   $("#impFile", el).addEventListener("change", async e => {
     const f = e.target.files && e.target.files[0];
@@ -2027,6 +2092,7 @@ function importModal() {
 async function runImport() {
   const p = IMPORT;
   if (!p || p.error) return;
+  if (p.guard) { const ok = $("#impOk", modalEl); if (!ok || !ok.checked) return; }
   const go = $("#impGo", modalEl);
   const at = nowISO();
   if (go) go.disabled = true;
