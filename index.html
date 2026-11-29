@@ -38,6 +38,8 @@ img{max-width:100%}
   --accent-soft:#dff0ed;
   --crit:#c1372c;      /* 欠品 */
   --crit-soft:#fbe7e4;
+  --ok:#2e7d4f;        /* 棚卸: 帳簿どおり */
+  --ok-soft:#e1f2e6;
   --warn:#c07208;      /* 発注どき */
   --warn-soft:#fbeed9;
   --over:#4f7391;      /* 多い */
@@ -57,6 +59,7 @@ img{max-width:100%}
     --ink:#ecf2f1; --ink-2:#a6b4b1; --ink-3:#7b8a87;
     --accent:#4bb3ab; --accent-ink:#7fd0c9; --accent-soft:#12302e;
     --crit:#e8756a; --crit-soft:#331a18;
+    --ok:#5cc489; --ok-soft:#152e20;
     --warn:#e2a03f; --warn-soft:#312512;
     --over:#8fb0cc; --over-soft:#1a2530;
     --calm:#7b8a87;
@@ -70,6 +73,7 @@ img{max-width:100%}
   --ink:#ecf2f1; --ink-2:#a6b4b1; --ink-3:#7b8a87;
   --accent:#4bb3ab; --accent-ink:#7fd0c9; --accent-soft:#12302e;
   --crit:#e8756a; --crit-soft:#331a18;
+  --ok:#5cc489; --ok-soft:#152e20;
   --warn:#e2a03f; --warn-soft:#312512;
   --over:#8fb0cc; --over-soft:#1a2530;
   --calm:#7b8a87;
@@ -191,6 +195,9 @@ tfoot td{font-weight:700;background:var(--surface-2);border-top:1px solid var(--
 .ctw{border-bottom:1px solid var(--line)}
 .ctw:last-child{border-bottom:0}
 .ctw .ct{border-bottom:0}
+/* 実数の入力状態で行の色を変える: 未入力=なし / 帳簿どおり=緑 / ズレ=赤 */
+.ctw[data-st="ok"]{background:var(--ok-soft);box-shadow:inset 4px 0 0 var(--ok)}
+.ctw[data-st="gap"]{background:var(--crit-soft);box-shadow:inset 4px 0 0 var(--crit)}
 .why{display:none;padding:0 12px 11px;gap:6px;align-items:center;flex-wrap:wrap}
 .why.on{display:flex}
 .why .lb{font-size:11.5px;color:var(--warn);font-weight:600;white-space:nowrap}
@@ -1031,7 +1038,66 @@ const COUNT_SORTS = [
   ["qty", "在庫の多い順"],
   ["supplier", "仕入先順"]
 ];
-function sortForCount(list) {
+/* サイズ違いの判定（棚卸の一覧の並べ替え専用。表示する名前は変えない）。
+   全角を半角にそろえてから、名前の中のサイズ表記を探す。
+   返す値は { base: サイズを除いた名前, rank: 小さいほど小さいサイズ }。サイズが無ければ null */
+/*SIZEKEY-BEGIN*/
+const APPAREL_RANK = { XXS: 0, XS: 1, SS: 2, S: 3, M: 4, L: 5, XL: 6, XXL: 7, "2XL": 7, XXXL: 8, "3XL": 8, "4XL": 9, F: 100, FREE: 100 };
+function sizeKey(name) {
+  const norm = String(name == null ? "" : name).normalize("NFKC").toUpperCase();
+  const cut = norm.indexOf("/");           /* 「／ブランド名」より後ろは見ない */
+  const head = cut >= 0 ? norm.slice(0, cut) : norm;
+  const tail = cut >= 0 ? norm.slice(cut) : "";
+  const toks = head.split(/\s+/).filter(Boolean);
+  const unwrap = t => t.replace(/^[(\[]+|[)\]]+$/g, "");
+  for (let i = toks.length - 1; i >= 0; i--) {
+    const t = unwrap(toks[i]);
+    let rank = null, used = 1;
+    if (Object.prototype.hasOwnProperty.call(APPAREL_RANK, t)) {
+      rank = APPAREL_RANK[t];
+    } else {
+      let m;
+      if ((m = /^(?:US|UK|EU|JP)(\d{1,3}(?:\.\d)?)$/.exec(t))) rank = 1000 + parseFloat(m[1]);
+      else if ((m = /^(\d{1,3}(?:\.\d)?)CM$/.exec(t))) rank = 1000 + parseFloat(m[1]);
+      else if ((m = /^(\d{2}\.5)$/.exec(t)) && parseFloat(m[1]) >= 15 && parseFloat(m[1]) <= 32) rank = 1000 + parseFloat(m[1]);
+      else if ((m = /^(\d{2,3})$/.exec(t)) && +m[1] >= 80 && +m[1] <= 160 && +m[1] % 10 === 0) rank = 1000 + +m[1];
+      else if (/^\d{1,3}(?:\.\d)?$/.test(t) && i > 0 && /^(?:US|UK|EU|JP)$/.test(unwrap(toks[i - 1]))) { rank = 1000 + parseFloat(t); used = 2; }
+    }
+    if (rank == null) continue;
+    const rest = toks.slice(0, i - (used - 1)).concat(toks.slice(i + 1));
+    if (!rest.length) return null;         /* 名前がサイズだけなら対象外 */
+    return { base: rest.join(" ") + tail, rank: rank };
+  }
+  return null;
+}
+/* 並び順はそのまま、サイズ違いだけを小さい順にまとめる。
+   グループは「最初の1つがいる位置」に置く（POSの順などの並びを崩さない） */
+function groupBySize(list) {
+  const keyOf = new Map();
+  const groups = new Map();
+  list.forEach((it, n) => {
+    const k = sizeKey(it.name);
+    if (!k) return;
+    const g = k.base + "\u0001" + (it.category || "");
+    keyOf.set(it, { g: g, rank: k.rank, n: n });
+    if (!groups.has(g)) groups.set(g, []);
+    groups.get(g).push(it);
+  });
+  const out = [];
+  const done = new Set();
+  list.forEach(it => {
+    const k = keyOf.get(it);
+    if (!k) { out.push(it); return; }
+    if (done.has(k.g)) return;
+    done.add(k.g);
+    groups.get(k.g).slice().sort((a, b) => keyOf.get(a).rank - keyOf.get(b).rank || keyOf.get(a).n - keyOf.get(b).n)
+      .forEach(x => out.push(x));
+  });
+  return out;
+}
+/*SIZEKEY-END*/
+function sortForCount(list) { return groupBySize(sortForCountBase(list)); }
+function sortForCountBase(list) {
   const byName = (a, b) => String(a.name).localeCompare(String(b.name), "ja");
   if (S.countSort === "name") return list.sort(byName);
   if (S.countSort === "qty") return list.sort((a, b) => stockOf(b) - stockOf(a) || byName(a, b));
@@ -2645,6 +2711,13 @@ function updateProgress() {
     ? total + "件中 <b>" + done + "</b>件 入力済み／あと <b>" + (total - done) + "</b>件"
     : "";
 }
+/* 実数の入力状態で、行全体（.ctw）の色を決める。表示だけで、保存・下書きには関係しない */
+function paintRow(inp, it) {
+  const w = inp.closest(".ctw");
+  if (!w) return;
+  const st = inp.value === "" || !it ? "" : (num(inp.value) === stockOf(it) ? "ok" : "gap");
+  if (st) w.dataset.st = st; else delete w.dataset.st;
+}
 /* ボタンから値を入れるときも、手で打ったときと同じ経路を通す */
 function setCountValue(inp, v) {
   inp.value = String(v);
@@ -2661,6 +2734,7 @@ document.addEventListener("input", e => {
     if (!RESTORING) updateProgress();   /* 復元中は1件ごとに数え直さない（最後に1回だけ） */
     const it = itemById(e.target.dataset.count);
     const d = document.querySelector('[data-diff="' + e.target.dataset.count + '"]');
+    paintRow(e.target, it);
     if (!it || !d) return;
     const why = document.querySelector('[data-why="' + e.target.dataset.count + '"]');
     if (e.target.value === "") {
