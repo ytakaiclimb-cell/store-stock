@@ -315,7 +315,7 @@ ol.lg li::before{content:counter(lg, upper-alpha);position:absolute;left:0;top:2
 <li>いちばん上のボタンで、<b>棚卸するお店</b>（船橋・八千代など）を選ぶ。<b>「全店」では棚卸できません</b>。</li>
 <li><span class="tab">棚卸</span>タブを押す。タブは横にスワイプ（指で横に滑らせる）すると、隠れている分も出ます。</li>
 <li>数える棚が決まっているなら、<b>カテゴリ</b>のボタン（図では「物販」）で絞る。全部を順に数えるなら「全カテゴリ」のままで大丈夫です。絞ると、下の見出しが「船橋 物販 28件」のように変わります。</li>
-<li><b>色のついた行</b>。数を入れた行は<b>緑か赤</b>に色がつき、まだ入れていない行は色がありません（くわしくは次の手順2の「行の色」）。</li>
+<li><b>色のついた行</b>。数を入れた行は<b>緑・赤・黄色</b>のどれかに色がつき、まだ入れていない行は色がありません（くわしくは次の手順2の「行の色」）。</li>
 </ol>
 <div class="note">商品の並びは、「並び順」で変えられます。棚を回る順に近いものを選ぶと数えやすくなります。「<b>POSの棚卸リストと同じ順</b>」にしておくと、あとでPOSに打つときも見比べやすいです。</div>
 <div class="note">「カテゴリ順」では、同じブランド・同じシリーズの商品が続けて並びます（例：美らホールドのキーホルダーとマグネット）。サイズ違いは、その中で小さい順です。棚の同じ場所にあるものをまとめて数えられます。</div>
@@ -337,15 +337,16 @@ ol.lg li::before{content:counter(lg, upper-alpha);position:absolute;left:0;top:2
 
 <div class="warn"><b>「残り全部を帳簿どおりにする」ボタンは、わざと付けていません。</b>数えずに棚卸が終わってしまうからです。1商品ずつ、数えてから押してください。</div>
 
-<h3 style="font-size:15.5px;margin:22px 0 6px">行の色の見方（未入力・緑・赤）</h3>
-<p>各商品の行は、入れた数によって<b>3つの状態</b>のどれかになります。<b>数を入れた瞬間に、その場で色が変わります。</b></p>
+<h3 style="font-size:15.5px;margin:22px 0 6px">行の色の見方（未入力・緑・赤・黄色）</h3>
+<p>各商品の行は、入れた数によって<b>4つの状態</b>のどれかになります。<b>数を入れた瞬間に、その場で色が変わります。</b></p>
 <div class="tw" style="overflow-x:auto;margin:10px 0">
 <table style="border-collapse:collapse;width:100%;font-size:13.5px;background:var(--surface);border:1px solid var(--line)">
 <thead><tr><th style="background:var(--surface-2);font-size:12.5px;color:var(--ink-2);padding:7px 10px;text-align:left;border-bottom:1px solid var(--line)">見た目</th><th style="background:var(--surface-2);font-size:12.5px;color:var(--ink-2);padding:7px 10px;text-align:left;border-bottom:1px solid var(--line)">意味</th></tr></thead>
 <tbody>
 <tr><td style="padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top;white-space:nowrap"><b>色なし</b>（白）</td><td style="padding:7px 10px;border-bottom:1px solid var(--line)"><b>未入力</b>。まだ数を入れていない。この商品は、保存しても何も変わりません。</td></tr>
 <tr><td style="padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top;white-space:nowrap"><b>緑</b>（左に緑の線）</td><td style="padding:7px 10px;border-bottom:1px solid var(--line)"><b>入力済みで、帳簿と同じ</b>。「ぴったり」と出ています。ズレなし。</td></tr>
-<tr><td style="padding:7px 10px;vertical-align:top;white-space:nowrap"><b>赤</b>（左に赤の線）</td><td style="padding:7px 10px"><b>入力済みで、帳簿と違う（ズレ）</b>。差（-3 など）と、ズレの理由の欄が出ています。</td></tr>
+<tr><td style="padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top;white-space:nowrap"><b>赤</b>（左に赤の線）</td><td style="padding:7px 10px;border-bottom:1px solid var(--line)"><b>帳簿と違う（ズレ）のに、まだ理由が入っていない</b>。差（-3 など）と、ズレの理由の欄が出ています。</td></tr>
+<tr><td style="padding:7px 10px;vertical-align:top;white-space:nowrap"><b>黄色</b>（左に黄色の線）</td><td style="padding:7px 10px"><b>帳簿と違う（ズレ）で、理由（備考）も入っている</b>。POSに打つ準備ができた行です。</td></tr>
 </tbody></table></div>
 
 <figure class="fg">
@@ -358,7 +359,8 @@ ol.lg li::before{content:counter(lg, upper-alpha);position:absolute;left:0;top:2
 <li><b>赤（ズレ）</b>。実数9、帳簿12で「-3」。下に「ズレの理由」と備考の欄が開く（手順3）。</li>
 </ol>
 <div class="note"><b>色は、次のどの方法で入れても同じようにつきます。</b>数字を直接打ったとき、<span class="btnname">＋1</span>・<span class="btnname">−1</span>を押したとき、<span class="btnname">帳簿どおり</span>を押したとき。そして、<b>途中でやめて、あとで棚卸タブを開き直して下書きが戻ったとき</b>も、色つきで戻ります。数を直して帳簿と同じになれば、赤は緑に変わります。</div>
-<p><b>赤い行は、あとでPOSに打つ商品です。</b>赤い行だけ見直せば、打ち間違いに気づけます（手順4で説明します）。</p>
+<p><b>数字だけ先に入れて、原因はあとで探してもかまいません。</b>理由を選ぶか備考を書くと、その行は赤から<b>黄色</b>に変わります。<b>赤が残っている行＝理由がまだの行</b>です。</p>
+<p><b>赤と黄色の行は、あとでPOSに打つ商品です。</b>保存の前に見直せば、打ち間違いに気づけます（手順4で説明します）。</p>
 
 <h3 style="font-size:15.5px;margin:22px 0 6px">サイズ違いの商品は、小さい順に並ぶ</h3>
 <p>Tシャツの「S・M・L」や、靴の「US6・US6.5」のように、<b>名前が同じでサイズだけ違う商品</b>は、棚卸の画面ではひとまとまりになり、<b>小さいサイズから大きいサイズの順</b>に並びます。棚に並んでいる順に数えやすくするためです。</p>
@@ -450,8 +452,8 @@ ol.lg li::before{content:counter(lg, upper-alpha);position:absolute;left:0;top:2
 <p>数え終わったら、保存の前に一度、<b>色を目印に見直します</b>。</p>
 <ol>
 <li><b>色のない行が残っていないか</b>。<span class="btnname">未入力だけ表示</span>を押して、何も出なければ（あと0件）、全部の商品を入れ終わっています。わざと数えなかった商品は、そのままで大丈夫です（保存しても変わりません）。</li>
-<li><b>赤い行を、もう一度見る</b>。赤は「帳簿と違う」行です。<b>本当にその数か</b>（数え間違い・打ち間違いではないか）を確かめます。直して帳簿と同じになれば、緑に変わります。</li>
-<li>赤い行には、<b>ズレの理由と備考が入っているか</b>も見ます（POSでは必須です）。</li>
+<li><b>赤と黄色の行を、もう一度見る</b>。どちらも「帳簿と違う」行です。<b>本当にその数か</b>（数え間違い・打ち間違いではないか）を確かめます。直して帳簿と同じになれば、緑に変わります。</li>
+<li><b>赤い行が残っていないか</b>。赤は「理由がまだ」の行です。原因を探して理由か備考を入れると黄色になります（POSでは理由が必須です）。</li>
 </ol>
 <p>画面を上から下まで滑らせたとき、<b>赤い行が少なければ順調</b>です。9月の棚卸では、335商品のうち赤になるのは25件だけでした。</p>
 <div class="note"><b>途中でやめても大丈夫です。</b>数字と備考は、この端末に自動で残ります（画面を閉じても、ほかのアプリに切り替えても消えません）。続きは、同じお店の<span class="tab">棚卸</span>タブを開き直すと復元され、緑・赤の色も入力した状態に合わせてすぐにつきます。</div>

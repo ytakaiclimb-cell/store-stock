@@ -201,6 +201,7 @@ tfoot td{font-weight:700;background:var(--surface-2);border-top:1px solid var(--
 /* 実数の入力状態で行の色を変える: 未入力=なし / 帳簿どおり=緑 / ズレ=赤 */
 .ctw[data-st="ok"]{background:var(--ok-soft);box-shadow:inset 4px 0 0 var(--ok)}
 .ctw[data-st="gap"]{background:var(--crit-soft);box-shadow:inset 4px 0 0 var(--crit)}
+.ctw[data-st="gapnote"]{background:var(--warn-soft);box-shadow:inset 4px 0 0 var(--warn)}
 .why{display:none;padding:0 12px 11px;gap:6px;align-items:center;flex-wrap:wrap}
 .why.on{display:flex}
 .why .lb{font-size:11.5px;color:var(--warn);font-weight:600;white-space:nowrap}
@@ -702,7 +703,7 @@ function restoreDraft() {
       const q = document.querySelector('[data-count="' + id + '"]');
       if (q && m[id].qty != null) { q.value = m[id].qty; q.dispatchEvent(new Event("input", { bubbles: true })); }
       const n = document.querySelector('[data-note="' + id + '"]');
-      if (n && m[id].note != null) n.value = m[id].note;
+      if (n && m[id].note != null) { n.value = m[id].note; repaintById(id); }
     });
   } finally { RESTORING = false; }
 }
@@ -2835,8 +2836,18 @@ function updateProgress() {
 function paintRow(inp, it) {
   const w = inp.closest(".ctw");
   if (!w) return;
-  const st = inp.value === "" || !it ? "" : (num(inp.value) === stockOf(it) ? "ok" : "gap");
+  let st = inp.value === "" || !it ? "" : (num(inp.value) === stockOf(it) ? "ok" : "gap");
+  /* ズレていても備考（理由）が入っていれば黄色。数字だけ先に入れて、原因はあとで探すことがあるため */
+  if (st === "gap") {
+    const n = document.querySelector('[data-note="' + inp.dataset.count + '"]');
+    if (n && n.value.trim()) st = "gapnote";
+  }
   if (st) w.dataset.st = st; else delete w.dataset.st;
+}
+/* 備考や理由を変えたときに、その商品の行だけ色を塗り直す */
+function repaintById(id) {
+  const q = document.querySelector('[data-count="' + id + '"]');
+  if (q) paintRow(q, itemById(id));
 }
 /* ボタンから値を入れるときも、手で打ったときと同じ経路を通す */
 function setCountValue(inp, v) {
@@ -2850,6 +2861,7 @@ document.addEventListener("input", e => {
   if (e.target.dataset && e.target.dataset.storeName) { noteStoreEdit(e.target.dataset.storeName, "name", e.target.value); return; }
   if (e.target.dataset && e.target.dataset.storePos) { noteStoreEdit(e.target.dataset.storePos, "posName", e.target.value); return; }
   if (e.target.dataset && (e.target.dataset.count || e.target.dataset.note)) scheduleDraftSave();
+  if (e.target.dataset && e.target.dataset.note) { repaintById(e.target.dataset.note); return; }
   if (e.target.dataset && e.target.dataset.count) {
     if (!RESTORING) updateProgress();   /* 復元中は1件ごとに数え直さない（最後に1回だけ） */
     const it = itemById(e.target.dataset.count);
@@ -2904,6 +2916,7 @@ document.addEventListener("change", async e => {
   const diff = num(qty.value) - stockOf(it);
   const t = reasonText(sel.value, diff);
   if (t) inp.value = t;
+  repaintById(id);
   scheduleDraftSave();
   inp.focus();
   if (sel.value === "miss") { const at = inp.value.indexOf("〇〇"); if (at >= 0) inp.setSelectionRange(at, at + 2); }

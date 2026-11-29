@@ -83,7 +83,7 @@ ol.lg li::before{content:counter(lg, upper-alpha);position:absolute;left:0;top:2
 <div class="card" style="border-left:4px solid var(--accent)">
 <b>最近の変更（2026-11-29）</b>
 <ul style="margin:6px 0 0">
-<li><b>棚卸タブの行に色がつきました。</b>未入力は色なし、帳簿どおりは緑、ズレは赤です（<a href="#count-color">4章</a>）。</li>
+<li><b>棚卸タブの行に色がつきました。</b>未入力は色なし、帳簿どおりは緑、ズレで理由がまだなら赤、理由が入れば黄色です（<a href="#count-color">4章</a>）。</li>
 <li><b>棚卸タブで、サイズ違いの商品が小さい順に並びます。</b>S→M→L、US6→US10など。「POSに打つ一覧」はPOSの順のままです（<a href="#count-size">4章</a>）。</li>
 <li><b>店舗のPOS在庫表の取り込みに、お店の間違い防止の確認が付きました。</b>別のお店のCSVらしいときなどは、チェックを入れないと取り込めません（<a href="#import-guard">5章</a>）。</li>
 <li><b>不具合を直しました。</b>「棚卸を保存」の直後に自動で開く「POSに打つ一覧」で、番号とページが「-」になっていました。</li>
@@ -332,14 +332,15 @@ ol.lg li::before{content:counter(lg, upper-alpha);position:absolute;left:0;top:2
 <li>POSの入力が終わったら、POSの手順で承認依頼→承認をする。</li>
 <li>提出用などでPOSと同じ形のファイルが要るときは、<span class="btnname">POSの形式で書き出す</span>を押す。書き出す棚卸を選び、店舗名（POSでの呼び方）・完了日・作業者・承認者などを確認して<span class="btnname">書き出す</span>。POSの棚卸リストと同じ形（Shift-JISという古い文字コード）のCSVが保存されます。</li>
 </ol>
-<h3 id="count-color">行の色の見方（未入力・緑・赤）</h3>
-<p>各商品の行は、入れた数によって<b>3つの状態</b>のどれかになります。数を入れた瞬間に、その場で色が変わります。</p>
+<h3 id="count-color">行の色の見方（未入力・緑・赤・黄色）</h3>
+<p>各商品の行は、入れた数によって<b>4つの状態</b>のどれかになります。数を入れた瞬間に、その場で色が変わります。</p>
 <div class="tw"><table>
 <thead><tr><th>見た目</th><th>意味</th></tr></thead>
 <tbody>
 <tr><td><b>色なし</b>（白）</td><td><b>未入力</b>。まだ数を入れていない。保存しても、この商品は何も変わりません。</td></tr>
 <tr><td><b>緑</b>（左に緑の線）</td><td><b>入力済みで、帳簿と同じ</b>。「ぴったり」と出ます。</td></tr>
-<tr><td><b>赤</b>（左に赤の線）</td><td><b>入力済みで、帳簿と違う（ズレ）</b>。差（-3 など）とズレの理由の欄が出ます。</td></tr>
+<tr><td><b>赤</b>（左に赤の線）</td><td><b>帳簿と違う（ズレ）のに、まだ理由が入っていない</b>。差（-3 など）とズレの理由の欄が出ます。</td></tr>
+<tr><td><b>黄色</b>（左に黄色の線）</td><td><b>帳簿と違う（ズレ）で、理由（備考）も入っている</b>。POSに打つ準備ができた行です。</td></tr>
 </tbody></table></div>
 <figure class="fg">
 <a class="shot" href="img/app-04b-colors.jpg"><img class="shot narrow" src="img/app-04b-colors.jpg" alt="棚卸タブの3つの行。上から、数を入れていない色なしの行、実数7で帳簿7と同じ緑の行、実数9で帳簿12とズレた赤の行。それぞれに枠がついている。" loading="lazy"></a>
@@ -353,7 +354,8 @@ ol.lg li::before{content:counter(lg, upper-alpha);position:absolute;left:0;top:2
 <ul>
 <li>色は、数字を直接打ったとき、<span class="btnname">＋1</span>・<span class="btnname">−1</span>を押したとき、<span class="btnname">帳簿どおり</span>を押したとき、<b>保存前の下書きが戻ったとき</b>のどれでも、同じようにつきます。</li>
 <li>数を直して帳簿と同じになれば、赤は緑に変わります。</li>
-<li><b>赤い行は、あとでPOSに打つ商品</b>です。保存の前に、赤い行だけ見直せば確認できます。</li>
+<li><b>数字だけ先に入れて、原因はあとで探してもかまいません。</b>理由を選ぶか備考を書いた時点で、赤が<b>黄色</b>に変わります。<b>赤が残っている行＝理由がまだの行</b>です。</li>
+<li><b>赤と黄色の行は、あとでPOSに打つ商品</b>です。保存の前に、赤い行が残っていないか見れば確認できます。</li>
 </ul>
 
 <h3 id="count-size">サイズ違いの商品は、小さい順に並ぶ</h3>
