@@ -121,12 +121,9 @@ ol.lg li::before{content:counter(lg, upper-alpha);position:absolute;left:0;top:2
 <header class="top"><div class="top-in"><h1>棚卸のやり方（図つき）</h1><span class="sub">stocktake</span><span class="links"><a href="help.html">説明書</a><a href="./">アプリを開く</a></span></div></header>
 <main class="wrap">
 
-<p>店舗の在庫ボードで<b>棚卸（たなおろし）</b>をするときの手順を、アプリ（スマホ）とPOSの実際の画面つきで説明します。店長本人と、あとから引き継ぐ人に向けて書いています。</p>
-<p class="term">棚卸：棚にある物を実際に数えて、アプリ上の数（帳簿）と合っているか確かめること。</p>
+<p>店舗の在庫ボードで<b>棚卸</b>（棚の物を数えて、アプリ上の数＝帳簿と合っているか確かめること）をする手順を、アプリ（スマホ）とPOSの実際の画面つきで説明します。</p>
 
-<div class="note">図の中の <span class="keybox"><i></i>ピンクの枠</span> と <b>A・B・C</b> の記号が、<b>押す場所・見る場所</b>です。図の下に、記号ごとの説明があります。</div>
-<div class="note"><span class="app">アプリ</span>の印がついた図は、<b>アプリの実際の画面</b>です（スマホの大きさで撮影）。ただし、商品名・数字・日付は説明用の<b>架空のサンプル</b>で、お店の本物の在庫ではありません。</div>
-<div class="note"><span class="pos">POS</span>の印がついた図は、<b>POS（BXシステム）の実際の画面</b>です（2026年11月29日に船橋店で撮影。パソコンで開いた画面。ほかのお店でも、お店を選ぶ以外は同じ操作です）。人の名前と売上の数字は灰色で隠しています。図を押すと大きく開きます。</div>
+<div class="note"><span class="keybox"><i></i>ピンクの枠</span> と <b>A・B・C</b> が<b>押す場所・見る場所</b>で、図の下に説明があります。<span class="app">アプリ</span>の印はアプリの実際の画面（商品名・数字・日付は<b>架空のサンプル</b>）、<span class="pos">POS</span>の印はPOS（BXシステム）の実際の画面です（2026年11月29日に船橋店で撮影。パソコン画面。ほかのお店も、お店を選ぶ以外は同じ操作。人の名前と売上の数字は灰色で隠しています）。図を押すと大きく開きます。</div>
 
 <nav class="card toc" aria-label="目次">
 <b>目次</b>
@@ -144,7 +141,7 @@ ol.lg li::before{content:counter(lg, upper-alpha);position:absolute;left:0;top:2
 </nav>
 
 <h2 id="flow">全体の流れ</h2>
-<p>棚卸は、<b>準備 → 数える → 保存 → POSに打つ → 承認</b>の5つです。アプリは「数えて、ズレを見つける」ところまで。POSへの入力は人の手でやります（POSには、棚卸の数を流し込む口がありません）。</p>
+<p><b>準備 → 数える → 保存 → POSに打つ → 承認</b>の5つです。アプリは「数えて、ズレを見つける」まで。POSには棚卸の数を流し込む口がないので、入力は人の手でやります。</p>
 
 <figure class="fg">
 <svg class="fig" viewBox="0 0 360 330" role="img" aria-label="棚卸の全体の流れ。準備、数える、保存、POSに打つ、承認の5段階。">
@@ -184,91 +181,85 @@ ol.lg li::before{content:counter(lg, upper-alpha);position:absolute;left:0;top:2
 <figcaption>図0　棚卸の全体の流れ</figcaption>
 </figure>
 
+
 <!-- ============================================================ 0 -->
 <h2 id="s0"><span class="no">0</span>準備（パソコンで、棚卸の前に1回）</h2>
-<p class="lead">POSから2つのCSVをダウンロードして、アプリに入れておきます。<b>準備はすべてパソコンでやります</b>（POSはパソコンで操作するもので、ダウンロードしたファイルもパソコンに入るため）。数えるのは、そのあとスマホでやります。</p>
+<p class="lead">POSから2つのCSV（エクセルで開ける表のファイル）をダウンロードして、アプリに入れます。<b>準備はすべてパソコンで</b>やります（POSもダウンロードもパソコンのため）。数えるのは、そのあとスマホです。</p>
 
 <div class="card">
 <b>準備の順番</b>
 <ol style="margin-bottom:0">
-<li><b>POS</b>：お店の<b>いまの在庫</b>をCSVでダウンロード（在庫管理商品一覧出力）…… 0-1</li>
+<li><b>POS</b>：お店の<b>いまの在庫</b>をCSVでダウンロード …… 0-1</li>
 <li><b>POS</b>：<b>棚卸開始</b>を押して、<b>棚卸用リスト</b>をCSVでダウンロード …… 0-2</li>
-<li><b>アプリ</b>：<span class="btnname">全店</span>にして、棚卸用リストを取り込む（チェーン共通の番号の基準） …… 0-3</li>
-<li><b>アプリ</b>：<b>自分のお店</b>（例：船橋）にして、いまの在庫を取り込む …… 0-4</li>
+<li><b>アプリ</b>：<span class="btnname">全店</span>にして、棚卸用リストを取り込む（番号の基準） …… 0-3</li>
+<li><b>アプリ</b>：<b>自分のお店</b>にして、いまの在庫を取り込む …… 0-4</li>
 </ol>
-<p class="term" style="margin:8px 0 0"><b>自分のお店がアプリの上のボタンに出ていないとき</b>は、先に<a href="help.html#store-start" style="color:var(--accent-ink);font-weight:700">説明書の「自分のお店を出す」</a>で、設定タブの「このスマホに出す」にチェックを入れます（お店が一覧に無いときは「店舗を追加する」で足します）。</p>
-<p class="term" style="margin:8px 0 0">このあと、お店の棚を数えながらスマホのアプリに入れていきます（手順1から）。</p>
+<p class="term" style="margin:8px 0 0">自分のお店がアプリの上のボタンに出ていないときは、先に<a href="help.html#store-start" style="color:var(--accent-ink);font-weight:700">説明書の「自分のお店を出す」</a>で「このスマホに出す」にチェックを入れます。</p>
 </div>
 
 <div class="crit"><b>なぜ要るのか</b><br>
-・<b>いまの在庫</b>：アプリの数（帳簿）をPOSにそろえておくと、数えたあとにアプリが出す「ズレた商品」が、そのまま<b>POSに打つべき商品</b>になります。<br>
-・<b>棚卸用リスト</b>：手順6で出る「POSに打つ一覧」の<b>番号とページ</b>は、このリストの並び順から計算しています。POSの商品が増えると番号が後ろにずれるので、毎回その日のリストを入れます（9月に、古いリストのせいで5件を飛ばしました）。</div>
+・<b>いまの在庫</b>：帳簿をPOSにそろえておくと、ズレた商品がそのまま<b>POSに打つ商品</b>になります。<br>
+・<b>棚卸用リスト</b>：「POSに打つ一覧」の<b>番号とページ</b>は、このリストの並び順から計算します。POSの商品が増えると番号がずれるので、毎回その日のリストを入れます（9月に、古いリストのせいで5件を飛ばしました）。</div>
 
 <h3 style="font-size:15.5px;margin:18px 0 6px">0-1　POS：お店のいまの在庫をCSVでダウンロードする</h3>
-<p class="term">CSV：エクセルで開ける、表の形のファイルのことです。</p>
 
-<p><b>① 商品管理を開く。</b>パソコンでPOSにログインし、画面右上の<span class="btnname">すべてのアプリ</span>を押して、出てきた一覧から<span class="btnname">商品管理</span>を押します。</p>
+<p><b>① 商品管理を開く。</b>POSにログインし、右上の<span class="btnname">すべてのアプリ</span>→<span class="btnname">商品管理</span>。</p>
 <figure class="fg">
 <a class="shot" href="img/pos-01-menu.jpg"><img class="shot narrow" src="img/pos-01-menu.jpg" alt="POSの画面。右上のすべてのアプリを押すと一覧が開き、その中の商品管理に枠がついている。" loading="lazy"></a>
 <figcaption><span class="pos">POS</span>図1-1　すべてのアプリ → <b>A 商品管理</b></figcaption>
 </figure>
 
-<p><b>② 在庫管理タブを押す。</b>商品管理の画面の上に並んだタブから<span class="btnname">在庫管理</span>を選びます。</p>
+<p><b>② 在庫管理タブを押す。</b></p>
 <figure class="fg">
 <a class="shot" href="img/pos-02-tab.jpg"><img class="shot" src="img/pos-02-tab.jpg" alt="商品管理の画面。上のタブの在庫管理に枠がついている。" loading="lazy"></a>
 <figcaption><span class="pos">POS</span>図1-2　上のタブの「在庫管理」</figcaption>
 </figure>
 
-<p><b>③ お店を選ぶ。</b>最初は「全店」になっています。<span class="btnname">店舗切替</span>を押し、出てきた店舗の一覧から自分のお店（例：船橋）を押します。</p>
+<p><b>③ お店を選ぶ。</b>最初は「全店」です。<span class="btnname">店舗切替</span>を押し、一覧から自分のお店を押します。</p>
 <figure class="fg">
 <a class="shot" href="img/pos-04-pick.jpg"><img class="shot narrow" src="img/pos-04-pick.jpg" alt="店舗の一覧（たくさんのお店が並ぶ）。例として船橋のボタンに枠がついている。" loading="lazy"></a>
-<figcaption><span class="pos">POS</span>図1-3　店舗切替で出る一覧から、お店を押す（一覧は下へ動かせます）</figcaption>
+<figcaption><span class="pos">POS</span>図1-3　店舗切替で出る一覧から、お店を押す（下へ動かせます）</figcaption>
 </figure>
 <figure class="fg">
 <a class="shot" href="img/pos-03-store.jpg"><img class="shot" src="img/pos-03-store.jpg" alt="在庫管理の画面。店舗切替のボタンと、棚卸開始のボタンに枠がついている。棚卸開始の右に前回の棚卸の日付が出ている。" loading="lazy"></a>
-<figcaption><span class="pos">POS</span>図1-4　お店を選ぶと、<b>A 店舗切替</b>の右に店舗名が出る。<b>B 棚卸開始</b>は次の0-2で押します</figcaption>
+<figcaption><span class="pos">POS</span>図1-4　お店を選ぶと、<b>A 店舗切替</b>の右に店舗名が出る。<b>B 棚卸開始</b>は0-2で押します</figcaption>
 </figure>
 
-<p><b>④ 在庫管理商品一覧出力を押す。</b>店舗名が「ディーボルダリングプラス船橋」（例）のように変わったのを確かめてから、一覧の右上の<span class="btnname">在庫管理商品一覧出力</span>を押します。</p>
+<p><b>④ 在庫管理商品一覧出力を押す。</b>店舗名が自分のお店に変わったのを確かめてから、右上の<span class="btnname">在庫管理商品一覧出力</span>を押します。</p>
 <figure class="fg">
 <a class="shot" href="img/pos-11-export.jpg"><img class="shot" src="img/pos-11-export.jpg" alt="在庫管理の画面の右側。在庫管理商品一覧出力のリンクに枠がついている。" loading="lazy"></a>
-<figcaption><span class="pos">POS</span>図1-5　<b>A 在庫管理商品一覧出力</b>（画面の右のほう。見えないときは右へ動かす）</figcaption>
+<figcaption><span class="pos">POS</span>図1-5　<b>A 在庫管理商品一覧出力</b>（見えないときは右へ動かす）</figcaption>
 </figure>
 
-<p><b>⑤ CSV形式を選んで印刷。</b>「印刷形式」の画面が出ます。最初は<b>PDF形式</b>が選ばれているので、<b>CSV形式</b>に切り替えて<span class="btnname">印刷</span>を押すと、CSVがダウンロードされます。</p>
+<p><b>⑤ CSV形式を選んで印刷。</b>最初は<b>PDF形式</b>なので、<b>CSV形式</b>に切り替えて<span class="btnname">印刷</span>。CSVがダウンロードされます。</p>
 <figure class="fg">
 <a class="shot" href="img/pos-12-format.jpg"><img class="shot narrow" src="img/pos-12-format.jpg" alt="印刷形式の画面。PDF形式とCSV形式の選択肢があり、CSV形式と印刷ボタンに枠がついている。" loading="lazy"></a>
 <figcaption><span class="pos">POS</span>図1-6　<b>B CSV形式</b>を選んで <b>C 印刷</b></figcaption>
 </figure>
 
-<h3 style="font-size:15.5px;margin:22px 0 6px">0-2　POS：棚卸開始を押して、棚卸用リストをCSVでダウンロードする</h3>
-<p><b>① 棚卸開始を押す。</b>同じ在庫管理の画面（図1-4）で、<span class="btnname">棚卸開始</span>を押します。押すとすぐに棚卸が始まります。</p>
-<ul>
-<li>ボタンの右に「前回：2026/11/27」のように、<b>前の棚卸の日付</b>が出ています。</li>
-<li>棚卸を途中で保存してあるときは、このボタンが<span class="btnname">棚卸再開</span>になっています。押すと、続きから始まります。</li>
-</ul>
+<h3 id="s0-2" style="font-size:15.5px;margin:22px 0 6px">0-2　POS：棚卸開始を押して、棚卸用リストをCSVでダウンロードする</h3>
+<p><b>① 棚卸開始を押す。</b>同じ在庫管理の画面（図1-4）で<span class="btnname">棚卸開始</span>を押すと、すぐ棚卸が始まります。右の「前回：2026/11/27」は前の棚卸の日付です。途中保存してあるときは<span class="btnname">棚卸再開</span>になり、続きから始まります。</p>
 
-<p><b>② 棚卸用リストをCSVで出す。</b>「ステップ1 棚卸リストの印刷」の画面になります。<span class="btnname">棚卸用リストを印刷</span>を押し、形式を選ぶ画面が出たら<b>CSV形式</b>を選んで<span class="btnname">印刷</span>を押すと、ファイルがダウンロードされます（ファイル名は <code>goods_stock_table_…csv</code>）。</p>
+<p><b>② 棚卸用リストをCSVで出す。</b>「ステップ1 棚卸リストの印刷」の画面で<span class="btnname">棚卸用リストを印刷</span>→ <b>CSV形式</b>を選んで<span class="btnname">印刷</span>（ファイル名は <code>goods_stock_table_…csv</code>）。</p>
 <figure class="fg">
 <a class="shot" href="img/pos-05-step1.jpg"><img class="shot" src="img/pos-05-step1.jpg" alt="棚卸のステップ1の画面。棚卸用リストを印刷のボタンと、右上の次のステップのボタンに枠がついている。" loading="lazy"></a>
 <figcaption><span class="pos">POS</span>図1-7　<b>A 棚卸用リストを印刷</b>（CSVを出す）。<b>B 次のステップ</b>は、数え終わってから（手順6）</figcaption>
 </figure>
 <ol class="lg">
-<li><b>棚卸用リストを印刷</b>。ここで出すCSVが、アプリの「番号とページ」の元になります。<b>棚卸開始を押したあとに出す</b>のが大事です（棚卸が始まった時点の商品の並びになるため）。</li>
-<li><b>次のステップ</b>。POSに数を打つ画面（ステップ2）に進むボタンです。今はまだ押さなくてかまいません。POSの画面は、このまま閉じて大丈夫です。</li>
+<li><b>棚卸用リストを印刷</b>。このCSVが、アプリの「番号とページ」の元になります。<b>棚卸開始を押したあとに出す</b>のが大事です（開始時点の並びになるため）。</li>
+<li><b>次のステップ</b>。POSに数を打つ画面へ進むボタン。今は押さなくてOK。POSの画面は閉じて大丈夫です。</li>
 </ol>
-<div class="warn">画面の注意書きのとおり、<b>棚卸を始めたあとに登録した商品は、その棚卸のリストに出ません。</b>新しい商品の登録は、棚卸開始より前に済ませておきます。</div>
-<p>これで、パソコンに<b>CSVが2つ</b>ダウンロードされました（いまの在庫と、棚卸用リスト）。ここからは、同じパソコンでアプリを開いて取り込みます。</p>
+<div class="warn"><b>棚卸を始めたあとに登録した商品は、その棚卸のリストに出ません。</b>新しい商品の登録は、棚卸開始より前に済ませます。</div>
+<p>これでパソコンに<b>CSVが2つ</b>（いまの在庫と棚卸用リスト）できました。同じパソコンでアプリを開いて取り込みます。</p>
 
-<h3 style="font-size:15.5px;margin:22px 0 6px">0-3　アプリ：「全店」にして、棚卸用リストを入れる</h3>
-<p class="term">パソコンのブラウザでアプリ（https://ytakaiclimb-cell.github.io/store-stock/）を開きます。合言葉を聞かれたら入れてください。</p>
-<p class="term">「全店」はお店の1つではなく、<b>チェーン全体の合計を見る欄</b>です。ここに入れる棚卸用リスト（商品名とPOSでの並び順）は、<b>どのお店でも共通の「番号の基準」</b>として1つだけ使われます。入れるたびに入れ替わるので、<b>自分のお店の棚卸の直前に、自分のお店の棚卸用リスト（0-2）を入れてください</b>。</p>
+<h3 id="s0-3" style="font-size:15.5px;margin:22px 0 6px">0-3　アプリ：「全店」にして、棚卸用リストを入れる</h3>
+<p class="term">パソコンのブラウザでアプリ（https://ytakaiclimb-cell.github.io/store-stock/）を開き、合言葉を入れます。「全店」はチェーン全体を見る欄で、ここに入れる棚卸用リストは<b>どのお店でも共通の「番号の基準」</b>として1つだけ使われ、入れるたびに入れ替わります。<b>自分のお店の棚卸の直前に、自分のお店の棚卸用リスト（0-2）を入れてください。</b></p>
 <ol>
-<li>アプリを開き、いちばん上のボタンで<span class="btnname">全店</span>を選ぶ。（出ていないときは、設定タブの「このスマホに出す」で全店にチェックを入れます）</li>
-<li><span class="btnname">POSの一覧を取り込む</span>を押す。（全店に何も入っていないときは、真ん中にも同じボタンがあります）</li>
-<li><b>CSVファイル</b>の欄を押して、0-2でダウンロードした<b>棚卸用リスト</b>のCSV（<code>goods_stock_table_…csv</code>）を選ぶ。</li>
-<li>画面に「読み取った商品」「基準の日付」などが出ます。<b>基準の日付が今日になっているか</b>見て、<span class="btnname">この内容で取り込む</span>を押す。</li>
-<li>「番号の基準を ○月○日 の棚卸リスト（○件）にしました」と出れば成功です。</li>
+<li>いちばん上のボタンで<span class="btnname">全店</span>を選ぶ（出ていなければ、設定タブの「このスマホに出す」で全店にチェック）。</li>
+<li><span class="btnname">POSの一覧を取り込む</span>を押す。</li>
+<li><b>CSVファイル</b>の欄で、0-2の<b>棚卸用リスト</b>（<code>goods_stock_table_…csv</code>）を選ぶ。</li>
+<li><b>基準の日付が今日</b>になっているか見て、<span class="btnname">この内容で取り込む</span>を押す。</li>
+<li>「番号の基準を ○月○日 の棚卸リスト（○件）にしました」と出れば成功。</li>
 </ol>
 
 <figure class="fg">
@@ -276,8 +267,8 @@ ol.lg li::before{content:counter(lg, upper-alpha);position:absolute;left:0;top:2
 <figcaption><span class="app">アプリ</span>図2　「全店」に切り替えて、「POSの一覧を取り込む」を押す</figcaption>
 </figure>
 <ol class="lg">
-<li>いちばん上のボタンで<b>全店</b>を選ぶ。（お店のボタンのままだと、このボタンは出ません）</li>
-<li><b>POSの一覧を取り込む</b>。これは、お店の在庫は変えません。番号の基準を作り直すだけです。</li>
+<li>いちばん上のボタンで<b>全店</b>を選ぶ（お店のボタンのままだと、このボタンは出ません）。</li>
+<li><b>POSの一覧を取り込む</b>。お店の在庫は変えず、番号の基準を作り直すだけです。</li>
 </ol>
 
 <figure class="fg">
@@ -285,70 +276,65 @@ ol.lg li::before{content:counter(lg, upper-alpha);position:absolute;left:0;top:2
 <figcaption><span class="app">アプリ</span>図3　CSVを選んで取り込む。いちばん下は、終わったときに出るお知らせ</figcaption>
 </figure>
 <ol class="lg">
-<li><b>CSVファイル</b>の欄（<span class="btnname">ファイルを選択</span>）を押して、0-2でダウンロードした<b>棚卸用リスト</b>のCSV（<code>goods_stock_table_…csv</code>）を選ぶ。選ぶとすぐ、下に件数などが出ます。</li>
-<li><b>基準の日付</b>。CSVを作った日（棚卸用リストを出した日）です。今日の日付か見ておきます。左上の「読み取った商品」がCSVの件数、右上の「いまの基準」が、これまで入っていた件数です。</li>
-<li><b>この内容で取り込む</b>を押す。取り込み中はボタンが「取り込み中… 1/2」のように進みます。終わるまで待ちます。</li>
-<li>終わると、画面の下に<b>「番号の基準を ○月○日 の棚卸リスト（○件）にしました」</b>と数秒だけ出ます。日付が今日なら、準備は完了です。あとで確かめたいときは、この取り込みの画面を開き直して、上の<b>「いまの基準」</b>を見ます。</li>
+<li><b>CSVファイル</b>の欄（<span class="btnname">ファイルを選択</span>）。選ぶとすぐ下に件数などが出ます。</li>
+<li><b>基準の日付</b>。棚卸用リストを出した日。今日か確認します。「読み取った商品」がCSVの件数、「いまの基準」がこれまでの件数です。</li>
+<li><b>この内容で取り込む</b>。「取り込み中… 1/2」と進むので、終わるまで待ちます。</li>
+<li>終わると下に「番号の基準を ○月○日 の棚卸リスト（○件）にしました」と数秒出ます。あとで確かめるには、取り込み画面を開き直して「いまの基準」を見ます。</li>
 </ol>
-<div class="warn">「番号の基準に無い商品が N 件あります」と出たときは、基準にしている棚卸リストが古い、という意味です。POSの棚卸リストを入れ直してください。（全店の「商品在庫表」を入れても、番号は直りません。番号の元になるのは棚卸リストだけです）</div>
+<div class="warn">「番号の基準に無い商品が N 件あります」は、基準の棚卸リストが古いという意味です。POSの棚卸リストを入れ直します（全店の「商品在庫表」を入れても、番号は直りません）。</div>
 
-
-<h3 style="font-size:15.5px;margin:22px 0 6px">0-4　アプリ：お店に切り替えて、いまの在庫を入れる</h3>
+<h3 id="s0-4" style="font-size:15.5px;margin:22px 0 6px">0-4　アプリ：お店に切り替えて、いまの在庫を入れる</h3>
 <ol>
-<li>アプリのいちばん上のボタンで、<b>0-1で選んだのと同じお店</b>（例：船橋）を選ぶ。</li>
+<li>いちばん上のボタンで、<b>0-1で選んだのと同じお店</b>を選ぶ。</li>
 <li><span class="tab">設定</span>タブの<span class="btnname">POSの在庫表を取り込む</span>を押す。</li>
-<li><b>CSVファイル</b>の欄を押して、0-1でダウンロードしたCSV（いまの在庫）を選ぶ。</li>
-<li>変わる商品の一覧（プレビュー）が出ます。中身を見てから<span class="btnname">この内容で取り込む</span>を押す。</li>
+<li><b>CSVファイル</b>で、0-1のCSV（いまの在庫）を選ぶ。</li>
+<li>プレビューの中身を見てから<span class="btnname">この内容で取り込む</span>を押す。</li>
 </ol>
-<div class="crit"><b>プレビューに赤い枠「お店を間違えていませんか？」が出たら、止まってください。</b><br>
-別のお店のCSVを入れようとしているか、新しく登録される商品が20件以上のときに出ます。<b>そのお店で初めて取り込むときは、商品がほとんど新しいので、赤い枠が出るのが正常です</b>（お店が合っていればチェックを入れて進みます）。赤い枠の中の<b>「このお店（○○）のCSVで間違いありません」にチェックを入れるまで、「この内容で取り込む」は押せません</b>（押しても反応しません）。CSVに無い商品は消えないので、お店を間違えて取り込むと、間違った商品がそのお店に残ってしまいます。<b>お店の選び方とCSVを見直して、本当に合っているときだけチェックを入れます。</b>図つきの説明は<a href="help.html#import-guard" style="color:var(--accent-ink);font-weight:700">説明書の「5. POSからの取り込み」</a>にあります。</div>
-<div class="warn"><b>入れる場所に注意。</b>いまの在庫のCSVは<b>お店ごと</b>のものです。アプリの「全店」ではなく、<b>同じお店</b>を選んでから取り込みます。全店に入れるのは、0-3の棚卸用リストのほうです。</div>
-<div class="note">ここまでで準備は終わりです。パソコンは閉じて、<b>スマホでアプリを開き</b>、棚を回りながら数えていきます（手順1）。</div>
+<div class="crit"><b>赤い枠「お店を間違えていませんか？」が出たら、止まってください。</b><br>
+別のお店のCSVらしいとき、または新しく登録される商品が20件以上のときに出ます。<b>そのお店で初めて取り込むときは、赤い枠が出るのが正常</b>です。お店とCSVが本当に合っているときだけ、枠の中の<b>「このお店（○○）のCSVで間違いありません」にチェック</b>を入れます（入れるまで「この内容で取り込む」は押せません）。CSVに無い商品は消えないので、お店を間違えると取り消せません。詳しくは<a href="help.html#import-guard" style="color:var(--accent-ink);font-weight:700">説明書の「5. POSからの取り込み」</a>。</div>
+<div class="warn"><b>入れる場所に注意。</b>いまの在庫のCSVは<b>お店ごと</b>です。「全店」ではなく<b>同じお店</b>を選んでから取り込みます。全店に入れるのは、0-3の棚卸用リストのほうです。</div>
+<div class="note">準備は以上です。<b>スマホでアプリを開き</b>、棚を回って数えます（手順1）。</div>
 
 <!-- ============================================================ 1 -->
 <h2 id="s1"><span class="no">1</span>棚卸タブを開く・店舗とカテゴリを選ぶ</h2>
-<p class="lead">数える前に、<b>どのお店</b>の棚卸か、<b>どの棚（カテゴリ）</b>を数えるかを選びます。</p>
 
 <figure class="fg">
 <a class="shot" href="img/app-03-count.jpg"><img class="shot narrow" src="img/app-03-count.jpg" alt="アプリの棚卸タブの画面。上の船橋のボタン、棚卸タブ、物販のカテゴリのボタンに枠がついている。下の商品の行のうち、数を入れた行は緑色になっていて、枠がついている。数を入れていない行は色がない。" loading="lazy"></a>
 <figcaption><span class="app">アプリ</span>図4　棚卸タブの画面（「物販」で絞ったところ）。数を入れた行には色がつく</figcaption>
 </figure>
 <ol class="lg">
-<li>いちばん上のボタンで、<b>棚卸する自分のお店</b>（例：船橋）を選ぶ。<b>「全店」では棚卸できません</b>。</li>
-<li><span class="tab">棚卸</span>タブを押す。タブは横にスワイプ（指で横に滑らせる）すると、隠れている分も出ます。</li>
-<li>数える棚が決まっているなら、<b>カテゴリ</b>のボタン（図では「物販」）で絞る。全部を順に数えるなら「全カテゴリ」のままで大丈夫です。絞ると、下の見出しが「船橋 物販 28件」（例）のように変わります。</li>
-<li><b>色のついた行</b>。数を入れた行は<b>緑・赤・黄色</b>のどれかに色がつき、まだ入れていない行は色がありません（くわしくは次の手順2の「行の色」）。</li>
+<li>いちばん上のボタンで<b>棚卸する自分のお店</b>を選ぶ。<b>「全店」では棚卸できません</b>。</li>
+<li><span class="tab">棚卸</span>タブを押す（タブは横にスワイプすると隠れた分も出ます）。</li>
+<li>数える棚が決まっていれば<b>カテゴリ</b>のボタンで絞る。全部なら「全カテゴリ」のまま。</li>
+<li><b>色のついた行</b>。数を入れた行は緑・赤・黄色になり、未入力は色なし（手順2）。</li>
 </ol>
-<div class="note">商品の並びは、「並び順」で変えられます。棚を回る順に近いものを選ぶと数えやすくなります。「<b>POSの棚卸リストと同じ順</b>」にしておくと、あとでPOSに打つときも見比べやすいです。</div>
-<div class="note">「カテゴリ順」では、同じブランド・同じシリーズの商品が続けて並びます（例：美らホールドのキーホルダーとマグネット）。サイズ違いは、その中で小さい順です。棚の同じ場所にあるものをまとめて数えられます。</div>
+<div class="note">「並び順」で並びを変えられます。棚を回る順に近いものが数えやすく、「<b>POSの棚卸リストと同じ順</b>」にするとPOSに打つときに見比べやすいです。「カテゴリ順」では同じブランド・シリーズが続けて並び、サイズ違いはその中で小さい順です。カテゴリを選ぶとブランドのボタンも出るので、棚ごと・ブランドごとに分けて数えることもできます。</div>
 
 <!-- ============================================================ 2 -->
 <h2 id="s2"><span class="no">2</span>数える</h2>
-<p class="lead">棚の物を数えて、<b>その商品の行</b>に入れます。入れ方は3つあります。やりやすいものでかまいません。</p>
-<p>数えた数を入れると、<b>その行に色がつきます</b>。色の見方と、サイズ違いの商品の並び方は、このあとの「行の色の見方」「サイズ違いの商品は小さい順」で説明します。</p>
+<p class="lead">棚の物を数えて、<b>その商品の行</b>に入れます。入れ方は3つ、やりやすいものでOKです。</p>
 
 <figure class="fg">
 <a class="shot" href="img/app-04-row.jpg"><img class="shot mid" src="img/app-04-row.jpg" alt="棚卸タブの商品1つの行。帳簿どおりのボタン、マイナス1とプラス1のボタン、実数の入力欄に枠がついている。" loading="lazy"></a>
 <figcaption><span class="app">アプリ</span>図5　1つの商品の行。A・B・Cのどれか1つで数を入れます</figcaption>
 </figure>
 <ol class="lg">
-<li><span class="btnname">帳簿どおり</span>（商品名の下の、横に長いボタン）。<b>数えてみたら、帳簿の数と同じだった</b>ときに押します。帳簿の数がそのまま実数の欄に入ります。<b>棚卸のほとんどの商品は、これで済みます。</b>（9月の棚卸では、335商品のうちズレたのは25件だけでした）</li>
-<li><span class="btnname">＋1</span>・<span class="btnname">−1</span>。<b>手に取って1つずつ数える</b>ときに使います。1つ数えるたびに＋1を押します。−1は押しすぎたときの取り消しで、0より下にはなりません。</li>
-<li><b>実数</b>の欄を押して、数字を直接打つ。数えた数がはっきりしているときは、これがいちばん早いです。</li>
+<li><span class="btnname">帳簿どおり</span>。<b>数えたら帳簿と同じだった</b>ときに押すと、帳簿の数が実数に入ります。<b>ほとんどの商品はこれで済みます</b>（9月は335商品中、ズレは25件）。</li>
+<li><span class="btnname">＋1</span>・<span class="btnname">−1</span>。1つ数えるたびに＋1。−1は押しすぎの取り消しで、0より下にはなりません。</li>
+<li><b>実数</b>の欄に数字を直接打つ。数がはっきりしているときはこれが早い。マイナスを入れたいときもここに<code>-1</code>のように打ちます。</li>
 </ol>
-
-<div class="warn"><b>「残り全部を帳簿どおりにする」ボタンは、わざと付けていません。</b>数えずに棚卸が終わってしまうからです。1商品ずつ、数えてから押してください。</div>
+<div class="warn"><b>「残り全部を帳簿どおりにする」ボタンはわざと付けていません。</b>数えずに棚卸が終わってしまうためです。1商品ずつ、数えてから押します。</div>
 
 <h3 style="font-size:15.5px;margin:22px 0 6px">行の色の見方（未入力・緑・赤・黄色）</h3>
-<p>各商品の行は、入れた数によって<b>4つの状態</b>のどれかになります。<b>数を入れた瞬間に、その場で色が変わります。</b></p>
+<p>数を入れた瞬間に、行の色が変わります。</p>
 <div class="tw" style="overflow-x:auto;margin:10px 0">
 <table style="border-collapse:collapse;width:100%;font-size:13.5px;background:var(--surface);border:1px solid var(--line)">
 <thead><tr><th style="background:var(--surface-2);font-size:12.5px;color:var(--ink-2);padding:7px 10px;text-align:left;border-bottom:1px solid var(--line)">見た目</th><th style="background:var(--surface-2);font-size:12.5px;color:var(--ink-2);padding:7px 10px;text-align:left;border-bottom:1px solid var(--line)">意味</th></tr></thead>
 <tbody>
-<tr><td style="padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top;white-space:nowrap"><b>色なし</b>（白）</td><td style="padding:7px 10px;border-bottom:1px solid var(--line)"><b>未入力</b>。まだ数を入れていない。この商品は、保存しても何も変わりません。</td></tr>
-<tr><td style="padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top;white-space:nowrap"><b>緑</b>（左に緑の線）</td><td style="padding:7px 10px;border-bottom:1px solid var(--line)"><b>入力済みで、帳簿と同じ</b>。「ぴったり」と出ています。ズレなし。</td></tr>
-<tr><td style="padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top;white-space:nowrap"><b>赤</b>（左に赤の線）</td><td style="padding:7px 10px;border-bottom:1px solid var(--line)"><b>帳簿と違う（ズレ）のに、まだ理由が入っていない</b>。差（-3 など）と、ズレの理由の欄が出ています。</td></tr>
-<tr><td style="padding:7px 10px;vertical-align:top;white-space:nowrap"><b>黄色</b>（左に黄色の線）</td><td style="padding:7px 10px"><b>帳簿と違う（ズレ）で、理由（備考）も入っている</b>。POSに打つ準備ができた行です。</td></tr>
+<tr><td style="padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top;white-space:nowrap"><b>色なし</b>（白）</td><td style="padding:7px 10px;border-bottom:1px solid var(--line)"><b>未入力</b>。保存しても何も変わらない。</td></tr>
+<tr><td style="padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top;white-space:nowrap"><b>緑</b>（左に緑の線）</td><td style="padding:7px 10px;border-bottom:1px solid var(--line)"><b>入力済みで帳簿と同じ</b>（「ぴったり」）。</td></tr>
+<tr><td style="padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top;white-space:nowrap"><b>赤</b>（左に赤の線）</td><td style="padding:7px 10px;border-bottom:1px solid var(--line)"><b>帳簿と違う（ズレ）のに、理由がまだ</b>。差と理由の欄が出る。</td></tr>
+<tr><td style="padding:7px 10px;vertical-align:top;white-space:nowrap"><b>黄色</b>（左に黄色の線）</td><td style="padding:7px 10px"><b>ズレで、理由（備考）も入っている</b>。POSに打つ準備OK。</td></tr>
 </tbody></table></div>
 
 <figure class="fg">
@@ -356,32 +342,32 @@ ol.lg li::before{content:counter(lg, upper-alpha);position:absolute;left:0;top:2
 <figcaption><span class="app">アプリ</span>図5-2　行の4つの状態。上から、未入力・緑・赤・黄色</figcaption>
 </figure>
 <ol class="lg">
-<li><b>色なし（未入力）</b>。実数の欄が「実数」という薄い文字のまま。</li>
-<li><b>緑（帳簿どおり）</b>。実数7、帳簿7。「ぴったり」と出る。</li>
-<li><b>赤（ズレ・理由が空）</b>。実数9、帳簿12で「-3」。下に「ズレの理由」と備考の欄が開くが、まだ空のまま（手順3）。</li>
-<li><b>黄色（ズレ・理由あり）</b>。実数5、帳簿8で「-3」。理由（他店舗ローリング）と備考が入っている。</li>
+<li><b>色なし（未入力）</b>。実数の欄が薄い「実数」のまま。</li>
+<li><b>緑</b>。実数7、帳簿7。</li>
+<li><b>赤（理由が空）</b>。実数9、帳簿12で「-3」。理由と備考の欄が開くが空（手順3）。</li>
+<li><b>黄色（理由あり）</b>。実数5、帳簿8で「-3」。理由（他店舗ローリング）と備考が入っている。</li>
 </ol>
-<div class="note"><b>色は、次のどの方法で入れても同じようにつきます。</b>数字を直接打ったとき、<span class="btnname">＋1</span>・<span class="btnname">−1</span>を押したとき、<span class="btnname">帳簿どおり</span>を押したとき。そして、<b>途中でやめて、あとで棚卸タブを開き直して下書きが戻ったとき</b>も、色つきで戻ります。数を直して帳簿と同じになれば、赤は緑に変わります。</div>
-<p><b>数字だけ先に入れて、原因はあとで探してもかまいません。</b>理由を選ぶか備考を書くと、その行は赤から<b>黄色</b>に変わります。<b>赤が残っている行＝理由がまだの行</b>です。</p>
-<p><b>赤と黄色の行は、あとでPOSに打つ商品です。</b>保存の前に見直せば、打ち間違いに気づけます（手順4で説明します）。</p>
+<ul>
+<li>色は、直接打っても、＋1・−1・帳簿どおりでも、<b>途中でやめて下書きが戻ったとき</b>も同じようにつきます。数を直して帳簿と同じになれば、赤は緑に変わります。</li>
+<li><b>数字だけ先に入れて、原因はあとで探してもOK</b>です。理由を選ぶか備考を書くと、赤が<b>黄色</b>に変わります。<b>赤が残っている行＝理由がまだの行</b>です。</li>
+<li><b>赤と黄色の行が、あとでPOSに打つ商品</b>です。保存の前に見直します（手順4）。</li>
+</ul>
 
 <h3 style="font-size:15.5px;margin:22px 0 6px">サイズ違いの商品は、小さい順に並ぶ</h3>
-<p>Tシャツの「S・M・L」や、靴の「US6・US6.5」のように、<b>名前が同じでサイズだけ違う商品</b>は、棚卸の画面ではひとまとまりになり、<b>小さいサイズから大きいサイズの順</b>に並びます。棚に並んでいる順に数えやすくするためです。</p>
+<p>Tシャツの「S・M・L」や靴の「US6・US6.5」のように<b>名前が同じでサイズだけ違う商品</b>は、棚卸の画面でひとまとまりになり、<b>小さいサイズから</b>並びます。</p>
 
 <figure class="fg">
 <a class="shot" href="img/app-04c-size.jpg"><img class="shot narrow" src="img/app-04c-size.jpg" alt="棚卸タブのサイズ違いの商品。ロゴTシャツがSS、S、M、L、XLの順に並び、その下にボルダリングシューズがUS6、US6.5、US10の順に並んでいる。それぞれのまとまりに枠がついている。" loading="lazy"></a>
-<figcaption><span class="app">アプリ</span>図5-3　サイズ違いの並び方（各行の上の部分だけを切り出して並べています）</figcaption>
+<figcaption><span class="app">アプリ</span>図5-3　サイズ違いの並び方（各行の上の部分だけを切り出しています）</figcaption>
 </figure>
 <ol class="lg">
-<li><b>服</b>。SS → S → M → L → XL の順。（XS・2XL・3XL なども同じ考え方です）</li>
-<li><b>靴</b>。US6 → US6.5 → US10 のように、<b>数字の小さい順</b>。（US・UK・EUの数字、24.0cm のようなcm表記、キッズの80〜160なども小さい順です）</li>
+<li><b>服</b>。SS → S → M → L → XL（XS・2XL・3XLなども同様）。</li>
+<li><b>靴</b>。US6 → US6.5 → US10 のように数字の小さい順（UK・EU、24.0cmなどのcm表記、キッズの80〜160も同様）。10は6.5より後ろです。</li>
 </ol>
 <ul>
-<li>図のように、<b>10は6.5より後ろ</b>に来ます（「1」で始まるからといって先頭には来ません）。</li>
-<li>まとまり全体は、そのグループの<b>最初の商品がいた場所</b>に置かれます。ほかの商品の並びは変わりません。</li>
-<li>「並び順」（カテゴリ順・商品名順など）を変えても、サイズ違いはそのまとまりの中で小さい順になります。</li>
+<li>まとまりは、グループの<b>最初の商品がいた場所</b>に置かれます。並び順を変えても、中は小さい順です。</li>
 </ul>
-<div class="warn"><b>この並べ替えは、棚卸タブの画面だけです。</b>在庫・入出庫・発注など、ほかのタブの並びは変わりません。<b>「POSに打つ一覧」の番号と順番も、これまでどおりPOSの並びのままです</b>（番号がずれないようにするためです）。棚卸タブで見る順番と、POSに打つ一覧の順番は、違っていて大丈夫です。</div>
+<div class="warn"><b>この並べ替えは棚卸タブの画面だけ</b>です。<b>「POSに打つ一覧」の番号と順番は、POSの並びのまま</b>です（番号がずれないように）。棚卸タブとPOSに打つ一覧の順番は、違っていてかまいません。</div>
 
 <h3 style="font-size:15.5px;margin:18px 0 6px">空欄と「0」は、まったく違う</h3>
 <figure class="fg">
@@ -407,143 +393,134 @@ ol.lg li::before{content:counter(lg, upper-alpha);position:absolute;left:0;top:2
 </svg>
 <figcaption>図6　空欄と0の違い</figcaption>
 </figure>
+
 <ol class="lg">
-<li><b>0</b>は、数えてみたら棚に1個もなかった、という意味です。<b>数えたのに空欄のままにしないでください。</b>アプリの数が0に直りません。</li>
+<li><b>0</b>は、数えたら棚に1個もなかった、という意味です。<b>数えたのに空欄のままにしない</b>でください（アプリの数が0に直りません）。</li>
 </ol>
-<div class="note">帳簿が0の商品でも、数えて0個だったなら「<b>帳簿どおり</b>」を押せば0が入ります。マイナスの数を入れたいときだけ、実数の欄に<code>-1</code>のように直接打ちます。</div>
+<div class="note">帳簿が0の商品でも、数えて0個なら「<b>帳簿どおり</b>」を押せば0が入ります。</div>
 
 <!-- ============================================================ 3 -->
 <h2 id="s3"><span class="no">3</span>ズレたとき（理由と備考）</h2>
-<p class="lead">数えた数が帳簿と違うと、その行が<b>赤</b>になり、行の下に<b>「ズレの理由」</b>と<b>備考</b>の欄が開きます。</p>
+<p class="lead">数が帳簿と違うと、行が<b>赤</b>になり、<b>「ズレの理由」</b>と<b>備考</b>の欄が開きます。</p>
 
 <figure class="fg">
 <a class="shot" href="img/app-05-zure.jpg"><img class="shot mid" src="img/app-05-zure.jpg" alt="実数に9を入れた行。行全体が赤くなり、帳簿12との差がマイナス3と出て、ズレの理由に「〇個景品化」、備考に「3個景品化」が入っている。" loading="lazy"></a>
 <figcaption><span class="app">アプリ</span>図7　数が違った行に出る「ズレの理由」と「備考」</figcaption>
 </figure>
 <ol class="lg">
-<li>実数を入れると、入力欄のすぐ下に帳簿との差が赤い字で出ます（ここでは帳簿12・実数9で<b>-3</b>）。差が0なら「ぴったり」と出て、理由の欄は出ません。</li>
-<li><b>ズレの理由</b>の欄（最初は「理由を選ぶ…」）を押して、近いものを選ぶ。選べるものは下の表のとおりです。</li>
-<li><b>備考</b>の欄に、選んだ理由の文が自動で入る。足りなければ手で直します。<b>全角20文字まで</b>しか入りません。この文は、POSの備考欄にそのまま入れる文です。</li>
+<li>入力欄の下に帳簿との差が赤字で出ます（帳簿12・実数9で<b>-3</b>）。差が0なら「ぴったり」で、理由の欄は出ません。</li>
+<li><b>ズレの理由</b>（最初は「理由を選ぶ…」）を押して、近いものを選ぶ（下の表）。</li>
+<li><b>備考</b>に、選んだ理由の文が自動で入ります。足りなければ手で直します。<b>全角20文字まで</b>。この文を、POSの備考欄にそのまま入れます。</li>
 </ol>
 
 <div class="tw" style="overflow-x:auto;margin:10px 0">
 <table style="border-collapse:collapse;width:100%;font-size:13.5px;background:var(--surface);border:1px solid var(--line)">
 <thead><tr><th style="background:var(--surface-2);font-size:12.5px;color:var(--ink-2);padding:7px 10px;text-align:left;border-bottom:1px solid var(--line)">選ぶもの</th><th style="background:var(--surface-2);font-size:12.5px;color:var(--ink-2);padding:7px 10px;text-align:left;border-bottom:1px solid var(--line)">こんなとき</th></tr></thead>
 <tbody>
-<tr><td style="padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top;white-space:nowrap"><b>〇〇と打ち間違い</b></td><td style="padding:7px 10px;border-bottom:1px solid var(--line)">前にPOSや記録へ入れた数字が間違っていた。「〇〇」を前の数字などに書き換えます。</td></tr>
-<tr><td style="padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top;white-space:nowrap"><b>〇個景品化</b></td><td style="padding:7px 10px;border-bottom:1px solid var(--line)">お客様へのプレゼント（景品）にした分。個数は差から自動で入ります。</td></tr>
-<tr><td style="padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top;white-space:nowrap"><b>〇個備品化</b></td><td style="padding:7px 10px;border-bottom:1px solid var(--line)">店で使う備品にした（売り物でなくなった）分。個数は自動です。</td></tr>
-<tr><td style="padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top;white-space:nowrap"><b>他店舗ローリング</b></td><td style="padding:7px 10px;border-bottom:1px solid var(--line)">ほかの店との間で、商品を移した。店の名前がわかれば書き足すと親切です。</td></tr>
-<tr><td style="padding:7px 10px;vertical-align:top;white-space:nowrap"><b>原因不明</b></td><td style="padding:7px 10px">思い当たる理由がない。ほかの理由で説明できるなら、そちらを優先します。</td></tr>
+<tr><td style="padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top;white-space:nowrap"><b>〇〇と打ち間違い</b></td><td style="padding:7px 10px;border-bottom:1px solid var(--line)">前にPOSや記録へ入れた数字が間違っていた。「〇〇」を前の数字などに書き換える。</td></tr>
+<tr><td style="padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top;white-space:nowrap"><b>〇個景品化</b></td><td style="padding:7px 10px;border-bottom:1px solid var(--line)">お客様へのプレゼント（景品）にした分。個数は自動。</td></tr>
+<tr><td style="padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top;white-space:nowrap"><b>〇個備品化</b></td><td style="padding:7px 10px;border-bottom:1px solid var(--line)">店で使う備品にした（売り物でなくなった）分。個数は自動。</td></tr>
+<tr><td style="padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top;white-space:nowrap"><b>他店舗ローリング</b></td><td style="padding:7px 10px;border-bottom:1px solid var(--line)">ほかの店との間で商品を移した。店名がわかれば書き足す。</td></tr>
+<tr><td style="padding:7px 10px;vertical-align:top;white-space:nowrap"><b>原因不明</b></td><td style="padding:7px 10px">思い当たる理由がない。ほかの理由で説明できるなら、そちらを優先。</td></tr>
 </tbody></table></div>
-<div class="warn">POSでは、<b>数が違う商品の備考は必須</b>です。アプリは備考が空でも保存できますが、あとでPOSに打つときに困るので、<b>ズレた行には必ず備考を入れて</b>ください。</div>
+<div class="warn">POSでは<b>数が違う商品の備考は必須</b>です。アプリは空でも保存できますが、POSに打つときに困るので、<b>ズレた行には必ず備考を入れて</b>ください。</div>
 
 <!-- ============================================================ 4 -->
 <h2 id="s4"><span class="no">4</span>残りを確認する・途中でやめる</h2>
-<p class="lead">全部の商品を一度に数えなくても大丈夫です。<b>入れた数は、この端末に自動で残ります。</b></p>
+<p class="lead">一度に全部数えなくても大丈夫です。<b>入れた数は、この端末に自動で残ります。</b></p>
 
 <figure class="fg">
 <a class="shot" href="img/app-06-todo.jpg"><img class="shot narrow" src="img/app-06-todo.jpg" alt="未入力だけ表示を押した棚卸タブ。46件中25件入力済み、あと21件と出ている。表示されているのは色のない未入力の行だけ。下に、入力中25件と入力を捨てるボタン。" loading="lazy"></a>
-<figcaption><span class="app">アプリ</span>図8　「未入力だけ表示」と進み具合。下は、画面のいちばん下にある「入力中」の欄</figcaption>
+<figcaption><span class="app">アプリ</span>図8　「未入力だけ表示」と進み具合。下は、いちばん下にある「入力中」の欄</figcaption>
 </figure>
 <ol class="lg">
-<li><span class="btnname">未入力だけ表示</span>を押すと、<b>まだ数を入れていない商品だけ</b>が並びます。もう一度押すと、全部の表示に戻ります。入れた数字は、切り替えても消えません（隠れるだけです）。<b>緑と赤の行は、入力済みなので隠れます。</b>色のない行だけが残ります。</li>
-<li>「<b>46件中 25件 入力済み／あと 21件</b>」。数を入れるたびに増えます。残りがひと目で分かります。</li>
-<li><b>入力を捨てる</b>（画面のいちばん下の欄にあります）。入れた数を<b>全部消す</b>ボタンです。ふだんは押しません。間違えて押したときは、確認の画面で<b>「やめる」</b>を押せば消えません。</li>
+<li><span class="btnname">未入力だけ表示</span>。まだ数を入れていない商品だけが並びます（緑と赤の行は隠れます。入れた数字は消えません）。もう一度押すと全部表示に戻ります。</li>
+<li>「<b>46件中 25件 入力済み／あと 21件</b>」。数を入れるたびに増えます。</li>
+<li><b>入力を捨てる</b>。入れた数を<b>全部消します</b>。ふだんは押しません。間違えて押しても、確認画面で<b>「やめる」</b>を押せば消えません。</li>
 </ol>
 <h3 style="font-size:15.5px;margin:18px 0 6px">保存の前に、色で見直す</h3>
-<p>数え終わったら、保存の前に一度、<b>色を目印に見直します</b>。</p>
 <ol>
-<li><b>色のない行が残っていないか</b>。<span class="btnname">未入力だけ表示</span>を押して、何も出なければ（あと0件）、全部の商品を入れ終わっています。わざと数えなかった商品は、そのままで大丈夫です（保存しても変わりません）。</li>
-<li><b>赤と黄色の行を、もう一度見る</b>。どちらも「帳簿と違う」行です。<b>本当にその数か</b>（数え間違い・打ち間違いではないか）を確かめます。直して帳簿と同じになれば、緑に変わります。</li>
-<li><b>赤い行が残っていないか</b>。赤は「理由がまだ」の行です。原因を探して理由か備考を入れると黄色になります（POSでは理由が必須です）。</li>
+<li><b>色のない行が残っていないか</b>。<span class="btnname">未入力だけ表示</span>で「あと0件」なら入れ終わり。わざと数えなかった商品は、そのままでOK（保存しても変わりません）。</li>
+<li><b>赤と黄色の行を、もう一度見る</b>。どちらも「帳簿と違う」行なので、数え間違い・打ち間違いではないか確かめます。直して帳簿と同じになれば緑になります。</li>
+<li><b>赤い行が残っていないか</b>。理由か備考を入れると黄色になります。赤が少なければ順調です（9月は335商品中25件）。</li>
 </ol>
-<p>画面を上から下まで滑らせたとき、<b>赤い行が少なければ順調</b>です。9月の棚卸では、335商品のうち赤になるのは25件だけでした。</p>
-<div class="note"><b>途中でやめても大丈夫です。</b>数字と備考は、この端末に自動で残ります（画面を閉じても、ほかのアプリに切り替えても消えません）。続きは、同じお店の<span class="tab">棚卸</span>タブを開き直すと復元され、緑・赤の色も入力した状態に合わせてすぐにつきます。</div>
-<div class="warn"><b>残るのは「下書き」です。</b>「棚卸を保存」を押すまで、アプリの在庫数は変わりません。ほかの端末からも見えません。別のスマホには引き継がれません。下書きは、<b>この端末のこのお店ごと</b>に残ります。<br>
-<b>「入力を捨てる」</b>は、入れた数を全部消します。確認の画面で「捨てる」まで押すと元に戻せないので、間違えて押さないでください。</div>
+<div class="note"><b>途中でやめても大丈夫。</b>数字と備考は、画面を閉じても消えません。同じお店の<span class="tab">棚卸</span>タブを開き直すと、色つきで復元されます。</div>
+<div class="warn"><b>残るのは「下書き」です。</b>「棚卸を保存」を押すまで、アプリの在庫数は変わらず、ほかの端末からも見えません。下書きは<b>この端末のこのお店ごと</b>で、別のスマホには引き継がれません。「入力を捨てる」で「捨てる」まで押すと元に戻せません。</div>
 
 <!-- ============================================================ 5 -->
 <h2 id="s5"><span class="no">5</span>「棚卸を保存」を1回だけ押す</h2>
-<p class="lead">数え終わったら、いちばん下までスクロールして、<span class="btnname">棚卸を保存</span>を<b>1回だけ</b>押します。</p>
+<p class="lead">数え終わったら、いちばん下までスクロールして<span class="btnname">棚卸を保存</span>を<b>1回だけ</b>押します。</p>
 
 <figure class="fg">
 <a class="shot" href="img/app-07-save.jpg"><img class="shot narrow" src="img/app-07-save.jpg" alt="棚卸タブのいちばん下。棚卸を保存とPOSに打つ一覧のボタンに枠がついている。下は、押したあとボタンが保存中に変わったところ。" loading="lazy"></a>
 <figcaption><span class="app">アプリ</span>図9　「棚卸を保存」は1回だけ。押すと「保存中…」に変わるので、消えるまで待つ</figcaption>
 </figure>
 <ol class="lg">
-<li><span class="btnname">棚卸を保存</span>。いちばん下の欄にある、緑の2つのボタンの左側です。</li>
-<li><span class="btnname">POSに打つ一覧</span>。保存したあとで一覧をもう一度見たいときに押します（手順6）。保存の前に押しても、前回の棚卸の一覧が出るだけです。</li>
-<li>押したあとのボタン。<b>「保存中…」</b>に変わります（件数が多いときは「保存中… 100/335」のように進みます）。この文字が消えるまで待ちます。</li>
+<li><span class="btnname">棚卸を保存</span>。いちばん下の緑の2つのボタンの左側。</li>
+<li><span class="btnname">POSに打つ一覧</span>。保存後に一覧を見直したいときに押します（手順6）。保存の前に押すと、前回の一覧が出るだけです。</li>
+<li>押したあとのボタンは<b>「保存中…」</b>（件数が多いと「保存中… 100/335」）。消えるまで待ちます。</li>
 </ol>
-<div class="crit"><b>押したら、「保存中…」が消えるまで待ってください。</b><br>
-保存には少し時間がかかります。連打すると、同じ内容が何度も保存されます。2回目以降は帳簿の数がすでに実数に更新されているため、<b>ズレが消えて「ズレ0件」に見え</b>、POSに打つ一覧が空になることがあります（実際に一度起きました）。</div>
+<div class="crit"><b>押したら、「保存中…」が消えるまで待つ。</b><br>
+連打すると同じ内容が何度も保存され、2回目以降は帳簿が更新済みで<b>「ズレ0件」に見え</b>、POSに打つ一覧が空になることがあります（実際に一度起きました）。</div>
 <ul>
-<li>保存すると、「棚卸を保存しました（25件・ズレ 3件）」のようなお知らせが出ます。<b>ズレがあれば、次の手順の「POSに打つ一覧」が自動で開きます</b>。</li>
-<li>「途中で失敗しました。入力は残っているので、もう一度押してください」と出たときは、入力した数は消えていません。落ち着いて、もう一度押します。</li>
+<li>保存すると「棚卸を保存しました（25件・ズレ 3件）」と出ます。<b>ズレがあれば「POSに打つ一覧」が自動で開きます</b>。</li>
+<li>「途中で失敗しました。入力は残っているので、もう一度押してください」と出たときも、入力は消えていません。もう一度押します。</li>
 </ul>
 
 <!-- ============================================================ 6 -->
 <h2 id="s6"><span class="no">6</span>POSに打つ</h2>
-<p class="lead">アプリの<b>「POSに打つ一覧」</b>を見ながら、POSの棚卸画面に入力します。<b>ズレた商品だけ</b>打てば足ります。</p>
-<p>POSは、<b>入力しなかった商品に、いまの在庫数がそのまま入る</b>作りです。だから、ズレていない商品（棚卸のほとんど）は、POSに何も打たなくてかまいません。</p>
+<p class="lead">アプリの<b>「POSに打つ一覧」</b>を見ながら、POSの棚卸画面に入力します。POSは<b>入力しなかった商品に、いまの在庫数がそのまま入る</b>ので、<b>ズレた商品だけ</b>打てば足ります。</p>
 
 <h3 style="font-size:15.5px;margin:18px 0 6px">6-1　「POSに打つ一覧」を開く</h3>
-<p>保存した直後は自動で開きます。閉じてしまったときは、棚卸タブのいちばん下の<span class="btnname">POSに打つ一覧</span>を押すと、また開きます。</p>
+<p>保存の直後は自動で開きます。閉じたときは、棚卸タブ下の<span class="btnname">POSに打つ一覧</span>を押します。</p>
 
 <figure class="fg">
 <a class="shot" href="img/app-08-posentry.jpg"><img class="shot narrow" src="img/app-08-posentry.jpg" alt="POSに打つ一覧の画面。POSの表示件数、12ページ目の見出し、No.571、番号の基準の文に枠がついている。" loading="lazy"></a>
 <figcaption><span class="app">アプリ</span>図10　「POSに打つ一覧」</figcaption>
 </figure>
 <ol class="lg">
-<li><b>POSの表示件数</b>。POSの画面で「1ページに何件出すか」と<b>同じ件数に合わせます</b>（10・25・50・100件）。ここが違うと、ページの数え方がずれます。</li>
-<li><b>○ ページ目</b>。この商品は、POSの何ページ目にあるかを表します。</li>
-<li><b>POSの番号</b>（No.）。POSの全商品の中での通し番号です（ズレた商品だけの連番ではありません）。たとえば「No.571」は、POSの棚卸リストの571番目の商品、という意味です。</li>
-<li><b>番号の基準</b>。手順0で取り込んだ棚卸リストの日付です。今日の日付になっているか見ておきます。</li>
+<li><b>POSの表示件数</b>。POSの「1ページに何件出すか」と<b>同じ件数に合わせます</b>（10・25・50・100件）。違うとページがずれます。</li>
+<li><b>○ ページ目</b>。この商品がPOSの何ページ目にあるか。</li>
+<li><b>POSの番号</b>（No.）。POSの全商品での通し番号です（ズレた商品だけの連番ではありません）。「No.571」はPOSの棚卸リストの571番目。</li>
+<li><b>番号の基準</b>。手順0で取り込んだ棚卸リストの日付。今日になっているか見ます。</li>
 </ol>
-<p>スマホでは表が横に長いので、<b>右の「備考」の列は画面の外</b>にあります。表の上で指を左へ滑らせると見えます。</p>
+<p>スマホでは<b>右の「備考」の列は画面の外</b>です。表の上で指を左へ滑らせると見えます。「文字でコピー」「CSVで書き出す」で、別の画面やメモに持ち出せます。</p>
 <figure class="fg">
 <a class="shot" href="img/app-09-posentry-note.jpg"><img class="shot narrow" src="img/app-09-posentry-note.jpg" alt="POSに打つ一覧の表を左へ動かしたところ。実数と備考の列が見え、備考の列に枠がついている。3個景品化、他店舗ローリング、原因不明と入っている。" loading="lazy"></a>
 <figcaption><span class="app">アプリ</span>図10-2　表を左へ滑らせると「備考」の列が見える。この文をPOSの備考欄に写します</figcaption>
 </figure>
-<div class="tw" style="margin:6px 0 10px"><p class="term" style="margin:0">「文字でコピー」「CSVで書き出す」を使うと、別の画面やメモに一覧を持ち出せます。</p></div>
 
 <h3 style="font-size:15.5px;margin:18px 0 6px">6-2　POSの棚卸画面で、その商品だけ入力する</h3>
-<p><b>① 入力の画面（ステップ2）を開く。</b>POSで<b>すべてのアプリ → 商品管理 → 在庫管理 → 店舗切替でお店を選ぶ</b>（図1-1〜1-3）。手順0で棚卸を始めてあるので、ボタンが<span class="btnname">棚卸再開</span>になっています。押すとステップ1の画面になるので、右上の<span class="btnname">次のステップ</span>を押します（図1-7のB）。</p>
+<p><b>① 入力の画面（ステップ2）を開く。</b>POSで<b>すべてのアプリ → 商品管理 → 在庫管理 → 店舗切替でお店を選ぶ</b>（図1-1〜1-3）。ボタンが<span class="btnname">棚卸再開</span>になっているので押し、ステップ1の右上の<span class="btnname">次のステップ</span>を押します（図1-7のB）。</p>
 <figure class="fg">
 <a class="shot" href="img/pos-06-step2.jpg"><img class="shot" src="img/pos-06-step2.jpg" alt="棚卸のステップ2、棚卸の入力の画面。上の説明文に枠がついていて、下に棚卸リストの表が続く。" loading="lazy"></a>
 <figcaption><span class="pos">POS</span>図11-1　ステップ2「棚卸の入力」。枠の中がいちばん大事な説明です</figcaption>
 </figure>
-<p>枠の中には、こう書いてあります。</p>
-<ul>
-<li><b>Tabキー</b>で次の商品へ移れる。</li>
-<li><b>数を入れなかった商品は、灰色の数字（いまの在庫数）がそのまま使われる。</b>だから、ズレた商品だけ打てば足ります。</li>
-<li>棚卸を中断しても、<b>中断したところから再開できる</b>。</li>
-</ul>
+<p>枠の中の説明：<b>Tabキー</b>で次の商品へ移れる／<b>数を入れなかった商品は、灰色の数字（いまの在庫数）がそのまま使われる</b>／中断しても<b>中断したところから再開できる</b>。</p>
 
-<p><b>② ページを合わせて、商品を探す。</b>画面を下へ動かすと、棚卸リストの表があります。表の下にページの番号と<b>表示件数</b>（1ページに出す件数）があります。</p>
+<p><b>② ページを合わせて、商品を探す。</b>画面を下へ動かすと棚卸リストの表があり、下にページ番号と<b>表示件数</b>があります。</p>
 <figure class="fg">
 <a class="shot" href="img/pos-07-list.jpg"><img class="shot" src="img/pos-07-list.jpg" alt="棚卸リストの表。下にページ番号の列、承認依頼、棚卸保存、棚卸中止のボタンがあり、ページ番号、棚卸保存、承認依頼に枠がついている。右下に表示件数5、10、25、50、100がある。" loading="lazy"></a>
 <figcaption><span class="pos">POS</span>図11-2　棚卸リストの表と、下のボタン</figcaption>
 </figure>
 <ol class="lg">
-<li><b>ページの番号</b>。「POSに打つ一覧」の「○ページ目」をここで押して開きます。右下の<b>表示件数</b>（5・10・25・50・100）は、アプリの「POSの表示件数」と<b>同じ数に合わせて</b>ください。違うと、ページがずれます。</li>
-<li><b>棚卸保存</b>。途中まで打った数を保存します。休むときや、終わったときに押します。保存しておけば、次は<span class="btnname">棚卸再開</span>から続きができます。</li>
-<li><b>承認依頼</b>。全部打ち終わってから押します（手順7）。</li>
+<li><b>ページの番号</b>。「POSに打つ一覧」の「○ページ目」をここで開きます。右下の<b>表示件数</b>（5・10・25・50・100）は、アプリの「POSの表示件数」と<b>同じ数に</b>。</li>
+<li><b>棚卸保存</b>。途中まで打った数を保存。休むときや終わったときに押します。次は<span class="btnname">棚卸再開</span>から続けられます。</li>
+<li><b>承認依頼</b>。全部打ち終わってから（手順7）。</li>
 </ol>
-<div class="note">表の上の「3346件中（1-10）」が、いまの棚卸リストの全件数です。アプリに入れた棚卸リスト（手順0）の件数と同じなら、番号とページはそのまま使えます。</div>
+<div class="note">表の上の「3346件中（1-10）」が棚卸リストの全件数です。アプリに入れた棚卸リスト（手順0）の件数と同じなら、番号とページはそのまま使えます。</div>
 
-<p><b>③ 実在庫数と備考を入れる。</b>表は横に長いので、表の下のスクロールバーで<b>右へ動かす</b>と、入力欄が出てきます。</p>
+<p><b>③ 実在庫数と備考を入れる。</b>表の下のスクロールバーで<b>右へ動かす</b>と、入力欄が出ます。</p>
 <figure class="fg">
 <a class="shot" href="img/pos-08-input.jpg"><img class="shot narrow" src="img/pos-08-input.jpg" alt="棚卸リストの表の右端。実在庫数の入力欄の列と、備考の入力欄の列に枠がついている。入力欄には灰色の数字が薄く出ている。" loading="lazy"></a>
 <figcaption><span class="pos">POS</span>図11-3　表を右へ動かすと出る入力欄</figcaption>
 </figure>
 <ol class="lg">
-<li><b>実在庫数</b>。数えた数を入れます。灰色の薄い数字は「いまの在庫数」で、空欄のままならこの数になります。</li>
-<li><b>備考</b>。数が違う商品は<b>必ず理由を入れます</b>（全角20文字まで。超えると印刷で切れます）。アプリの「POSに打つ一覧」の備考を、そのまま写せば大丈夫です。</li>
+<li><b>実在庫数</b>。数えた数を入れます。灰色の薄い数字は「いまの在庫数」で、空欄ならこの数になります。</li>
+<li><b>備考</b>。数が違う商品は<b>必ず理由を入れます</b>（全角20文字まで。超えると印刷で切れます）。アプリの一覧の備考をそのまま写せばOKです。</li>
 </ol>
-<div class="warn"><b>ページ番号のズレに注意。</b>番号とページは、アプリに入れてある棚卸リストから計算した<b>目安</b>です。<b>必ず商品名も見比べて</b>から打ちます。同じ種類の商品が続く所は、ページの切り替わりで飛ばしやすいので、<b>入力したものに印をつけながら</b>進めると安全です。</div>
-<div class="crit"><b>「棚卸中止」は押さない。</b>図11-2の<span class="btnname">棚卸中止</span>を押して「はい」を選ぶと、<b>入力した数がすべて消えて</b>、棚卸そのものが取り消されます。間違えて押したときは、確認の画面で<b>「いいえ」</b>を押します。</div>
+<div class="warn"><b>ページ番号のズレに注意。</b>番号とページは、アプリの棚卸リストから計算した<b>目安</b>です。<b>必ず商品名も見比べて</b>打ちます。同じ種類の商品が続く所は、ページの切り替わりで飛ばしやすいので、<b>入力したものに印をつけながら</b>進めます。</div>
+<div class="crit"><b>「棚卸中止」は押さない。</b>図11-2の<span class="btnname">棚卸中止</span>で「はい」を選ぶと、<b>入力した数がすべて消えて</b>棚卸が取り消されます。間違えたら確認画面で<b>「いいえ」</b>を押します。</div>
 <figure class="fg">
 <a class="shot" href="img/pos-09-cancel.jpg"><img class="shot" src="img/pos-09-cancel.jpg" alt="棚卸中止の確認画面。棚卸を中止します、入力された在庫数は全て破棄されます、よろしいですか、と出ていて、はいといいえのボタンがある。" loading="lazy"></a>
 <figcaption><span class="pos">POS</span>図11-4　棚卸中止を押したときの確認。間違えたら「いいえ」</figcaption>
@@ -551,28 +528,28 @@ ol.lg li::before{content:counter(lg, upper-alpha);position:absolute;left:0;top:2
 
 <!-- ============================================================ 7 -->
 <h2 id="s7"><span class="no">7</span>POSで承認して完了</h2>
-<p class="lead">入力が終わったら、POSで<b>承認依頼 → 承認</b>まで済ませます。承認までして、棚卸が完了です。</p>
+<p class="lead">入力が終わったら、POSで<b>承認依頼 → 承認</b>まで済ませて完了です。</p>
 <ol>
 <li>図11-2の<span class="btnname">承認依頼</span>を押す。</li>
-<li>承認する人が<span class="btnname">承認確認</span>を押す。これで棚卸は終わりです。</li>
-<li>終わった棚卸は、在庫管理の画面の<b>「過去の棚卸一覧」</b>（図1-4の棚卸開始の右）に並びます。在庫管理の画面の「前回：」の日付も、今日に変わります。</li>
+<li>承認する人が<span class="btnname">承認確認</span>を押す。</li>
+<li>終わった棚卸は「過去の棚卸一覧」に並び、在庫管理画面の「前回：」の日付も今日に変わります。</li>
 </ol>
 <figure class="fg">
 <a class="shot" href="img/pos-10-history.jpg"><img class="shot" src="img/pos-10-history.jpg" alt="過去の棚卸リストの画面。棚卸完了日、作業者、承認日、承認者の列と、CSV出力の棚卸完了リスト出力ボタンが並んでいる。作業者と承認者の名前は灰色で隠してある。" loading="lazy"></a>
 <figcaption><span class="pos">POS</span>図12　過去の棚卸リスト。いちばん上に今日の日付が出れば完了</figcaption>
 </figure>
 <ul>
-<li>終わった棚卸の結果は、ここの<span class="btnname">棚卸完了リスト出力</span>でCSVにできます（PDFも可）。</li>
-<li>提出用などで、POSの棚卸リストと同じ形のファイルが要るときは、アプリの棚卸タブの<span class="btnname">POSの形式で書き出す</span>も使えます（使わないなら不要です）。</li>
+<li>結果は<span class="btnname">棚卸完了リスト出力</span>でCSV（PDFも可）にできます。</li>
+<li>提出用にPOSと同じ形のファイルが要るときは、アプリの棚卸タブの<span class="btnname">POSの形式で書き出す</span>も使えます（不要なら使わない）。</li>
 </ul>
 
 <h2 id="fail">よくある失敗</h2>
 
 <div class="crit"><b>1. 「棚卸を保存」を2回以上押した</b><br>
-2回目以降は「ズレ0件」に見え、POSに打つ一覧が空になることがあります。押したら「保存中…」が消えるまで待つ。（手順5）</div>
+2回目以降は「ズレ0件」に見え、POSに打つ一覧が空になることがあります。「保存中…」が消えるまで待つ（手順5）。</div>
 
 <div class="warn"><b>2. POSでページがずれて、商品を飛ばした</b><br>
-アプリに入れてある棚卸リストが古く、POSの商品が増えていたのが原因です。<b>棚卸の前に、POSの最新の棚卸リストを取り込む</b>（手順0）。それでも、必ず<b>商品名で見比べて</b>入力します。</div>
+アプリの棚卸リストが古く、POSの商品が増えていたのが原因です。<b>棚卸の前に最新の棚卸リストを取り込み</b>（手順0）、それでも<b>商品名で見比べて</b>入力します。</div>
 
 <figure class="fg">
 <svg class="fig" viewBox="0 0 360 252" role="img" aria-label="古い一覧には5つの商品があり、いまのPOSには新商品が1つ増えて6つある。新商品より後ろの番号が1つずつずれる。">
@@ -604,16 +581,17 @@ ol.lg li::before{content:counter(lg, upper-alpha);position:absolute;left:0;top:2
 <figcaption>図13　古い一覧のままだと、番号がずれる</figcaption>
 </figure>
 
+
 <div class="warn"><b>3. 空欄と0をまちがえた</b><br>
-<b>空欄＝数えていない</b>（POSの数のまま）。<b>0＝数えて0個だった</b>。棚にない商品は、空欄ではなく「0」を入れる。（手順2）</div>
+<b>空欄＝数えていない</b>（POSの数のまま）、<b>0＝数えて0個だった</b>。棚にない商品は「0」を入れる（手順2）。</div>
 
 <div class="crit"><b>4. POSで「棚卸中止」を押した</b><br>
-「はい」まで押すと、POSに打った数が全部消えて、棚卸が取り消されます。確認の画面で「いいえ」を押せば大丈夫です（図11-4）。休むときは<b>「棚卸保存」</b>を押します。</div>
+「はい」まで押すと入力した数が全部消えます。確認画面で「いいえ」なら大丈夫です（図11-4）。休むときは<b>「棚卸保存」</b>。</div>
 
 <div class="warn"><b>5. お店の在庫のCSVを「全店」に入れようとした</b><br>
-「在庫管理商品一覧出力」のCSVは、お店ごとの在庫です。アプリで<b>同じお店</b>を選んでから取り込みます（手順0-4）。</div>
+「在庫管理商品一覧出力」のCSVはお店ごとです。アプリで<b>同じお店</b>を選んでから取り込みます（手順0-4）。</div>
 
-<div class="note">困ったときは、<a href="help.html#trouble" style="color:var(--accent-ink)">説明書の「困ったときは」</a>も見てください。それでも解決しないときは、何をしようとして画面にどう出たか（メッセージの文）をメモして、アプリを作った担当（Claude）に伝えてください。</div>
+<div class="note">困ったときは<a href="help.html#trouble" style="color:var(--accent-ink)">説明書の「困ったときは」</a>も見てください。解決しないときは、何をしようとして画面にどう出たか（メッセージ文）をメモして、アプリを作った担当（Claude）に伝えてください。</div>
 
 <footer>店舗の在庫ボード　棚卸のやり方（図つき）（2026-11-29 版）　/　<a href="help.html" style="color:var(--accent-ink)">説明書</a>　/　<a href="./" style="color:var(--accent-ink)">アプリを開く</a></footer>
 </main>

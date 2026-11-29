@@ -132,6 +132,8 @@ input[type=text],input[type=number],input[type=date],select,textarea{
 textarea{resize:vertical;line-height:1.6}
 label.f{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--ink-2);font-weight:500}
 .chips{display:flex;gap:6px;flex-wrap:wrap}
+.chips.hs{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:2px}
+.chips.hs .chip{flex:none;white-space:nowrap}
 .chip{border:1px solid var(--line-2);background:var(--surface);border-radius:999px;padding:4px 12px;font-size:12.5px;cursor:pointer;color:var(--ink-2)}
 .chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg);font-weight:600}
 .pill{display:inline-block;border-radius:999px;padding:1px 9px;font-size:11.5px;font-weight:700;letter-spacing:.02em}
@@ -387,7 +389,7 @@ const S = {
   posref: {}, posrefList: [], posrefLoose: {}, posrefAt: "", posrefDocIds: [], files: [],
   store: LS.get("sb.store") || "funabashi",
   tab: "stock",
-  q: "", cat: "", filter: "active", countAll: false, countTodo: false, countSort: LS.get("sb.countSort") || "cat",
+  q: "", cat: "", brand: "", filter: "active", countAll: false, countTodo: false, countSort: LS.get("sb.countSort") || "cat",
   posPer: LS.get("sb.posPer") || 100,
   who: LS.get("sb.who") || "",
   stock: {}, lastCount: {}
@@ -787,10 +789,13 @@ function storeItems() {
       || String(a.category || "").localeCompare(String(b.category || ""), "ja")
       || String(a.name).localeCompare(String(b.name), "ja"));
 }
+const stockBrand = i => brandLabel(i.name, posGroupByName);
 function visibleItems() {
+  if (S.cat) brandRowHtml(storeItems().filter(i => i.category === S.cat), stockBrand); else S.brand = "";
   const q = S.q.trim();
   return storeItems().filter(i => {
     if (S.cat && i.category !== S.cat) return false;
+    if (!brandMatch(i, stockBrand)) return false;
     if (S.filter === "need" && !(statusOf(i) === "out" || statusOf(i) === "low")) return false;
     if (S.filter === "active" && statusOf(i) === "idle") return false;
     if (q && !(String(i.name) + " " + String(i.supplier || "") + " " + String(i.category || "")).includes(q)) return false;
@@ -836,6 +841,7 @@ function render() {
      読み込みが終わる前は店舗の一覧がまだ仮のものなので、ここでは移らない */
   if (S.ready && !shown.some(s => s.id === S.store)) {
     S.store = (shown.find(s => !s.chain) || shown[0]).id;
+    S.brand = "";
     DRAFT = null; LS.set("sb.store", S.store);
     if (S.store === "chain") setTimeout(() => ensureChain().catch(e => toast(e.message)), 0);
   }
@@ -891,7 +897,7 @@ function viewStock() {
     '<div class="chips" style="margin-top:8px">' +
     '<button class="chip" data-act="cat" data-id="" aria-pressed="' + (S.cat === "") + '">全カテゴリ</button>' +
     cats.map(c => '<button class="chip" data-act="cat" data-id="' + esc(c) + '" aria-pressed="' + (S.cat === c) + '">' + esc(c) + "</button>").join("") +
-    "</div>";
+    "</div>" + brandRowHtml(storeItems().filter(i => i.category === S.cat), stockBrand) + "";
 
   const rows = vis.length ? vis.map(itemRow).join("") :
     '<div class="empty">' + (all.length ? "条件に合う商品がありません。" : "この店舗の商品はまだありません。「商品」タブから登録できます。") + "</div>";
@@ -926,10 +932,17 @@ function itemRow(it) {
 /* ---------- 全店（読むだけ） ----------
    1行 = [商品名, カテゴリ, 単位, 在庫数, 単価, ブランド, 販売数] */
 const CHAIN_MAX = 400;
+const chainBrand = r => String(r[5] || "").normalize("NFKC").trim() || brandLabel(r[0]);
+function chainBrandMatch(r) {
+  const lb = chainBrand(r);
+  return S.brand === BRAND_NONE ? !lb : lb.toLowerCase() === S.brand;
+}
 function chainRows() {
+  if (S.cat) brandRowHtml(S.chain.filter(r => r[1] === S.cat), chainBrand); else S.brand = "";
   const q = S.q.trim();
   return S.chain.filter(r =>
     (!S.cat || r[1] === S.cat) &&
+    (!S.brand || chainBrandMatch(r)) &&
     (!q || String(r[0]).includes(q) || String(r[5] || "").includes(q))
   ).sort((a, b) => num(b[3]) - num(a[3]) || String(a[0]).localeCompare(String(b[0]), "ja"));
 }
@@ -960,7 +973,7 @@ function viewChain() {
     '<div class="chips" style="margin-top:8px">' +
     '<button class="chip" data-act="cat" data-id="" aria-pressed="' + (S.cat === "") + '">全カテゴリ</button>' +
     cats.map(c => '<button class="chip" data-act="cat" data-id="' + esc(c) + '" aria-pressed="' + (S.cat === c) + '">' + esc(c) + "</button>").join("") +
-    "</div>";
+    "</div>" + brandRowHtml(S.chain.filter(r => r[1] === S.cat), chainBrand);
 
   const rows = shown.length ? shown.map(r =>
     '<div class="it">' +
@@ -1109,6 +1122,41 @@ function brandLabel(name, posGroupOf) {
   return "";
 }
 function brandKey(name, posGroupOf) { return brandLabel(name, posGroupOf).toLowerCase(); }
+/* ブランドの絞り込み。S.brand は brandKey（小文字）。"" = 全ブランド、BRAND_NONE = ブランドなし。
+   getBrand は 商品→ブランド名 の関数（棚卸の並べ替えと同じ brandLabel を渡す） */
+const BRAND_NONE = "__none";
+function brandList(items, getBrand) {
+  const m = new Map(); let none = 0;
+  items.forEach(it => {
+    const lb = String(getBrand(it) || "");
+    if (!lb) { none++; return; }
+    const k = lb.toLowerCase(), e = m.get(k);
+    if (e) e.n++; else m.set(k, { key: k, label: lb, n: 1 });
+  });
+  const out = Array.from(m.values()).sort((a, b) => String(a.key).localeCompare(String(b.key), "ja"));
+  if (none) out.push({ key: BRAND_NONE, label: "ブランドなし", n: none });
+  return out;
+}
+function brandMatch(it, getBrand) {
+  if (!S.brand) return true;
+  const lb = String(getBrand(it) || "");
+  return S.brand === BRAND_NONE ? !lb : lb.toLowerCase() === S.brand;
+}
+function brandRowHtml(items, getBrand) {
+  if (!S.cat) { S.brand = ""; return ""; }
+  const list = brandList(items, getBrand);
+  if (S.brand && !list.some(b => b.key === S.brand)) S.brand = "";
+  if (list.length < 2) { S.brand = ""; return ""; }
+  return '<div class="chips hs" style="margin-top:6px">' +
+    '<button class="chip" data-act="brand" data-id="" aria-pressed="' + (S.brand === "") + '">全ブランド</button>' +
+    list.map(b => '<button class="chip" data-act="brand" data-id="' + esc(b.key) + '" aria-pressed="' + (S.brand === b.key) + '">' + esc(b.label) + "（" + b.n + "）</button>").join("") +
+    "</div>";
+}
+function brandTitle(items, getBrand) {
+  if (!S.brand) return "";
+  const b = brandList(items, getBrand).find(x => x.key === S.brand);
+  return b ? b.label : "";
+}
 /* シリーズ（ブランドとサイズを除いた名前）。末尾の色の言葉も外す */
 const COLOR_WORDS = /\s+(?:ホワイト|ブラック|レッド|ブルー|グリーン|イエロー|ピンク|オレンジ|パープル|グレー|ネイビー|ベージュ|ブラウン|white|black|red|blue|green|yellow|pink|orange|purple|gray|grey|navy|beige|brown)$/;
 function seriesKey(name) {
@@ -1161,7 +1209,9 @@ function viewCount() {
     S.posrefAsked = true;
     setTimeout(() => ensurePosref().catch(() => {}), 0);
   }
-  const list = sortForCount(storeItems().filter(i => (!S.cat || i.category === S.cat) && (S.countAll || statusOf(i) !== "idle")).slice());
+  const countBase = storeItems().filter(i => (!S.cat || i.category === S.cat) && (S.countAll || statusOf(i) !== "idle"));
+  const brandHtml = brandRowHtml(countBase, stockBrand);
+  const list = sortForCount(countBase.filter(i => brandMatch(i, stockBrand)).slice());
   const cats = categories();
   const last = Object.values(S.lastCount).filter(c => c.store === S.store)
     .sort((a, b) => String(b.at).localeCompare(String(a.at)))[0];
@@ -1215,7 +1265,7 @@ function viewCount() {
     cats.map(c => '<button class="chip" data-act="cat" data-id="' + esc(c) + '" aria-pressed="' + (S.cat === c) + '">' + esc(c) + "</button>").join("") +
     '<button class="chip" data-act="countAll" aria-pressed="' + S.countAll + '">未使用の商品も出す</button>' +
     '<button class="chip" data-act="countTodo" aria-pressed="' + S.countTodo + '">未入力だけ表示</button>' +
-    "</div>" +
+    "</div>" + brandHtml +
     '<div class="row" style="margin-top:10px">' +
     '<label class="f" style="flex-direction:row;align-items:center;gap:8px">並び順' +
     '<select id="countSort" style="width:auto;min-width:190px">' +
@@ -1224,7 +1274,7 @@ function viewCount() {
     "</div>" +
     '<p class="prog" data-prog></p>' +
     "</div>" +
-    '<div class="sec-head"><h2>' + esc(storeName(S.store)) + " " + (S.cat ? esc(S.cat) : "全品") + "</h2><span class=\"note\">" +
+    '<div class="sec-head"><h2>' + esc(storeName(S.store)) + " " + (S.cat ? esc(S.cat) + (S.brand ? " / " + esc(brandTitle(countBase, stockBrand)) : "") : "全品") + "</h2><span class=\"note\">" +
     (S.countTodo ? "未入力 " + todo + " 件を表示中 / 全 " + list.length + " 件" : list.length + " 件") + "</span></div>" +
     (S.countTodo && list.length && !todo ? '<div class="empty">未入力の商品はありません。</div>' : "") +
     (list.length ? '<div class="list"' + (S.countTodo && !todo ? " hidden" : "") + '><div class="ct" style="background:var(--surface-2)"><div class="muted">商品</div><div class="th">帳簿</div><div class="th">実数</div></div>' + rows + "</div>" : '<div class="empty">商品がありません。</div>') +
@@ -2444,9 +2494,10 @@ document.addEventListener("click", async (e) => {
   const act = b.dataset.act, id = b.dataset.id;
 
   /* 棚卸の画面を作り直す操作は、先に下書きへ書き出す（打ったばかりの値を落とさないため） */
-  if (act === "store") { flushDraft(); S.store = id; DRAFT = null; LS.set("sb.store", id); apply(); if (id === "chain") ensureChain().catch(e => toast(e.message)); return; }
+  if (act === "store") { flushDraft(); S.store = id; S.brand = ""; DRAFT = null; LS.set("sb.store", id); apply(); if (id === "chain") ensureChain().catch(e => toast(e.message)); return; }
   if (act === "tab") { flushDraft(); S.tab = id; apply(); if (id === "settings") ensureFiles().catch(() => {}); return; }
-  if (act === "cat") { flushDraft(); S.cat = id; apply(); return; }
+  if (act === "cat") { flushDraft(); S.cat = id; S.brand = ""; apply(); return; }
+  if (act === "brand") { flushDraft(); S.brand = id; apply(); return; }
   if (act === "filter") { S.filter = id; apply(); return; }
   if (act === "countAll") { flushDraft(); S.countAll = !S.countAll; apply(); return; }
   if (act === "countTodo") { flushDraft(); S.countTodo = !S.countTodo; apply(); return; }
@@ -2741,7 +2792,7 @@ document.addEventListener("click", async (e) => {
     if (S.store === s.id) {
       /* 開いていた店舗を消したときは、この端末に出ている最初のお店に移る */
       const v = visibleStores();
-      S.store = (v.find(x => !x.chain) || v[0]).id;
+      S.store = (v.find(x => !x.chain) || v[0]).id;  S.brand = "";
       DRAFT = null;
       LS.set("sb.store", S.store);
     }
