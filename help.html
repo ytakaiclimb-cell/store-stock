@@ -343,13 +343,14 @@ ol.lg li::before{content:counter(lg, upper-alpha);position:absolute;left:0;top:2
 <tr><td><b>黄色</b>（左に黄色の線）</td><td><b>帳簿と違う（ズレ）で、理由（備考）も入っている</b>。POSに打つ準備ができた行です。</td></tr>
 </tbody></table></div>
 <figure class="fg">
-<a class="shot" href="img/app-04b-colors.jpg"><img class="shot narrow" src="img/app-04b-colors.jpg" alt="棚卸タブの3つの行。上から、数を入れていない色なしの行、実数7で帳簿7と同じ緑の行、実数9で帳簿12とズレた赤の行。それぞれに枠がついている。" loading="lazy"></a>
-<figcaption><span class="app">アプリ</span>行の3つの状態（上から、未入力・緑・赤）</figcaption>
+<a class="shot" href="img/app-04b-colors.jpg"><img class="shot narrow" src="img/app-04b-colors.jpg" alt="棚卸タブの4つの行。上から、数を入れていない色なしの行、実数7で帳簿7と同じ緑の行、実数9で帳簿12とズレて理由が空の赤の行、実数5で帳簿8とズレて理由と備考が入った黄色の行。それぞれに枠がついている。" loading="lazy"></a>
+<figcaption><span class="app">アプリ</span>行の4つの状態（上から、未入力・緑・赤・黄色）</figcaption>
 </figure>
 <ol class="lg">
 <li><b>色なし（未入力）</b>。実数の欄が薄い「実数」のまま。</li>
 <li><b>緑</b>。実数7、帳簿7で「ぴったり」。</li>
-<li><b>赤</b>。実数9、帳簿12で「-3」。理由と備考の欄が開く。</li>
+<li><b>赤（理由が空）</b>。実数9、帳簿12で「-3」。理由と備考の欄が開くが、まだ空のまま。</li>
+<li><b>黄色（理由あり）</b>。実数5、帳簿8で「-3」。理由（他店舗ローリング）と備考が入っている。</li>
 </ol>
 <ul>
 <li>色は、数字を直接打ったとき、<span class="btnname">＋1</span>・<span class="btnname">−1</span>を押したとき、<span class="btnname">帳簿どおり</span>を押したとき、<b>保存前の下書きが戻ったとき</b>のどれでも、同じようにつきます。</li>
