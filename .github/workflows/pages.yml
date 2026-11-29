@@ -2,6 +2,10 @@ name: サイトを公開する
 
 # main に push されたら、リポジトリの中身をそのまま GitHub Pages に公開する。
 # （以前の「ブランチから公開」方式が 2026-11-29 に失敗を繰り返したため、この方式に切り替えた）
+#
+# push 直後の公開は「アップロードしたファイルが見つからない」で失敗し、
+# 数分後にやり直すと通ることが続いた（GitHub 側で反映が遅れるため）。
+# そこで、アップロードと公開を別の段に分け、公開が失敗したら少し待って最大2回やり直す。
 on:
   push:
     branches: [main]
@@ -17,16 +21,33 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  deploy:
+  upload:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
           path: .
-      - id: deployment
+
+  deploy:
+    needs: upload
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.d3.outputs.page_url || steps.d2.outputs.page_url || steps.d1.outputs.page_url }}
+    steps:
+      - id: d1
+        uses: actions/deploy-pages@v4
+        continue-on-error: true
+      - if: steps.d1.outcome == 'failure'
+        run: sleep 90
+      - id: d2
+        if: steps.d1.outcome == 'failure'
+        uses: actions/deploy-pages@v4
+        continue-on-error: true
+      - if: steps.d1.outcome == 'failure' && steps.d2.outcome == 'failure'
+        run: sleep 180
+      - id: d3
+        if: steps.d1.outcome == 'failure' && steps.d2.outcome == 'failure'
         uses: actions/deploy-pages@v4
