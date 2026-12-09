@@ -1747,14 +1747,14 @@ const posName = it => { const r = posrefOf(it); return r ? r[0] : toWide(it.name
 const posGroup = it => { const r = posrefOf(it); return r ? r[1] : (it.category || ""); };
 const posrefOf = it => S.posref[normName(it.name)] || S.posrefLoose[looseKey(it.name)] || null;
 
-/* 棚卸を1回ぶんにまとめる。同じ店舗で同じ日（端末の時計の日付）に保存したものは1回の棚卸とみなす。
+/* 棚卸を1回ぶんにまとめる。同じ店舗で同じ「棚卸の日」（端末の時計で朝5時〜翌朝4:59）に保存したものは1回の棚卸とみなす。
    2人でカテゴリやブランドを分けて数え、それぞれ「棚卸を保存」を押しても、ズレが全部出るようにするため */
 function countSessions() {
   const days = {}, out = [];
   S.counts.filter(c => c.store === S.store && c.memo === "棚卸")
     .sort((a, b) => String(a.at).localeCompare(String(b.at)))   /* 古い順に見る */
     .forEach(c => {
-      const day = posDate(new Date(c.at));
+      const day = stockDay(new Date(c.at));
       let s = days[day];
       if (!s) { s = days[day] = { at: c.at, last: c.at, by: c.by || "", saves: 0, items: {} }; out.push(s); }
       if (c.at !== s.last || !s.saves) s.saves++;   /* 同じ時刻の記録は1回の保存 */
@@ -1772,6 +1772,10 @@ function sessionLabel(s) {
   if (s.saves < 2) return stampLabel(s.at);
   const a = stampLabel(s.at), b = stampLabel(s.last);
   return a + (a === b ? "" : "〜" + b.split(" ")[1]) + "（" + s.saves + "回の保存をまとめたもの）";
+}
+/* 棚卸の日付。朝5時で日が切り替わる（深夜0時をまたいだ作業を同じ棚卸にするため）。表示用の posDate とは別 */
+function stockDay(d) {
+  return posDate(new Date(d.getTime() - 5 * 3600 * 1000));
 }
 function posDate(d) {
   return d.getFullYear() + "/" + (d.getMonth() + 1) + "/" + d.getDate();
@@ -2705,10 +2709,10 @@ document.addEventListener("click", async (e) => {
     }
     // 同じ商品の古い棚卸は数に影響しないので、直近3件だけ残す。
     // ただし今日の分は残す（POSに打つ一覧が、今日の最初の保存の帳簿でズレを出すため）
-    const today = posDate(new Date(at));
+    const today = stockDay(new Date(at));
     for (const d of docs) {
       const olds = S.counts.filter(c => c.itemId === d.itemId).sort((a, b) => String(b.at).localeCompare(String(a.at))).slice(3)
-        .filter(c => posDate(new Date(c.at)) !== today);
+        .filter(c => stockDay(new Date(c.at)) !== today);
       for (const o of olds) await del("counts", o.id);
       if (prune) {
         for (const m of S.moves.filter(m => m.itemId === d.itemId && String(m.at) <= at)) { await del("moves", m.id); pruned++; }
