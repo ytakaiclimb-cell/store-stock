@@ -598,6 +598,15 @@ async function ensurePosref() {
   apply();
 }
 
+/* 棚卸の記録だけ読み直す。POSに打つ一覧に、他のスマホで保存された分も入れるため。
+   棚卸の入力中は1分おきの読み直しが止まっているので、一覧を開く前にここで読む */
+async function reloadCounts() {
+  if (!APPKEY || S.sample) return;
+  flushDraft();
+  try { S.counts = await sbSelect("counts"); apply(); }
+  catch (e) { toast("他のスマホの保存分を読み直せませんでした。この端末にある分で出します"); }
+}
+
 /* ---------- 起動 ---------- */
 async function reloadAll() {
   const gen = SETTINGS_GEN;
@@ -1284,7 +1293,7 @@ function viewCount() {
     '<div class="row" style="margin-top:12px"><button class="btn primary" data-act="saveCount">棚卸を保存</button>' +
     '<button class="btn primary" data-act="posEntry">POSに打つ一覧</button>' +
     '<button class="btn" data-act="exportPos">POSの形式で書き出す</button>' +
-    '<span class="muted" id="countSummary">入力した商品だけが保存されます。</span></div></div>';
+    '<span class="muted" id="countSummary">入力した商品だけが保存されます（絞り込みで隠れている入力も含む）。</span></div></div>';
 }
 
 /* ---------- 発注 ---------- */
@@ -1738,21 +1747,31 @@ const posName = it => { const r = posrefOf(it); return r ? r[0] : toWide(it.name
 const posGroup = it => { const r = posrefOf(it); return r ? r[1] : (it.category || ""); };
 const posrefOf = it => S.posref[normName(it.name)] || S.posrefLoose[looseKey(it.name)] || null;
 
-/* 棚卸を1回ぶんにまとめる（同じ時刻で保存したものが1回） */
+/* 棚卸を1回ぶんにまとめる。同じ店舗で同じ日（端末の時計の日付）に保存したものは1回の棚卸とみなす。
+   2人でカテゴリやブランドを分けて数え、それぞれ「棚卸を保存」を押しても、ズレが全部出るようにするため */
 function countSessions() {
-  const by = {};
-  S.counts.filter(c => c.store === S.store && c.memo === "棚卸").forEach(c => {
-    (by[c.at] = by[c.at] || []).push(c);
-  });
-  const out = [];
-  Object.keys(by).sort().forEach(at => {   /* 古い順に見る */
-    const prev = out[out.length - 1];
-    /* 続けて押されたぶんは同じ棚卸とみなす。2回目以降は帳簿が更新済みで
-       差が消えているので、最初の記録（帳簿が残っている方）を採る */
-    if (prev && Math.abs(new Date(at) - new Date(prev.at)) < 5 * 60 * 1000) { prev.saves++; return; }
-    out.push({ at: at, rows: by[at], by: by[at][0].by || "", saves: 1 });
-  });
-  return out.reverse();
+  const days = {}, out = [];
+  S.counts.filter(c => c.store === S.store && c.memo === "棚卸")
+    .sort((a, b) => String(a.at).localeCompare(String(b.at)))   /* 古い順に見る */
+    .forEach(c => {
+      const day = posDate(new Date(c.at));
+      let s = days[day];
+      if (!s) { s = days[day] = { at: c.at, last: c.at, by: c.by || "", saves: 0, items: {} }; out.push(s); }
+      if (c.at !== s.last || !s.saves) s.saves++;   /* 同じ時刻の記録は1回の保存 */
+      s.last = c.at;
+      /* 同じ商品をその日に2回以上保存したときは、数は最後の保存のもの。
+         帳簿はその日の最初の保存のもの（2回目以降は帳簿が更新済みで差が消えているため）。
+         備考は、最後の保存で空なら前の保存のものを残す */
+      const p = s.items[c.itemId];
+      s.items[c.itemId] = p ? Object.assign({}, c, { systemQty: p.systemQty, note: c.note || p.note || "" }) : c;
+    });
+  return out.map(s => ({ at: s.at, last: s.last, by: s.by, saves: s.saves, rows: Object.values(s.items) })).reverse();
+}
+/* 棚卸の見出し。何回かに分けて保存した日は、最後の保存の時刻と回数も出す */
+function sessionLabel(s) {
+  if (s.saves < 2) return stampLabel(s.at);
+  const a = stampLabel(s.at), b = stampLabel(s.last);
+  return a + (a === b ? "" : "〜" + b.split(" ")[1]) + "（" + s.saves + "回の保存をまとめたもの）";
 }
 function posDate(d) {
   return d.getFullYear() + "/" + (d.getMonth() + 1) + "/" + d.getDate();
@@ -1838,7 +1857,7 @@ const posrefNoteText = () => S.posrefList.length
 function posEntryText() {
   const ses = countSessions()[0];
   const rows = posEntryRows();
-  const lines = ["POSに打つ一覧　" + storeName(S.store) + "　" + (ses ? stampLabel(ses.at) : "") + " の棚卸　" +
+  const lines = ["POSに打つ一覧　" + storeName(S.store) + "　" + (ses ? sessionLabel(ses) : "") + " の棚卸　" +
     rows.length + "件（POSの表示件数 " + posPer() + " 件のとき）"];
   let page = null;
   rows.forEach(r => {
@@ -1857,7 +1876,7 @@ function posEntryModal() {
   if (!rows.length) {
     openModal("POSに打つ一覧",
       '<p class="muted">' + (ses
-        ? "いちばん新しい棚卸では、帳簿と数が違う商品はありませんでした。POSには何も入力しなくて大丈夫です。"
+        ? "いちばん新しい棚卸（" + esc(sessionLabel(ses)) + "）では、帳簿と数が違う商品はありませんでした。POSには何も入力しなくて大丈夫です。"
         : "まだ棚卸が保存されていません。先に実数を入れて「棚卸を保存」を押してください。") + "</p>",
       '<button class="btn primary" data-act="closeModal">閉じる</button>');
     return;
@@ -1865,9 +1884,10 @@ function posEntryModal() {
   const unknown = rows.filter(r => !r.known).length;
   let lastPage = null;
   const body =
-    '<p class="muted">' + esc(stampLabel(ses.at)) + " の棚卸で、帳簿と数が違った <b>" + rows.length + "</b> 件です。" +
+    '<p class="muted">' + esc(sessionLabel(ses)) + " の棚卸で、帳簿と数が違った <b>" + rows.length + "</b> 件です。" +
     "POSの棚卸画面で、この商品だけ実数と備考を入れてください。<b>ここに無い商品は入力不要</b>です" +
-    "（空欄のままでPOSの数字がそのまま確定します）。並びはPOSの一覧と同じ順です。</p>" +
+    "（空欄のままでPOSの数字がそのまま確定します）。並びはPOSの一覧と同じ順です。" +
+    "同じ日に何人かで分けて保存した分も、ここにまとめて出ます。</p>" +
     (unknown ? '<p class="muted" style="color:var(--warn)">' + unknown + " 件はPOSの一覧で見つからなかった商品です。名前が違うかもしれません。</p>" : "") +
     '<label class="f" style="flex-direction:row;align-items:center;gap:8px;margin-bottom:6px">POSの表示件数' +
     '<select id="posPer" style="width:auto">' +
@@ -1905,7 +1925,7 @@ function exportPosModal() {
   const body =
     '<p class="muted">POS の「棚卸リスト」と同じ形（Shift-JIS・同じ見出し）で書き出します。商品名と商品グループは、取り込んだPOSの呼び方に合わせます。</p>' +
     '<label class="f">書き出す棚卸<select id="exSes">' +
-    sessions.map((s, n) => '<option value="' + n + '">' + esc(stampLabel(s.at)) + " の棚卸（" + s.rows.length + "件）</option>").join("") +
+    sessions.map((s, n) => '<option value="' + n + '">' + esc(sessionLabel(s)) + " の棚卸（" + s.rows.length + "件）</option>").join("") +
     '<option value="-1"' + (sessions.length ? "" : " selected") + ">棚卸ではなく、いまの在庫を出す</option></select></label>" +
     '<label class="f">店舗名（POSでの呼び方）<input type="text" id="exStore" value="' + esc(st.posName || "") + '" placeholder="例: ディーボルダリングプラス船橋"></label>' +
     '<div class="grid2">' +
@@ -2530,8 +2550,8 @@ document.addEventListener("click", async (e) => {
   if (act === "paste") { pasteModal(); return; }
   if (act === "importCsv") { importModal(); return; }
   if (act === "importChain") { await chainImportModal(); return; }
-  if (act === "exportPos") { await ensurePosref().catch(e => toast(e.message)); exportPosModal(); return; }
-  if (act === "posEntry") { await ensurePosref().catch(e => toast(e.message)); posEntryModal(); return; }
+  if (act === "exportPos") { await Promise.all([ensurePosref().catch(e => toast(e.message)), reloadCounts()]); exportPosModal(); return; }
+  if (act === "posEntry") { await Promise.all([ensurePosref().catch(e => toast(e.message)), reloadCounts()]); posEntryModal(); return; }
   if (act === "csvPosEntry") { await saveCSV(posEntryCSV(), "POSに打つ一覧_" + storeName(S.store) + "_" + new Date().toISOString().slice(0, 10) + ".csv"); return; }
   if (act === "copyPosEntry") {
     const t = posEntryText();
@@ -2655,8 +2675,12 @@ document.addEventListener("click", async (e) => {
   if (act === "saveCount") {
     if (S.sample) { toast("サンプルは保存できません。先に商品を登録してください"); return; }
     if (SAVING) { toast("保存しています…"); return; }   /* 続けて押されても1回だけ */
-    const inputs = [...document.querySelectorAll("[data-count]")].filter(i => i.value !== "");
-    if (!inputs.length) { toast("実数を1件も入れていません"); return; }
+    /* 画面に出ている行だけでなく、この店舗の下書き全部を保存する。
+       カテゴリ・ブランド・「未入力だけ表示」で隠れている入力を取りこぼさないため */
+    flushDraft();
+    const draft = readDraft();
+    const targets = storeItems().filter(it => draftDone(draft, it.id));
+    if (!targets.length) { toast("実数を1件も入れていません"); return; }
     SAVING = true;
     b.disabled = true; b.textContent = "保存中…";
     const prune = $("#prune") && $("#prune").checked;
@@ -2665,14 +2689,12 @@ document.addEventListener("click", async (e) => {
     /* 帳簿の数を先に全部読み取ってから、まとめて保存する。
        1件ずつ送ると入力した件数ぶんの往復になるため */
     const docs = [];
-    for (const inp of inputs) {
-      const itemId = inp.dataset.count, it = itemById(itemId);
-      if (!it) continue;
-      const q = num(inp.value), sys = stockOf(it);
+    for (const it of targets) {
+      const d = draft[it.id];
+      const q = num(d.qty), sys = stockOf(it);
       if (q !== sys) diffCount++;
-      const noteEl = document.querySelector('[data-note="' + itemId + '"]');
-      const note = q !== sys && noteEl ? noteEl.value.trim() : "";
-      docs.push({ itemId: itemId, store: it.store, qty: q, systemQty: sys, note: note, at: at, memo: "棚卸", by: S.who });
+      const note = q !== sys ? String(d.note || "").trim() : "";
+      docs.push({ itemId: it.id, store: it.store, qty: q, systemQty: sys, note: note, at: at, memo: "棚卸", by: S.who });
     }
     try {
       await putMany("counts", docs, n => { b.textContent = "保存中… " + n + "/" + docs.length; });
@@ -2681,21 +2703,27 @@ document.addEventListener("click", async (e) => {
       apply(); toast("途中で失敗しました。入力は残っているので、もう一度押してください");
       return;
     }
-    // 同じ商品の古い棚卸は数に影響しないので、直近3件だけ残す
+    // 同じ商品の古い棚卸は数に影響しないので、直近3件だけ残す。
+    // ただし今日の分は残す（POSに打つ一覧が、今日の最初の保存の帳簿でズレを出すため）
+    const today = posDate(new Date(at));
     for (const d of docs) {
-      const olds = S.counts.filter(c => c.itemId === d.itemId).sort((a, b) => String(b.at).localeCompare(String(a.at))).slice(3);
+      const olds = S.counts.filter(c => c.itemId === d.itemId).sort((a, b) => String(b.at).localeCompare(String(a.at))).slice(3)
+        .filter(c => posDate(new Date(c.at)) !== today);
       for (const o of olds) await del("counts", o.id);
       if (prune) {
         for (const m of S.moves.filter(m => m.itemId === d.itemId && String(m.at) <= at)) { await del("moves", m.id); pruned++; }
       }
     }
-    /* 保存できた商品だけ下書きから外す。カテゴリで絞っていて画面に出ていなかった入力は残す */
+    /* 保存できた商品だけ下書きから外す */
     dropDraftFor(docs.map(d => d.itemId));
     SAVING = false;
-    toast("棚卸を保存しました（" + inputs.length + "件・ズレ " + diffCount + "件" + (pruned ? " / 記録 " + pruned + "件を整理" : "") + "）");
+    toast("棚卸を保存しました（" + docs.length + "件・ズレ " + diffCount + "件" + (pruned ? " / 記録 " + pruned + "件を整理" : "") + "）");
     apply();
-    /* そのままPOSに打てるよう一覧を出す。番号の基準（posref）は必要なときだけ読むので、ここで読んでから開く */
-    if (diffCount) { await ensurePosref().catch(e => toast(e.message)); posEntryModal(); }
+    /* そのままPOSに打てるよう一覧を出す。他のスマホで今日保存された分も入れるため、棚卸の記録を読み直してから。
+       自分の分にズレが無くても、今日の棚卸にズレがあれば出す。
+       番号の基準（posref）は必要なときだけ読むので、ここで読んでから開く */
+    await reloadCounts();
+    if (posEntryRows().length) { await ensurePosref().catch(e => toast(e.message)); posEntryModal(); }
     return;
   }
 
@@ -2867,20 +2895,23 @@ function updateDraftNote() {
   if (!el) return;
   const n = draftCount();
   el.innerHTML = n
-    ? "入力中 <b>" + n + "</b> 件。この端末に自動で残しているので、画面を閉じても消えません。" +
+    ? "この店舗で入力中 <b>" + n + "</b> 件。この端末に自動で残しているので、画面を閉じても消えません。" +
+      "「棚卸を保存」を押すと、絞り込みで隠れている入力も含めて全部保存します。" +
       ' <button class="btn ghost sm" data-act="dropDraft">入力を捨てる</button>'
     : "実数を入れると、この端末に自動で残ります。画面を閉じても消えません。";
 }
 /* 「◯件中 ◯件 入力済み」の表示だけ、画面を作り直さずに書き換える。
    数えるのは画面にある入力欄（隠れている行も含む）。描画の直後は restoreDraft が
-   下書きの値を入れ終わっているので、ここは入力欄を見れば足りる */
+   下書きの値を入れ終わっているので、ここは入力欄を見れば足りる。
+   カテゴリやブランドで絞っているときは、その範囲の数だと分かるように頭に書く（店舗全体の件数は下の「入力中」） */
 function updateProgress() {
   const el = document.querySelector("[data-prog]");
   if (!el) return;
   let total = 0, done = 0;
   document.querySelectorAll("[data-count]").forEach(i => { total++; if (i.value !== "") done++; });
   el.innerHTML = total
-    ? total + "件中 <b>" + done + "</b>件 入力済み／あと <b>" + (total - done) + "</b>件"
+    ? (S.cat ? "表示中の" + (S.brand ? "ブランド" : "カテゴリ") + "で " : "") +
+      total + "件中 <b>" + done + "</b>件 入力済み／あと <b>" + (total - done) + "</b>件"
     : "";
 }
 /* 実数の入力状態で、行全体（.ctw）の色を決める。表示だけで、保存・下書きには関係しない */
