@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>はじめての棚卸 やり方動画</title>
+<meta name="claude:search" content="はじめて棚卸をする店舗スタッフ向けの、動く手順書。POSからCSVを出す、アプリに入れる、スマホで数える、保存する、ズレた商品だけPOSに打つ、承認する、までを1操作ずつ字幕つきで見せる。目次から困っている手順に飛べる。音声なし。">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+/* 色は「店舗の在庫ボード」アプリと、図つき手順書のピンクの枠に合わせる。明るい配色で固定 */
+:root{
+  color-scheme:light;
+  --bg:#eef2f1; --surface:#fff; --surface-2:#f5f8f7; --surface-3:#e6edeb; --line:#dbe4e2; --line-2:#c2cfcc;
+  --ink:#101a19; --ink-2:#4c5a58; --ink-3:#66746f;
+  --accent:#0f6f6a; --accent-soft:#dff0ed;
+  --ok:#2e7d4f; --ok-soft:#e1f2e6; --crit:#c1372c; --crit-soft:#fbe7e4; --warn:#c07208; --warn-soft:#fbeed9;
+  --hot:#d6286b;
+  --font:"Noto Sans JP","Yu Gothic UI","Hiragino Sans","Hiragino Kaku Gothic ProN","Meiryo",sans-serif;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:#17211f;color:var(--ink);font-family:var(--font);display:flex;flex-direction:column;overflow:hidden;-webkit-font-smoothing:antialiased}
+b{font-weight:700} i{font-style:normal}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#view{flex:1;min-height:0;position:relative;overflow:hidden}
+#stage{position:absolute;left:0;top:0;transform-origin:0 0;font-variant-numeric:tabular-nums}
+
+/* ---- 字幕の欄 ---- */
+#cap{position:absolute;display:flex;flex-direction:column;word-break:auto-phrase}
+.hdr{display:flex;align-items:center;gap:14px;font-size:30px;font-weight:700;white-space:nowrap;color:var(--ink-2)}
+.hdr .dv{display:flex;align-items:center;gap:8px;background:var(--ink);color:#fff;border-radius:99px;padding:4px 20px 6px 16px;font-size:27px}
+.hdr .dv.p{background:var(--accent)}
+.hdr svg{width:32px;height:32px;fill:none;stroke:#fff;stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round}
+.hdr .no{margin-left:auto;font-weight:500;font-size:26px}
+.chn{font-size:32px;font-weight:700;color:var(--accent);margin:22px 0 4px}
+#cap h2{margin:0;font-weight:800;font-size:49px;line-height:1.36}
+#cap em{font-style:normal;color:var(--hot);font-weight:700}
+#cap .sub{margin:16px 0 0;font-size:32px;line-height:1.55;font-weight:500;color:var(--ink-2)}
+#cap .term{margin:18px 0 0;background:#fff;border-radius:12px;padding:12px 20px;font-size:30px;line-height:1.5}
+#cap .term b{color:var(--accent)}
+#cap .ng{margin:0 0 10px;align-self:flex-start;background:var(--crit);color:#fff;font-weight:700;font-size:30px;border-radius:8px;padding:2px 18px 4px}
+#cap .strip{margin-top:20px}
+.port .hdr{font-size:33px}.port .hdr .dv{font-size:30px}.port .hdr .no{font-size:29px}
+.port .chn{font-size:36px;margin:18px 0 2px}
+.port #cap h2{font-size:55px;line-height:1.32}
+.port #cap .sub{font-size:37px;margin-top:12px}
+.port #cap .term{font-size:35px;margin-top:14px}
+.port #cap .ng{font-size:33px}
+/* 縦画面のパソコン手順は、字幕の場所が広いので大きく出す */
+.port #cap.wide h2{font-size:64px}.port #cap.wide .sub{font-size:43px;margin-top:18px}.port #cap.wide .term{font-size:41px}.port #cap.wide .ng{font-size:38px}.port #cap.wide .chn{font-size:39px;margin:24px 0 6px}
+
+/* ---- 端末 ---- */
+.dev{position:absolute;left:0;top:0;transform-origin:0 0}
+.vp{position:absolute;overflow:hidden;background:var(--bg);isolation:isolate}
+.pg{position:relative}
+.dev.pc{width:860px;height:840px;border-radius:20px;background:#26302f;box-shadow:0 26px 44px -26px rgba(16,26,25,.7)}
+.dev.pc .vp{left:12px;top:12px;width:836px;height:816px;border-radius:10px}
+.dev.ph{width:430px;height:810px;border-radius:48px;background:#1b2423;box-shadow:0 26px 44px -26px rgba(16,26,25,.7)}
+.dev.ph .vp{left:12px;top:12px;width:406px;height:786px;border-radius:37px}
+.dev.card{width:860px;height:840px}
+#hot{position:absolute;left:0;top:0;border:6px solid var(--hot);border-radius:12px;box-shadow:0 0 0 4px rgba(255,255,255,.85),0 0 0 9px rgba(214,40,107,.22);pointer-events:none}
+#ptr,#rip{position:absolute;left:0;top:0;pointer-events:none;transform-origin:0 0}
+#rip{width:90px;height:90px;margin:-45px;border-radius:50%;border:7px solid var(--hot);transform-origin:50% 50%}
+
+/* ---- POSの画面 ---- */
+.pos{height:816px;background:#dfe0d8;font-size:27px;position:relative;overflow:hidden}
+.pos .h1{height:78px;background:linear-gradient(#3c3c3c,#232323);color:#fff;display:flex;align-items:center;padding:0 18px;font-size:26px}
+.pos .h1 b{font-size:32px;margin-right:26px}.pos .h1 span{color:#c9c9c9;margin-right:24px;font-size:22px}
+.pos #apps{margin-left:auto;height:78px;display:flex;align-items:center;gap:10px;padding:0 20px;background:#555;font-weight:700}
+.pos #apps.on{background:#2f6cab}
+.pos .menu{position:absolute;right:0;top:78px;width:330px;background:#333;color:#fff;z-index:4;box-shadow:0 10px 22px rgba(0,0,0,.4)}
+.pos .menu div{height:80px;display:flex;align-items:center;gap:16px;padding:0 26px;border-bottom:2px solid #222;font-size:29px;font-weight:700}
+.pos .menu div::before{content:"";width:38px;height:28px;border-radius:5px;background:#8fa3b5;box-shadow:inset 0 -9px 0 #5f7386}
+.pos .menu .t{height:46px;background:#1d1d1d;font-size:22px;justify-content:center}.pos .menu .t::before{display:none}
+.pos .tabs{height:66px;background:#4b4b4b;display:flex;color:#fff;font-size:26px}
+.pos .tabs span{display:grid;place-items:center;padding:0 25px;border-right:2px solid #3a3a3a;white-space:nowrap}
+.pos .tabs .on{background:#dfe0d8;color:#111;font-weight:700}
+.pos .in{padding:22px 22px 0}
+.pb{display:inline-grid;place-items:center;height:70px;padding:0 26px;border:2px solid #7d7f76;border-radius:7px;background:linear-gradient(#fff,#d8d9d1);font-weight:600;font-size:28px;white-space:nowrap;color:#111}
+.pos .r{display:flex;align-items:center;gap:16px;padding:16px 20px;border-bottom:2px solid #c4c6bb}
+.pos .bar{background:#c4c6bb;padding:14px 20px;font-weight:700;font-size:29px;display:flex;align-items:center;justify-content:space-between;white-space:nowrap}
+.pos a{color:#2a58a5;font-weight:700;font-size:27px;white-space:nowrap}
+.pos .grn{background:#c0e0a6;border-radius:6px;border:2px solid #a9cc8d;padding:14px 20px;font-size:25px;line-height:1.55}
+.pos .blue{background:#2f6cab;color:#fff;height:56px;display:flex;align-items:center;padding:0 24px;font-weight:700;font-size:26px}
+.pos .stp{display:flex}
+.pos .stp div{width:252px;height:84px;padding:9px 0 0 22px;font-size:21px;line-height:32px;background:#c9cabf;color:#8b8d84;clip-path:polygon(0 0,90% 0,100% 50%,90% 100%,0 100%)}
+.pos .stp b{display:block;font-size:24px}.pos .stp .on{background:#c8372d;color:#fff}.pos .stp .dn{background:#83c3cc;color:#fff}
+.pos .fld{height:46px;border:2px solid #8a8c83;background:#fff;border-radius:4px;flex:1}
+.dim{position:absolute;inset:0;background:rgba(20,24,22,.5);z-index:8;display:grid;place-items:center}
+.dlg{width:640px;background:#dfe0d8;border-radius:6px;overflow:hidden;font-size:29px;line-height:1.6;box-shadow:0 18px 40px rgba(0,0,0,.45)}
+.dlg .t{background:#333;color:#fff;font-weight:700;padding:14px 24px}
+.dlg .b{padding:24px}
+.rad{display:inline-flex;align-items:center;gap:12px;padding:12px 16px;font-size:31px;font-weight:600}
+.rad::before{content:"";width:30px;height:30px;border-radius:50%;border:3px solid #6b6d66;background:#fff}
+.rad.on::before{border-color:#1669d8;background:radial-gradient(#1669d8 45%,#fff 50%)}
+.lst{position:absolute;left:20px;top:240px;width:420px;background:#dfe0d8;border:2px solid #7d7f76;z-index:5;padding:10px;display:grid;gap:8px;box-shadow:0 12px 24px rgba(0,0,0,.3)}
+.lst .pb{justify-items:start;padding-left:24px}
+.dl{position:absolute;right:14px;top:14px;z-index:9;background:#fff;border-radius:12px;padding:16px 22px;font-size:26px;line-height:1.5;box-shadow:0 10px 30px rgba(0,0,0,.4);display:flex;gap:16px;align-items:center}
+.csv{flex:none;width:66px;height:50px;border-radius:7px;background:var(--accent);color:#fff;font-weight:800;font-size:24px;display:grid;place-items:center}
+.tbl{height:344px;overflow:hidden;background:#fff;position:relative}
+.tbl .w{position:absolute;left:0;top:0;width:1672px}
+.tr{display:flex;height:72px;align-items:center;border-bottom:2px solid #e3e4dd;font-size:27px}
+.tr>*{flex:none;padding:0 14px;white-space:nowrap}.tr .n{text-align:right}
+.tr.hd{height:56px;background:#d3d5ca;font-weight:700;font-size:23px}
+.tr.tg{background:#fff6cf}
+.tr u{text-decoration:none;display:block;height:50px;line-height:46px;border:2px solid #8a8c83;border-radius:4px;background:#fff;padding:0 12px;font-weight:700}
+.tr u.g{color:#a9aba3;font-weight:400}
+.pgr{display:flex;align-items:center;gap:3px;padding:12px 14px;font-size:26px;color:#2a58a5;white-space:nowrap}
+.pgr i{padding:4px 11px;border-radius:4px}.pgr i.on{background:#fff;color:#111;font-weight:700}
+.pgr span{margin-left:auto;color:#333;font-size:23px}
+.hs{height:18px;background:#cfd0c8;position:relative}.hs i{position:absolute;top:2px;height:14px;width:50%;border-radius:7px;background:#7b7d76}
+
+/* ---- アプリの画面（em で作り、PCとスマホで大きさだけ変える） ---- */
+.app{height:100%;position:relative;overflow:hidden;background:var(--bg);font-size:20px;line-height:1.5}
+.pc .app{font-size:27px}
+.app .top{position:relative;z-index:3;background:var(--bg);border-bottom:2px solid var(--line);padding:.7em 1em 0;height:8.05em}
+.app .top>b{font-size:1.15em;display:block}
+.seg{display:inline-flex;background:var(--surface-3);border-radius:99px;padding:4px;margin:.35em 0 .2em}
+.seg i{padding:.22em 1em;border-radius:99px;color:var(--ink-2);white-space:nowrap}
+.seg .on{background:#fff;color:var(--ink);font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,.18)}
+.app .tb{display:flex;gap:.2em;color:var(--ink-3);white-space:nowrap}
+.app .tb i{padding:.35em .55em .4em;border-bottom:4px solid transparent}
+.app .tb .on{color:var(--ink);font-weight:700;border-color:var(--accent)}
+.pc .app .pg{max-width:760px;margin:0 auto}
+.crd{background:#fff;border:2px solid var(--line);border-radius:14px;padding:.8em .9em;margin:.7em .7em 0}
+.crd h4{margin:0 0 .3em;font-size:1.1em}
+.mu{color:var(--ink-3);font-size:.9em}
+.ab{display:inline-grid;place-items:center;border:2px solid var(--line-2);border-radius:99px;background:#fff;padding:.4em 1em;font-weight:600;white-space:nowrap}
+.ab.g{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
+.ab.off{opacity:.4}
+.chs{display:flex;flex-wrap:wrap;gap:.4em}
+.chs i{border:2px solid var(--line-2);border-radius:99px;padding:.18em .8em;font-size:.95em;color:var(--ink-2);background:#fff;white-space:nowrap}
+.chs .on{background:var(--ink);border-color:var(--ink);color:#fff;font-weight:700}
+.prog{margin-top:.7em;color:var(--ink-2);white-space:nowrap}.prog b{color:var(--ink);font-size:1.2em}
+.kv{display:grid;grid-template-columns:1fr 1fr;border:2px solid var(--line);border-radius:14px;overflow:hidden;background:var(--line);gap:2px}
+.kv div{background:#fff;padding:.4em .9em;color:var(--ink-3);font-size:.88em}.kv b{display:block;color:var(--ink);font-size:1.6em;line-height:1.3}
+.rows{background:#fff;border:2px solid var(--line);border-radius:14px;overflow:hidden;margin:.7em .7em 0}
+.rh,.rm{display:grid;grid-template-columns:1fr 3em 5.2em;gap:.4em;align-items:center;padding:.5em .8em 0 1em}
+.rh{background:var(--surface-2);color:var(--ink-3);font-size:.9em;padding-block:.3em;border-bottom:2px solid var(--line)}
+.rh i+i,.rm .th{text-align:right}
+.rw{border-bottom:2px solid var(--line);padding-bottom:.55em}
+.rw:last-child{border:0}
+.rm b{font-size:1.08em;white-space:nowrap}.rm small{display:block;font-size:.8em;color:var(--ink-3);line-height:1.3}
+.rm .th{font-size:1.2em}
+.inp{height:2.1em;line-height:1.95em;border:2px solid var(--line-2);border-radius:9px;background:#fff;text-align:right;padding:0 .5em;font-size:1.25em;font-weight:700}
+.inp.e{font-weight:400;color:#8a9693;font-size:1.1em;height:2.38em;line-height:2.25em}
+.df{grid-column:3;text-align:right;font-size:.85em;height:1.5em;line-height:1.5em;margin-top:-.25em}
+.ac{display:flex;gap:.35em;padding:.15em .8em 0 1em}
+.ac i{border:2px solid var(--line-2);background:var(--surface-2);border-radius:99px;height:2.3em;display:grid;place-items:center;font-weight:700;color:var(--ink-2);width:3.4em}
+.ac i:first-child{flex:1}
+.s-ok{background:var(--ok-soft);box-shadow:inset 8px 0 0 var(--ok)}
+.s-ng{background:var(--crit-soft);box-shadow:inset 8px 0 0 var(--crit)}
+.s-wy{background:var(--warn-soft);box-shadow:inset 8px 0 0 var(--warn)}
+.wy{padding:.5em .8em 0 1em;display:grid;grid-template-columns:auto 1fr;gap:.4em .5em;align-items:center;color:var(--warn);font-weight:700;font-size:.95em;white-space:nowrap}
+.wy div{border:2px solid var(--line-2);border-radius:9px;background:#fff;color:var(--ink);padding:.28em .6em;font-weight:500;overflow:hidden}
+.wy .nt{grid-column:1/3}.wy .e{color:#8a9693;font-weight:400}
+.sh{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:22px 22px 0 0;z-index:9;display:flex;flex-direction:column;max-height:94%}
+.pc .sh{left:60px;right:60px;bottom:auto;top:26px;border-radius:16px}
+.sh .t{font-weight:700;font-size:1.12em;padding:.7em 1em;border-bottom:2px solid var(--line);display:flex;justify-content:space-between}
+.sh .t i{font-weight:400;font-size:.85em;color:var(--ink-3)}
+.sh .b{padding:.7em 1em;display:grid;gap:.6em}
+.sh .f{border-top:2px solid var(--line);padding:.6em 1em;display:flex;gap:.5em;justify-content:flex-end}
+.fs{display:flex;align-items:center;gap:.6em;white-space:nowrap}
+.fs i:first-child{border:2px solid #777;background:#efefef;border-radius:5px;padding:.25em .7em}
+.pw{border:2px solid var(--line-2);border-radius:9px;height:2.4em;line-height:2.2em;padding:0 .7em;font-size:1.2em;letter-spacing:.2em}
+.grd{background:var(--crit-soft);border-left:8px solid var(--crit);border-radius:10px;padding:.6em .9em;font-size:.95em}
+.grd b{color:var(--crit)}
+.ck{display:flex;gap:.5em;align-items:center;font-weight:700;margin-top:.3em}.ck::before{content:"";width:1.1em;height:1.1em;border:3px solid #777;border-radius:5px;background:#fff}
+.ck.on::before{border-color:#1669d8;background:#1669d8 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M4 10l4 4 8-9' fill='none' stroke='%23fff' stroke-width='3'/%3E%3C/svg%3E")}
+.pick{width:640px;background:#fff;border-radius:12px;overflow:hidden;font-size:26px;box-shadow:0 18px 40px rgba(0,0,0,.45)}
+.pick .t{background:#e9ecef;padding:12px 22px;font-weight:700}
+.pick .f{display:flex;gap:18px;align-items:center;padding:18px 22px;border-top:2px solid #e3e6e9;line-height:1.4}
+.pick small{display:block;color:var(--ink-3);font-size:22px}
+.opt{position:absolute;left:36px;right:36px;top:200px;background:#fff;border-radius:16px;z-index:9;overflow:hidden;box-shadow:0 14px 40px rgba(0,0,0,.4);font-size:1.1em}
+.opt div{padding:.75em 1em;border-bottom:2px solid var(--line)}
+.toast{position:absolute;left:50%;transform:translateX(-50%);bottom:26px;background:var(--ink);color:#fff;border-radius:30px;padding:.6em 1.2em;z-index:10;width:max-content;max-width:88%;text-align:center;font-weight:600}
+.pl{border:2px solid var(--line);border-radius:12px;overflow:hidden}
+.pl .p{background:var(--surface-3);font-weight:700;padding:.35em .8em}
+.pl .l{display:grid;grid-template-columns:4.3em 1fr 2em;gap:.4em;align-items:center;padding:.5em .8em;border-top:2px solid var(--line)}
+.pl .l small{display:block;color:var(--ink-3);font-size:.82em}.pl .l>b:last-child{font-size:1.3em;text-align:right}
+
+/* ---- 説明カード ---- */
+.cd{font-size:33px;line-height:1.45;color:var(--ink);height:100%;display:grid;align-content:center;gap:.55em}
+.cd .x{background:#fff;border-radius:16px;padding:.55em .8em;display:flex;align-items:center;gap:.75em}
+.cd .x>svg,.cd .x>.sw{flex:none}
+.cd .x b{display:block;font-size:1.13em}
+.cd .x p{margin:0;color:var(--ink-2);font-size:.92em}
+.cd .nn{flex:none;width:1.75em;height:1.75em;border-radius:50%;background:var(--accent);color:#fff;font-weight:800;display:grid;place-items:center}
+.cd .tg{margin-left:auto;flex:none;border-radius:99px;font-size:.82em;font-weight:700;padding:.12em .85em;background:var(--ink);color:#fff}
+.cd .tg.p{background:var(--accent)}
+.cd .bx{flex:none;width:1.5em;height:1.5em}
+.cd.ls{gap:.36em}.cd.ls .x{padding:.42em .7em}
+.port .dev.card{height:1150px}
+.port .cd{font-size:39px;gap:.7em}.port .cd .x{padding:.7em .7em}
+.port .cd.ls{font-size:37px;gap:.42em}.port .cd.ls .x{padding:.5em .6em}
+
+/* ---- 棚の帯・一覧の控え ---- */
+.strip svg{display:block;width:100%;height:auto;border-radius:14px}
+.memo{background:#fff;border-radius:14px;overflow:hidden;font-size:28px;white-space:nowrap}
+.memo .t{background:var(--accent);color:#fff;font-weight:700;padding:7px 20px;font-size:26px}
+.memo .l{padding:10px 20px;border-top:2px solid var(--line);line-height:1.45}
+.memo .l.on{background:var(--warn-soft);box-shadow:inset 9px 0 0 var(--warn)}
+.memo .l.dn{color:var(--ink-3)}
+.port .memo{font-size:31px}.port .memo .l{padding:7px 20px;line-height:1.4}.port .memo .t{font-size:28px;padding:5px 20px}
+
+/* ---- 操作 ---- */
+#ctl{flex:none;display:flex;align-items:center;gap:4px;padding:4px 14px calc(4px + env(safe-area-inset-bottom,0px));background:#17211f;color:#fff;position:relative;z-index:5}
+#ctl button{height:44px;min-width:44px;flex:none;border:0;border-radius:8px;background:transparent;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;font:600 15px var(--font);padding:0 9px}
+#ctl button:hover,#ctl button[aria-expanded=true]{background:#2f3d3a}
+#ctl svg{width:22px;height:22px;fill:currentColor}
+#trk{position:relative;flex:1;min-width:0;height:44px;margin:0 10px;display:flex;gap:3px;align-items:center}
+#trk span{height:8px;border-radius:4px;background:#50605d;overflow:hidden;min-width:0}
+#trk i{display:block;height:100%;background:#6fd0c8;transform-origin:0 50%}
+#seek{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+#trk:focus-within{outline:2px solid #6fd0c8;outline-offset:-4px;border-radius:8px}
+#ctl button:focus-visible,#toc button:focus-visible{outline:2px solid #6fd0c8;outline-offset:-2px}
+#tm{flex:none;font-size:14px;font-variant-numeric:tabular-nums;color:#c9d6d3;white-space:nowrap}
+#toc{position:absolute;z-index:4;right:0;bottom:0;width:min(460px,100%);max-height:100%;overflow:auto;background:#17211f;color:#fff;padding:12px;border-radius:14px 14px 0 0}
+#toc[hidden]{display:none}
+#toc h3{margin:4px 10px 8px;font-size:16px}
+#toc button{display:flex;gap:12px;width:100%;min-height:46px;align-items:center;text-align:left;border:0;border-radius:8px;background:transparent;color:#fff;font:500 16px/1.35 var(--font);padding:6px 10px;cursor:pointer}
+#toc button:hover{background:#2f3d3a}#toc button[aria-current=true]{background:#0f6f6a;font-weight:700}
+#toc span{margin-left:auto;color:#c9d6d3;font-size:14px;font-variant-numeric:tabular-nums}
+@media(max-width:600px){#ctl{flex-wrap:wrap;padding-inline:8px;gap:2px}#trk{order:-1;flex:1 0 100%;height:30px;margin:0}#tm{margin-left:auto;padding-right:6px}}
+</style>
+</head>
+<body>
+<h1 class="sr">はじめての棚卸 やり方動画</h1>
+<main id="view" aria-label="棚卸のやり方の動画"><div id="stage"><div id="cap"></div><div id="dev" class="dev" aria-hidden="true"></div></div>
+<nav id="toc" aria-label="目次" hidden></nav></main>
+<p id="live" class="sr" aria-live="polite"></p>
+<div id="ctl" role="group" aria-label="再生の操作">
+  <button id="prev" aria-label="前の手順" title="前の手順（←）"><svg viewBox="0 0 24 24"><path d="M5 5h3v14H5zM20 5v14L9 12z"/></svg></button>
+  <button id="play" aria-label="再生" title="再生・停止（スペース）"><svg viewBox="0 0 24 24"><path id="picon" d="M7 4v16l13-8z"/></svg></button>
+  <button id="next" aria-label="次の手順" title="次の手順（→）"><svg viewBox="0 0 24 24"><path d="M16 5h3v14h-3zM4 5v14l11-7z"/></svg></button>
+  <button id="again" aria-label="最初から" title="最初から（R）"><svg viewBox="0 0 24 24"><path d="M12 5V1L6 6l6 5V7a5.5 5.5 0 1 1-5.5 5.5H4A8 8 0 1 0 12 5z"/></svg></button>
+  <button id="tocb" aria-expanded="false" aria-controls="toc"><svg viewBox="0 0 24 24"><path d="M4 5h3v3H4zM9 5h11v3H9zM4 10.5h3v3H4zM9 10.5h11v3H9zM4 16h3v3H4zM9 16h11v3H9z"/></svg>目次</button>
+  <div id="trk"><input id="seek" type="range" min="0" step="any" value="0" aria-label="再生位置"></div>
+  <span id="tm"></span>
+</div>
+
+<script>
+{
+"use strict";
+/* ============================================================
+   しくみ
+   ・時刻 T(秒) だけが状態。render() は T から画面を丸ごと決めるので、
+     停止・巻き戻し・目次からのジャンプのどれでも、その時刻の絵になる。
+   ・STEPS が台本。1手順 = 1字幕。taps が「押す場所(sel)」と「押したあとの変化(set)」。
+     画面の状態(st)は、それまでの set を順に重ねたもの。
+   ・文字の [[ ]] は、画面で押すボタンの名前（ピンクで出す）。
+   ============================================================ */
+const SHOP = "あなたのお店";
+const TODAY = "1月30日", TODAY_POS = "2027/1/30", LAST_POS = "2026/11/27";
+/* 数える商品。sys=帳簿 / n=棚にある数 / art=絵。名前・数・日付はすべて説明用の見本 */
+const ITEMS = [
+  { name:"チョーク",       u:"個", sys:7, n:7, art:0 },
+  { name:"ロゴTシャツ M",  u:"枚", sys:5, n:4, art:2, no:571 },
+  { name:"テーピング",     u:"個", sys:2, n:2, art:5 },
+  { name:"ブラシ",         u:"本", sys:3, n:0, art:4, no:574 },
+  { name:"チョークバッグ", u:"個", sys:4, n:4, art:3 }
+];
+const REASONS = ["〇〇と打ち間違い", "〇個景品化", "〇個備品化", "他店舗ローリング", "原因不明"];
+
+const CH = ["用意するものと流れ", "POSで「いまの在庫」を出す", "POSで「棚卸用リスト」を出す", "アプリに2つのCSVを入れる", "スマホでアプリを開く", "棚の前で数える", "保存する", "ズレた商品だけPOSに打つ", "承認して完了", "チェック表とよくある失敗"];
+
+const STEPS = [
+  /* 0 */
+  { c:0, k:"card", v:"title", cap:"はじめての棚卸", sub:"棚の物を数えて、POSの在庫数を正しく直す作業です。画面の商品名・数・日付は、見本です。", d:5.4 },
+  { c:0, k:"card", v:"need", cap:"用意するもの", d:5.2 },
+  { c:0, k:"card", v:"flow", cap:"全体の流れは5つ", sub:"数えて保存するところだけ、スマホです。", d:6.5 },
+  /* 1 */
+  { c:1, k:"pos", init:{ page:"top" }, cap:"POSの右上の [[すべてのアプリ]] を押す", taps:[{ s:"#apps", set:{ menu:1 } }] },
+  { c:1, k:"pos", cap:"[[商品管理]] を押す", taps:[{ s:"#goods", set:{ menu:0, page:"goods" } }] },
+  { c:1, k:"pos", cap:"上の [[在庫管理]] を押す", taps:[{ s:"#tstock", set:{ page:"stock", shop:"全店" } }] },
+  { c:1, k:"pos", cap:"[[店舗切替]] を押す", sub:"はじめは「全店」になっています。", taps:[{ s:"#sw", set:{ pick:1 } }] },
+  { c:1, k:"pos", cap:"一覧から、自分のお店を押す", taps:[{ s:"#mine", set:{ pick:0, shop:SHOP } }], res:"#shop" },
+  { c:1, k:"pos", cap:"[[在庫管理商品一覧出力]] を押す", sub:"見えないときは、画面を右へ動かします。", taps:[{ s:"#exp", set:{ fmt:1 } }] },
+  { c:1, k:"pos", cap:"[[CSV形式]] に切り替える", sub:"はじめは「PDF形式」です。", term:"<b>CSV</b>＝表のファイル", taps:[{ s:"#csv", set:{ fmt:2 } }] },
+  { c:1, k:"pos", cap:"[[印刷]] を押すと、1つ目のCSVがパソコンに入る", sub:"中身は、お店の「いまの在庫」です。", taps:[{ s:"#prt", set:{ fmt:0, dl:1 } }], res:".dl" },
+  /* 2 */
+  { c:2, k:"pos", init:{ dl:0 }, cap:"同じ画面で [[棚卸開始]] を押す", sub:"すぐ始まります。新しい商品の登録は、この前に。", taps:[{ s:"#start", set:{ page:"s1", re:1 } }] },
+  { c:2, k:"pos", cap:"[[棚卸用リストを印刷]] を押す", taps:[{ s:"#plist", set:{ fmt:1 } }] },
+  { c:2, k:"pos", cap:"ここでも [[CSV形式]] にして [[印刷]]", taps:[{ s:"#csv", set:{ fmt:2 } }, { s:"#prt", set:{ fmt:0, dl:2 } }], res:".dl" },
+  { c:2, k:"card", v:"files", cap:"似た名前のCSVが2つできる", sub:"あとから出した、時刻が新しい方が「棚卸用リスト」です。", d:7 },
+  { c:2, k:"pos", init:{ dl:0 }, ng:"まだ押さない", cap:"[[次のステップ]] は、数え終わってから", sub:"POSの画面は、閉じて大丈夫です。", look:"#nxt" },
+  /* 3 */
+  { c:3, k:"app", init:{ pass:1, shop:SHOP, tab:"在庫" }, cap:"パソコンでアプリを開き、合言葉を入れる", sub:"合言葉は最初の1回だけ。分からなければ店長に聞きます。", taps:[{ s:".pw", type:["pw", "••••••"] }, { s:"#open", set:{ pass:0 } }] },
+  { c:3, k:"app", cap:"いちばん上の [[全店]] を押す", sub:"無ければ、設定タブの「このスマホに出す」で出せます。", taps:[{ s:"#all", set:{ shop:"全店" } }] },
+  { c:3, k:"app", cap:"[[POSの一覧を取り込む]] を押す", taps:[{ s:"#impc", set:{ imp:"chain" } }] },
+  { c:3, k:"app", cap:"[[ファイルを選択]] で、棚卸用リストを選ぶ", sub:"新しい方のCSVです。", taps:[{ s:"#file", set:{ fp:1 } }, { s:"#f2", set:{ fp:0, plan:1 } }] },
+  { c:3, k:"app", cap:"「基準の日付」が今日か、確かめる", sub:"選んだファイルが、今日出した物かも見ます。", look:"#kd" },
+  { c:3, k:"app", cap:"[[この内容で取り込む]] を押す", sub:"下に「…にしました」と出れば成功です。", taps:[{ s:"#go", set:{ imp:0, plan:0, toast:"番号の基準を " + TODAY + " の<br>棚卸リスト（1,234件）にしました" } }], res:".toast" },
+  { c:3, k:"app", cap:"上のボタンで、自分のお店にもどす", sub:"もう1つのCSVは、お店の方に入れます。", init:{ toast:0 }, taps:[{ s:"#shopb", set:{ shop:SHOP } }] },
+  { c:3, k:"app", cap:"[[設定]] タブの [[POSの在庫表を取り込む]] を押す", taps:[{ s:"#tset", set:{ tab:"設定" } }, { s:"#imps", set:{ imp:"store" } }] },
+  { c:3, k:"app", cap:"[[ファイルを選択]] で、1つ目のCSVを選ぶ", sub:"先に出した、古い方です。", taps:[{ s:"#file", set:{ fp:1 } }, { s:"#f1", set:{ fp:0, plan:1 } }] },
+  { c:3, k:"app", init:{ guard:1 }, ng:"赤い枠が出たら、止まる", cap:"お店とCSVが合っているか、確かめる", sub:"違えば「やめる」。合っていればチェックします。初めてのお店では、出るのが正常です。", look:".grd" },
+  { c:3, k:"app", init:{ guard:0 }, cap:"[[この内容で取り込む]] を押す", sub:"帳簿がPOSと同じ数になります。準備はここまで。", term:"<b>帳簿</b>＝アプリ上の在庫数", taps:[{ s:"#go", set:{ imp:0, plan:0, toast:"取り込みました（在庫 5件・新規 2件）" } }], res:".toast" },
+  /* 4 */
+  { c:4, k:"phone", init:{ pass:1, pw:"", toast:0, tab:"在庫", shop:"全店" }, cap:"スマホでアプリを開き、合言葉を入れる", sub:"スマホでも、最初の1回だけです。", taps:[{ s:".pw", type:["pw", "••••••"] }, { s:"#open", set:{ pass:0 } }] },
+  { c:4, k:"phone", cap:"上のボタンで、自分のお店を選ぶ", sub:"「全店」のままでは棚卸できません。", taps:[{ s:"#shopb", set:{ shop:SHOP } }] },
+  { c:4, k:"phone", cap:"[[棚卸]] タブを押す", taps:[{ s:"#tcount", set:{ tab:"棚卸" } }] },
+  { c:4, k:"phone", cap:"数える棚のカテゴリを押す", sub:"全部数えるなら「全カテゴリ」のままでOK。", taps:[{ s:"#cat", set:{ cat:1 } }] },
+  /* 5 */
+  { c:5, k:"phone", cap:"棚の数を数えて、「帳簿」と見くらべる", sub:"実数＝自分が数えた数", look:"#r0 .rm", shelf:0 },
+  { c:5, k:"phone", cap:"同じ数なら [[帳簿どおり]] を押す", sub:"緑＝帳簿とぴったり", shelf:0, taps:[{ s:"#r0 .bk", set:{ q0:"7" } }], res:"#r0" },
+  { c:5, k:"phone", cap:"違うときは [[実数]] に数えた数を打つ", sub:"赤＝ズレ。理由はあとで入れてOK", shelf:1, taps:[{ s:"#r1 .inp", type:["q1", "4"] }], res:"#r1" },
+  { c:5, k:"phone", cap:"1つ数えるたびに [[＋1]] を押してもOK", shelf:2, taps:[{ s:"#r2 .pl1", set:{ q2:"1" } }, { s:"#r2 .pl1", set:{ q2:"2" } }], res:"#r2" },
+  { c:5, k:"phone", cap:"1つも無いときは [[0]] を打つ", sub:"空欄は「まだ数えていない」の意味になります。", shelf:3, taps:[{ s:"#r3 .inp", type:["q3", "0"] }], res:"#r3" },
+  { c:5, k:"card", v:"colors", cap:"行の色で、いまの状態が分かる", d:6.5 },
+  { c:5, k:"phone", cap:"赤い行の [[ズレの理由]] を選ぶ", sub:"備考が自動で入り、黄色に変わります。", taps:[{ s:"#r1 .rs", set:{ opt:1 } }, { s:"#o1", set:{ opt:0, r1:"〇個景品化", n1:"1個景品化" } }], res:"#r1" },
+  { c:5, k:"phone", cap:"思い当たらなければ [[原因不明]]", sub:"備考は手で直せます。全角20文字まで。", taps:[{ s:"#r3 .rs", set:{ opt:1 } }, { s:"#o4", set:{ opt:0, r3:"原因不明", n3:"原因不明" } }], res:"#r3" },
+  { c:5, k:"phone", cap:"[[未入力だけ表示]] で、残りをさがす", sub:"まだ数えていない商品だけが出ます。", taps:[{ s:"#todo", set:{ todo:1, hid:4 } }], res:".prog" },
+  { c:5, k:"phone", cap:"残りも数えて「あと0件」にする", shelf:4, taps:[{ s:"#r4 .bk", set:{ q4:"4" } }], res:".prog" },
+  { c:5, k:"phone", cap:"もう一度押して、全部の行を見直す", sub:"緑と黄色だけになれば、数え終わりです。", taps:[{ s:"#todo", set:{ todo:0, hid:0 } }], res:".rows" },
+  { c:5, k:"card", v:"rest", cap:"休憩や、2人で分けるとき", sub:"途中で閉じても、入れた数は消えません。", d:7.5 },
+  /* 6 */
+  { c:6, k:"phone", cap:"いちばん下の [[棚卸を保存]] を1回だけ押す", sub:"確認なしで、アプリの在庫数が変わります。", taps:[{ s:"#save", set:{ saving:1 } }], res:"#save" },
+  { c:6, k:"phone", ng:"2回押さない", cap:"「保存中…」が消えるまで待つ", sub:"何度も押すと、一覧が空になることがあります。", look:"#save", auto:[{ at:3.4, set:{ saving:0, plist:1, toast:"棚卸を保存しました（5件・ズレ 2件）" } }] },
+  { c:6, k:"phone", init:{ toast:0 }, cap:"「POSに打つ一覧」が開く。ズレた商品だけが出る", sub:"表を左へすべらせると、備考も見えます。閉じても、保存のとなりのボタンで開けます。", look:".pl" },
+  /* 7 */
+  { c:7, k:"pos", init:{ page:"stock", shop:SHOP, dl:0, fmt:0 }, memo:0, cap:"パソコンのPOSで [[棚卸再開]] を押す", sub:"自分のお店を選ぶところまでは、最初と同じです。", taps:[{ s:"#start", set:{ page:"s1" } }] },
+  { c:7, k:"pos", memo:0, cap:"[[次のステップ]] を押す", taps:[{ s:"#nxt", set:{ page:"s2", per:10, pn:1 } }] },
+  { c:7, k:"pos", memo:0, cap:"[[表示件数]] を、アプリの一覧と同じ数にする", sub:"違うと、ページがずれます。", taps:[{ s:"#p100", set:{ per:100 } }], res:"#per" },
+  { c:7, k:"pos", memo:0, cap:"一覧に出ている [[ページ]] を開く", taps:[{ s:"#g6", set:{ pn:6 } }] },
+  { c:7, k:"pos", memo:1, cap:"表を下へ動かして、商品名でさがす", sub:"番号は目安です。必ず商品名を見くらべます。", taps:[{ s:"#vs", tw:["sy", 1] }], res:"#t4" },
+  { c:7, k:"pos", memo:1, cap:"同じ行のまま、表を右へ動かす", sub:"右のほうに、打つ欄があります。", taps:[{ s:"#hs", tw:["sx", 1] }], res:"#t4" },
+  { c:7, k:"pos", memo:1, cap:"[[実在庫数]] に、数えた数を打つ", taps:[{ s:"#q4", type:["pq4", "4"] }] },
+  { c:7, k:"pos", memo:1, cap:"[[備考]] に、一覧の備考を書き写す", sub:"ズレた商品には必ず要ります。全角20文字まで。", taps:[{ s:"#n4", type:["pn4", "1個景品化"] }] },
+  { c:7, k:"pos", memo:2, cap:"一覧にある商品だけ、同じように打つ", sub:"一覧に無い商品は、空欄のままで大丈夫です。", taps:[{ s:"#q7", type:["pq7", "0"] }, { s:"#n7", type:["pn7", "原因不明"] }], res:"#t7" },
+  { c:7, k:"pos", memo:3, cap:"休むときは [[棚卸保存]] を押す", sub:"次は「棚卸再開」から、続きを打てます。", look:"#psave" },
+  { c:7, k:"pos", ng:"押さない", cap:"[[棚卸中止]] は、打った数が全部消える", sub:"押してしまったら、確認で「いいえ」。", look:"#stop", auto:[{ at:2.6, set:{ stop:1 }, look:"#no" }] },
+  /* 8 */
+  { c:8, k:"pos", init:{ stop:0 }, cap:"全部打ち終わったら [[承認依頼]] を押す", taps:[{ s:"#req", set:{} }] },
+  { c:8, k:"card", v:"appr", cap:"承認する人が [[承認確認]] を押す", sub:"これで棚卸は終わりです。", d:4.8 },
+  { c:8, k:"pos", init:{ page:"stock", re:0, last:TODAY_POS }, cap:"「前回」が今日の日付になれば、完了", sub:"在庫管理の画面で確かめられます。", look:"#last" },
+  /* 9 */
+  { c:9, k:"card", v:"check", cap:"チェック表", d:8 },
+  { c:9, k:"card", v:"miss", cap:"よくある失敗", d:10.5 }
+];
+
+/* ---------- 小道具 ---------- */
+const clamp = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v;
+const io = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+const p = (u, a, b, e = io) => e(clamp((u - a) / (b - a)));
+const mix = (a, b, k) => a + (b - a) * k;
+const $ = (s, r = document) => r.querySelector(s);
+const plain = s => (s || "").replace(/<[^>]+>|\[\[|\]\]/g, "");
+const rich = s => s.replace(/ ?\[\[(.+?)\]\] ?/g, "<em>「$1」</em>");
+
+/* ---------- 絵 ---------- */
+const GOODS = [
+  `<path d="M-29-44L-19-56H33L23-44z" fill="#fff"/><path d="M23-44L33-56V-10L23 0z" fill="#c3d0d6"/><rect x="-29" y="-44" width="52" height="44" fill="#eef3f5"/><rect x="-29" y="-33" width="52" height="22" fill="#4f7391"/><path d="M23-33L33-45V-22L23-11z" fill="#3b5a75"/><path d="M-16-16L-5-28 1-22 7-27 15-16z" fill="#fff"/>`,
+  ["translate(16 -7) scale(.94)", ""].map((t, i) => `<g transform="${t}"><path d="M-54-10C-60-34-55-58-48-70C-40-75-30-73-26-66C-20-46-2-42 18-34C38-27 55-20 56-6C54 0-48 0-54-10z" fill="${i ? "#5a6ea8" : "#45568a"}"/><path d="M-55-14C-30-4 30-18 53-17C58-10 58-4 54 0H-48C-54-3-55-8-55-14z" fill="#222b36"/><path d="M-24-60C-16-42 2-38 18-31L8-20C-12-26-28-34-34-50z" fill="#dfe5f4"/><path d="M-22-46L-10-40M-10-38L2-33" stroke="#222b36" stroke-width="3.5"/><path d="M-50-70C-54-78-46-84-42-76" fill="none" stroke="#222b36" stroke-width="4"/></g>`).join(""),
+  `<path d="M0-136C-1-148 11-148 10-140C9-134 0-134 0-126L-36-108H36L0-126" fill="none" stroke="#5c6b69" stroke-width="4" stroke-linejoin="round"/><path d="M-18-118C-8-106 8-106 18-118L40-110 56-78 38-68 33-78V0H-33V-78L-38-68-56-78-40-110z" fill="#2f4858"/><path d="M33-78V0H12C24-24 20-60 18-118L40-110 56-78 38-68z" fill="#000" opacity=".16"/><path d="M-20-44L-5-70 3-57 8-64 20-44z" fill="#fff"/><path d="M-18-118C-8-106 8-106 18-118" fill="none" stroke="#1e303c" stroke-width="5"/>`,
+  `<path d="M-30-84C-20-122 20-122 30-84" fill="none" stroke="#5c5478" stroke-width="5"/><path d="M-36-86H36L31-8C22 2-22 2-31-8z" fill="#8678ab"/><path d="M36-86L31-8C27-3 18-1 9 0C18-28 18-58 15-86z" fill="#000" opacity=".15"/><ellipse cx="0" cy="-86" rx="36" ry="11" fill="#5c5478"/><ellipse cx="0" cy="-85" rx="27" ry="6.5" fill="#f3f1f8"/><rect x="-32" y="-50" width="64" height="11" fill="#5c5478"/><rect x="-7" y="-53" width="14" height="17" rx="3" fill="#dcd6ec"/>`,
+  `<path d="M-7-2C-10-40-6-58-9-72V-116C-9-124 9-124 9-116V-72C6-58 10-40 7-2C5 3-5 3-7-2z" fill="#b98d63"/><path d="M9-114h15v38H9z" fill="#37424a"/><path d="M12-110h12M12-103h12M12-96h12M12-89h12M12-82h12" stroke="#7d8a93" stroke-width="2"/><circle cx="0" cy="-9" r="3" fill="#6f4f32"/>`,
+  `<ellipse cx="8" cy="-32" rx="30" ry="32" fill="#aab6bd"/><ellipse cx="-2" cy="-32" rx="30" ry="32" fill="#eef2f4"/><ellipse cx="-2" cy="-32" rx="22" ry="24" fill="none" stroke="#ccd6db" stroke-width="2"/><ellipse cx="-2" cy="-32" rx="13" ry="14" fill="#7a878e"/><ellipse cx="1" cy="-32" rx="10" ry="12" fill="#59656b"/>`
+];
+const HIGH = [56, 78, 146, 112, 122, 64];
+const holes = (w, h) => { let s = ""; for (let y = 24; y < h; y += 50) for (let x = 28; x < w; x += 62) s += `<circle cx="${x}" cy="${y}" r="4"/>`; return `<g fill="#8fb5ae">${s}</g>`; };
+const board = (y, w) => `<rect y="${y}" width="${w}" height="20" fill="#e7d9c3"/><rect y="${y + 18}" width="${w}" height="18" fill="#c9b594"/>`;
+/* 数える棚。shown 個まで番号がつく */
+function shelfStrip(i, shown) {
+  const it = ITEMS[i], w = 800, n = it.n, gap = Math.min(104, 570 / Math.max(n, 1)), x0 = 400 - gap * (n - 1) / 2 - 90;
+  const g = Array.from({ length:n }, (_, k) => {
+    const x = x0 + k * gap, h = HIGH[it.art], by = h < 80 ? 146 - h : 170 - h / 2;   /* 小さい商品は、番号を上に出す */
+    return `<ellipse cx="${x + 4}" cy="172" rx="32" ry="5" fill="#12302e" opacity=".22"/><g transform="translate(${x} 170)">${GOODS[it.art]}</g>` + (k < shown ? `<circle cx="${x}" cy="${by}" r="22" fill="#0f6f6a" stroke="#fff" stroke-width="3"/><text x="${x}" y="${by + 9}" text-anchor="middle" font-size="26" font-weight="800" fill="#fff">${k + 1}</text>` : "");
+  }).join("");
+  return `<svg viewBox="0 0 ${w} 206"><rect width="${w}" height="206" fill="#b7d3cd"/>${holes(w, 170)}${board(170, w)}${g}${n ? "" : `<text x="310" y="112" text-anchor="middle" font-size="36" font-weight="700" fill="#33534d">棚に1つも無い</text>`}<rect x="640" y="52" width="140" height="76" rx="14" fill="#fff"/><text x="710" y="104" text-anchor="middle" font-size="42" font-weight="800" fill="#101a19">${shown >= n ? n + it.u : "…"}</text></svg>`;
+}
+const bigShelf = () => {
+  const row = (y, a, xs) => xs.map(x => `<ellipse cx="${x + 4}" cy="${y + 1}" rx="34" ry="5" fill="#12302e" opacity=".22"/><g transform="translate(${x} ${y})">${GOODS[a]}</g>`).join("");
+  return `<svg viewBox="0 0 860 640" style="width:100%"><rect width="860" height="640" rx="18" fill="#b7d3cd"/>${holes(860, 620)}${board(186, 860)}${board(396, 860)}${board(604, 860)}${row(186, 0, [70, 136, 202, 268, 334])}${row(186, 1, [500, 636, 772])}${row(396, 2, [90, 206, 322])}${row(396, 3, [500, 600, 700, 800])}${row(604, 4, [70, 130, 190, 250])}${row(604, 5, [360, 440, 520])}<g transform="translate(610 420)"><rect width="150" height="230" rx="20" fill="#1b2423"/><rect x="8" y="8" width="134" height="214" rx="14" fill="#eef2f1"/>${["#e1f2e6#2e7d4f", "#e1f2e6#2e7d4f", "#fbeed9#c07208", "#e1f2e6#2e7d4f", "#fff#c2cfcc"].map((c, i) => `<rect x="16" y="${24 + i * 38}" width="118" height="32" rx="5" fill="#${c.split("#")[1]}"/><rect x="16" y="${24 + i * 38}" width="7" height="32" fill="#${c.split("#")[2]}"/><rect x="32" y="${36 + i * 38}" width="${[50, 62, 44, 56, 48][i]}" height="8" rx="4" fill="#4c5a58"/>`).join("")}</g></svg>`;
+};
+const PCI = '<svg viewBox="0 0 32 32"><path d="M4 6h24v16H4zM12 27h8M16 22v5"/></svg>', PHI = '<svg viewBox="0 0 32 32"><path d="M10 4h12v24H10zM15 24h2"/></svg>';
+const ICON = {
+  pc:'<svg width="120" height="104" viewBox="0 0 120 104"><rect width="120" height="80" rx="9" fill="#26302f"/><rect x="7" y="7" width="106" height="66" rx="4" fill="#dfe0d8"/><rect x="7" y="7" width="106" height="14" fill="#4b4b4b"/><path d="M48 80h24l5 16H43z" fill="#26302f"/><rect x="28" y="95" width="64" height="8" rx="4" fill="#4c5a58"/></svg>',
+  ph:'<svg width="120" height="104" viewBox="0 0 120 104"><rect x="34" width="52" height="104" rx="11" fill="#1b2423"/><rect x="39" y="6" width="42" height="92" rx="7" fill="#eef2f1"/><rect x="43" y="20" width="34" height="14" rx="3" fill="#9fd3b1"/><rect x="43" y="38" width="34" height="14" rx="3" fill="#9fd3b1"/><rect x="43" y="56" width="34" height="14" rx="3" fill="#eec07e"/></svg>',
+  key:'<svg width="120" height="104" viewBox="0 0 120 104"><path d="M12 8h96a10 10 0 0 1 10 10v48a10 10 0 0 1-10 10H54L34 98V76H12A10 10 0 0 1 2 66V18A10 10 0 0 1 12 8z" fill="#0f6f6a"/><g fill="#fff"><circle cx="34" cy="42" r="7"/><circle cx="60" cy="42" r="7"/><circle cx="86" cy="42" r="7"/></g></svg>',
+  box:'<svg class="bx" viewBox="0 0 30 30"><rect x="2" y="2" width="26" height="26" rx="6" fill="#0f6f6a"/><path d="M8 15l5 5 9-11" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  ng:'<svg class="bx" viewBox="0 0 30 30"><circle cx="15" cy="15" r="14" fill="#c1372c"/><path d="M9 9l12 12M21 9L9 21" stroke="#fff" stroke-width="3.6" stroke-linecap="round"/></svg>'
+};
+const person = (cloth, hair) => `<svg width="190" height="197" viewBox="0 0 280 290"><path d="M4 290C4 206 58 178 140 178S276 206 276 290z" fill="${cloth}"/><path d="M112 140h56v48c-8 18-48 18-56 0z" fill="#e3b994"/><ellipse cx="140" cy="96" rx="66" ry="72" fill="#f3cfae"/><path d="M70 92C64 34 98 8 140 8S216 34 210 92C196 74 186 60 180 48C150 66 108 66 86 58C80 70 76 80 70 92z" fill="${hair}"/><circle cx="116" cy="102" r="6" fill="#26302f"/><circle cx="164" cy="102" r="6" fill="#26302f"/><path d="M122 130c10 9 26 9 36 0" fill="none" stroke="#7a5236" stroke-width="5" stroke-linecap="round"/></svg>`;
+const FINGER = '<svg width="92" height="126" viewBox="0 0 110 150"><path d="M30 118L98 112 108 150H34z" fill="#0b5450"/><path d="M12 12C17 3 29 5 32 15L45 56C52 50 62 53 65 60C72 55 82 59 84 67C92 64 100 70 101 79L102 112C98 126 44 130 36 118C28 106 10 96 5 84C1 74 13 69 20 77L29 85L10 24C9 19 10 15 12 12Z" fill="#f3cfae" stroke="#7a5236" stroke-width="3" stroke-linejoin="round"/><path d="M47 60L52 78M66 64L70 80M85 70L88 84" stroke="#c4936c" stroke-width="3" stroke-linecap="round"/></svg>';
+const ARROW = '<svg width="58" height="76" viewBox="0 0 46 60"><path d="M3 3V46L14 36 22 55 31 51 23 33H38z" fill="#101a19" stroke="#fff" stroke-width="3.5" stroke-linejoin="round"/></svg>';
+
+/* ---------- 説明カード ---------- */
+const row = (ic, b, t = "", tg = "") => `<div class="x">${ic}<div><b>${b}</b>${t ? `<p>${t}</p>` : ""}</div>${tg ? `<span class="tg${tg === "スマホ" ? " p" : ""}">${tg}</span>` : ""}</div>`;
+const nn = n => `<span class="nn">${n}</span>`;
+const sw = (c, s = "") => `<span class="sw ${c}" style="width:2.6em;height:2.1em;border-radius:8px;${s}"></span>`;
+const CARDS = {
+  title:() => `<div class="cd">${bigShelf()}</div>`,
+  need:() => `<div class="cd">${row(ICON.pc, "パソコン", "POSとアプリの両方を開きます")}${row(ICON.ph, "スマホ", "棚の前で、数を入れます")}${row(ICON.key, "アプリのリンクと合言葉", "店長に聞いておきます")}</div>`,
+  flow:() => `<div class="cd">${row(nn(1), "準備する", "POSのCSVを、アプリに入れる", "パソコン")}${row(nn(2), "数える", "棚の前で、数を入れる", "スマホ")}${row(nn(3), "保存する", "ズレた商品の一覧が出る", "スマホ")}${row(nn(4), "POSに打つ", "ズレた商品だけ、人が打つ", "パソコン")}${row(nn(5), "承認", "承認依頼 → 承認確認", "パソコン")}</div>`,
+  files:() => `<div class="cd">${[["先に出した方（古い）", "いまの在庫", "→ アプリの「自分のお店」に入れる", "0915"], ["あとから出した方（新しい）", "棚卸用リスト", "→ アプリの「全店」に入れる", "0922"]].map(f => `<div class="x" style="align-items:flex-start"><span class="csv" style="width:2.6em;height:1.9em;font-size:1em;margin-top:.2em">CSV</span><div><p>${f[0]}</p><b style="font-size:1.4em">${f[1]}</b><p style="font-size:.8em">goods_stock_table_…${f[3]}.csv</p><b style="color:var(--accent);margin-top:.3em;font-size:.98em">${f[2]}</b></div></div>`).join("")}</div>`,
+  colors:() => `<div class="cd">${row(sw("", "background:#fff;border:3px solid var(--line-2)"), "色なし", "まだ数えていない")}${row(sw("s-ok"), "緑", "帳簿と同じ")}${row(sw("s-ng"), "赤", "帳簿と違う。理由がまだ")}${row(sw("s-wy"), "黄色", "帳簿と違う。理由も入れた")}</div>`,
+  rest:() => `<div class="cd">${row(ICON.box, "数は、そのスマホだけに残る", "続きも交代も、同じスマホで")}${row(ICON.box, "2人なら、カテゴリで分ける", "それぞれのスマホで保存すればOK")}${row(ICON.ng, "同じ商品を2人で数えない")}${row(ICON.ng, "「入力を捨てる」は押さない", "入れた数が全部消えます")}</div>`,
+  appr:() => `<div class="cd"><div class="x" style="justify-content:space-around;text-align:center;padding:1.4em .5em"><div>${person("#0f6f6a", "#3b2f2a")}<b>打った人</b><span class="pb" style="margin-top:.4em">承認依頼</span></div><svg width="120" height="60" viewBox="0 0 120 60"><path d="M4 30H104M84 8L108 30 84 52" fill="none" stroke="#4c5a58" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></svg><div>${person("#5a6ea8", "#26302f")}<b>承認する人</b><span class="pb" id="ok" style="margin-top:.4em;outline:7px solid var(--hot);outline-offset:4px">承認確認</span></div></div></div>`,
+  check:() => `<div class="cd ls">${["POSで、CSVを2つ出した", "棚卸用リストを「全店」に入れた", "いまの在庫を「自分のお店」に入れた", "「あと0件」で、赤い行が無い", "「棚卸を保存」を1回押した", "一覧の商品を、全部POSに打った", "承認依頼 → 承認確認まで終わった"].map(t => row(ICON.box, t)).join("")}</div>`,
+  miss:() => `<div class="cd ls">${[["「棚卸を保存」を何度も押した", "1回だけ。「保存中…」が消えるまで待つ"], ["無い商品を、空欄のままにした", "数えて無ければ「0」を入れる"], ["CSVを入れる場所を、間違えた", "リストは全店、いまの在庫は自分のお店"], ["番号だけを見て、POSに打った", "必ず商品名も見くらべる"], ["「棚卸中止」を押した", "確認で「いいえ」。休むときは「棚卸保存」"]].map(t => row(ICON.ng, t[0], t[1])).join("")}</div>`
+};
+
+/* ---------- POSの画面 ---------- */
+const PN = ["ソックス S", "ソックス M", "ソックス L", "ロゴTシャツ S", "ロゴTシャツ M", "ロゴTシャツ L", "ミニほうき", "ブラシ", "ブラシ 大"];
+const PQ = [4, 6, 2, 3, 5, 1, 2, 3, 2];
+const P1 = ["チョークボール", "カラビナ", "タオル", "キッズTシャツ 120", "キッズTシャツ 130", "ステッカー", "ヘアゴム", "うちわ", "軍手"];
+function posView(s) {
+  const tabs = ["商品一覧", "商品グループ", "在庫管理", "チケット管理", "月会費商品管理"].map(t => `<span${t === "在庫管理" ? ' id="tstock"' : ""}${t === (s.page === "goods" ? "商品一覧" : "在庫管理") ? ' class="on"' : ""}>${t}</span>`).join("");
+  let b = "";
+  if (s.page === "top") b = '<div class="in" style="display:grid;gap:22px;padding-top:40px"><div class="grn" style="height:120px"></div><div style="height:220px;background:#cfd0c7;border-radius:6px"></div><div style="height:220px;background:#cfd0c7;border-radius:6px"></div></div>';
+  if (s.page === "goods") b = `<div class="r"><span class="pb">商品追加</span><span class="pb">課税種別一括設定</span></div><div class="bar">検索</div><div class="r">商品名<div class="fld"></div></div><div class="r">商品グループ<div class="fld"></div></div>`;
+  if (s.page === "stock") b = `<div class="r"><span class="pb" id="sw" style="padding:0 46px">店舗切替</span><b id="shop" style="font-size:33px;padding:6px 14px">${s.shop}</b></div>
+    <div class="r"><span class="pb">入庫管理</span><span class="pb">入出庫履歴</span><span class="pb" id="start">${s.re ? "棚卸再開" : "棚卸開始"}</span><span id="last" style="font-size:24px;line-height:1.5;padding:4px 10px;white-space:nowrap">前回：${s.shop === "全店" ? "-" : s.last || LAST_POS}<br><a style="font-size:23px">過去の棚卸一覧</a></span></div>
+    <div class="bar" style="margin-top:26px"><span>在庫管理商品一覧</span><a id="exp" style="padding:4px 8px">在庫管理商品一覧出力</a></div>
+    <div class="r">商品名<div class="fld"></div>仕入先<div class="fld"></div></div><div class="r">商品グループ名<div class="fld"></div><span class="pb">検索</span></div>`;
+  const step = n => `<div class="stp"><div class="${n === 1 ? "on" : "dn"}">ステップ1<b>棚卸リストの印刷</b></div><div class="${n === 2 ? "on" : ""}">ステップ2<b>棚卸の入力</b></div></div>`;
+  if (s.page === "s1") b = `<div class="blue">棚卸 ｜ ${SHOP}</div><div class="r" style="justify-content:space-between;border:0">${step(1)}<span class="pb" id="nxt">次のステップ ▸</span></div><div class="bar">棚卸用リストの印刷</div><div style="display:grid;place-items:center;padding:20px"><span class="pb" id="plist">棚卸用リストを印刷</span></div><div class="grn" style="margin:0 20px"><b>棚卸手順</b><br>ステップ1：棚卸リストの印刷<br>ステップ2：棚卸の入力<br>ステップ3：棚卸の承認依頼<br>ステップ4：棚卸の承認</div>`;
+  if (s.page === "s2") {
+    const nm = s.pn === 6 ? PN : P1, sy = (s.sy || 0) * 4 * 72, sx = (s.sx || 0) * 836;
+    const from = (s.pn - 1) * s.per + 1;
+    b = `<div class="r" style="padding:6px 20px;border:0">${step(2)}</div><div class="bar" style="padding:9px 20px"><span>棚卸リスト</span><span style="font-size:23px;font-weight:500">1,234件中（${from}-${from + s.per - 1}）</span></div>
+    <div class="tbl"><div class="w" style="transform:translate(${-sx}px,${-sy}px)"><div class="tr hd" style="position:relative;z-index:2;transform:translateY(${sy}px)"><span style="width:430px">商品名</span><span style="width:200px">商品グループ</span><span class="n" style="width:206px">前回在庫数</span><span class="n" style="width:170px">論理在庫数</span><span style="width:210px">実在庫数</span><span class="n" style="width:110px">差分</span><span style="width:346px">備考</span></div>${
+      nm.map((n, i) => { const g = s.pn === 6, q = g && s["pq" + i], m = g && s["pn" + i] || "", v = g ? PQ[i] : 0; return `<div class="tr${g && s.sy && (i === 4 || i === 7) ? " tg" : ""}" id="t${i}"><b style="width:430px">${n}</b><span style="width:200px">物販</span><span class="n" style="width:206px">${v}</span><span class="n" style="width:170px">${v}</span><span style="width:210px"><u id="q${i}" class="${q ? "" : "g"}">${q || v}</u></span><span class="n" style="width:110px">${q ? q - v : 0}</span><span style="width:346px"><u id="n${i}">${m}</u></span></div>`; }).join("")
+    }</div><div id="vs" style="position:absolute;right:0;top:56px;width:22px;height:288px;background:#e4e5de;z-index:3"><i style="position:absolute;left:3px;top:${4 + (s.sy || 0) * 150}px;width:16px;height:130px;border-radius:8px;background:#7b7d76"></i></div></div><div class="hs" id="hs"><i style="left:${(s.sx || 0) * 50}%"></i></div>
+    <div class="pgr" style="padding-bottom:4px">${[1, 2, 3, 4, 5, 6, 7, 8].map(n => `<i id="g${n}"${n === s.pn ? ' class="on"' : ""}>${n}</i>`).join("")}<i>次へ▸</i><span id="per" style="padding:4px 0">表示件数:${[10, 25, 50, 100].map(n => `<i id="p${n}" style="padding:4px 8px"${n === s.per ? ' class="on"' : ""}>${n}</i>`).join("")}</span></div>
+    <div style="display:flex;justify-content:center;gap:14px;padding-top:6px"><span class="pb" id="req" style="height:58px">承認依頼</span><span class="pb" id="psave" style="height:58px">棚卸保存</span><span class="pb" id="stop" style="height:58px">棚卸中止</span></div>`;
+  }
+  return `<div class="pos"><div class="h1"><b>POS</b><span>レジ</span><span>顧客管理</span><div id="apps"${s.menu ? ' class="on"' : ""}>すべてのアプリ ▾</div></div>${
+    s.menu ? `<div class="menu"><div class="t">POSレジ</div><div>売上管理</div><div>営業分析</div><div id="goods">商品管理</div><div>マスタメンテ</div><div>目標管理</div></div>` : ""}${
+    s.page === "top" ? "" : `<div class="tabs">${tabs}</div>`}${b}${
+    s.pick ? `<div class="lst"><span class="pb" id="mine">${SHOP}</span>${["ほかのお店 A", "ほかのお店 B", "ほかのお店 C", "ほかのお店 D"].map(n => `<span class="pb" style="font-weight:400">${n}</span>`).join("")}</div>` : ""}${
+    s.fmt ? `<div class="dim"><div class="dlg"><div class="t">印刷形式</div><div class="b">印刷形式を選択し、印刷ボタンを押してください。<div style="margin:16px 0 20px;display:flex;gap:26px"><span class="rad${s.fmt === 1 ? " on" : ""}">PDF形式</span><span class="rad${s.fmt === 2 ? " on" : ""}" id="csv">CSV形式</span></div><div style="text-align:center"><span class="pb" id="prt" style="padding:0 60px">印刷</span></div></div></div></div>` : ""}${
+    s.stop ? `<div class="dim"><div class="dlg"><div class="t">棚卸中止</div><div class="b">棚卸を中止します。<br>入力された在庫数は全て破棄されます。<br>よろしいですか？<div style="margin-top:20px;display:flex;gap:18px;justify-content:flex-end"><span class="pb" style="background:#2a8fd0;color:#fff;border:0">はい</span><span class="pb" id="no" style="background:#2a8fd0;color:#fff;border:0">いいえ</span></div></div></div></div>` : ""}${
+    s.dl ? `<div class="dl"><span class="csv">CSV</span><div><b>ダウンロードしました</b><br>${s.dl === 1 ? "1つ目：いまの在庫" : "2つ目：棚卸用リスト"}</div></div>` : ""}</div>`;
+}
+
+/* ---------- アプリの画面（パソコンでもスマホでも同じ作り） ---------- */
+function countView(s) {
+  const val = i => s["q" + i] || "", done = ITEMS.filter((_, i) => val(i) !== "").length;
+  return `<div class="crd"><h4>棚卸</h4><div class="chs"><i${s.cat ? "" : ' class="on"'}>全カテゴリ</i><i id="cat"${s.cat ? ' class="on"' : ""}>物販</i><i>レンタル品</i><i id="todo"${s.todo ? ' class="on"' : ""}>未入力だけ表示</i></div><div class="prog"><span id="prg">${ITEMS.length}件中 <b>${done}</b>件 入力済み／あと <b>${ITEMS.length - done}</b>件</span></div></div>
+  <div class="rows"><div class="rh"><i>商品</i><i>帳簿</i><i>実数</i></div>${ITEMS.map((it, i) => {
+    if (i < (s.hid || 0)) return "";
+    const v = val(i), d = v === "" ? null : v - it.sys, n = s["n" + i] || "", r = s["r" + i];
+    const c = d === null ? "" : d === 0 ? "s-ok" : n ? "s-wy" : "s-ng";
+    return `<div class="rw ${c}" id="r${i}"><div class="rm"><div><b>${it.name}</b><small>物販 / ${it.u}</small></div><span class="th">${it.sys}</span><div class="inp${v === "" ? " e" : ""}">${v === "" ? "実数" : v}</div>${d === null ? "" : `<div class="df" style="color:${d ? "var(--crit)" : "var(--ink)"}">${d ? d : "ぴったり"}</div>`}</div><div class="ac"><i class="bk">帳簿どおり</i><i>−1</i><i class="pl1">＋1</i></div>${
+      d ? `<div class="wy">ズレの理由<div class="rs${r ? "" : " e"}" style="display:flex;justify-content:space-between"><span>${r || "理由を選ぶ…"}</span><span>▾</span></div><div class="nt${n ? "" : " e"}">${n || "備考（20文字まで）"}</div></div>` : ""}</div>`;
+  }).join("")}</div>
+  <div class="crd" style="margin-bottom:.9em"><p class="mu" style="margin:0 0 .6em">入力中 ${done} 件。この端末に自動で残しています。</p><div class="chs" style="gap:.5em"><span class="ab g${s.saving ? " off" : ""}" id="save">${s.saving ? "保存中…" : "棚卸を保存"}</span><span class="ab g">POSに打つ一覧</span><span class="ab">POSの形式で書き出す</span></div></div>`;
+}
+function appView(s) {
+  const all = s.shop === "全店";
+  let b = "";
+  if (s.tab === "棚卸") b = countView(s);
+  else if (s.tab === "設定") b = `<div class="crd"><h4>店舗</h4><span class="ck on" style="font-weight:500">このスマホに出す</span></div><div class="crd"><h4>データ</h4><p class="mu" style="margin:0 0 .6em">在庫数の取り込みと書き出し</p><div class="chs" style="gap:.5em"><span class="ab g" id="imps">POSの在庫表を取り込む</span><span class="ab">在庫一覧をCSVで書き出す</span></div></div>`;
+  else if (all) b = `<div class="crd" style="background:var(--accent-soft);font-size:.92em">チェーン全体の合計です。見るだけの欄で、棚卸はできません。</div><div class="kv" style="margin:.7em .7em 0"><div>商品数<b>1,234件</b></div><div>在庫がある<b>825件</b></div></div><div style="padding:.9em .7em 0"><span class="ab g" id="impc">POSの一覧を取り込む</span></div>`;
+  else b = `<div class="rows">${ITEMS.map(i => `<div class="rw"><div class="rm" style="padding-top:.6em"><div><b>${i.name}</b><small>物販 / ${i.u}</small></div><span></span><span class="th"><b>${i.sys}</b> ${i.u}</span></div></div>`).join("")}</div>`;
+  let m = "";
+  if (s.pass) m = `<div class="sh"><div class="t">合言葉を入れてください</div><div class="b"><span class="mu">一度入れれば、この端末では次から聞かれません。</span><div class="pw">${s.pw || ""}</div></div><div class="f"><span class="ab g" id="open">開く</span></div></div>`;
+  if (s.imp) {
+    const ch = s.imp === "chain";
+    m = `<div class="sh"><div class="t">${ch ? "POSの一覧を取り込む" : "POSの在庫表を取り込む"}<i>閉じる</i></div><div class="b"><span class="mu">CSVファイル</span><div class="fs"><i id="file">ファイルを選択</i><i class="mu">${s.plan ? "goods_stock_table_…" + (ch ? "0922" : "0915") + ".csv" : "選択されていません"}</i></div>${
+      s.guard ? `<div class="grd"><b>お店を間違えていませんか？</b><br>このCSVは、別のお店の商品とよく一致します。間違えて取り込むと、あとから取り消せません。<div class="ck">このお店のCSVで間違いありません</div></div>` : !s.plan ? "" :
+      ch ? `<div class="kv"><div>読み取った商品<b>1,234件</b></div><div>いまの基準<b>1,200件</b></div><div id="kd">基準の日付<b>${TODAY}</b></div><div>保存の形<b>2個に分割</b></div></div>` : `<div class="kv"><div>在庫が変わる<b>5件</b></div><div>変わらない<b>37件</b></div><div>新しく登録<b>2件</b></div><div>CSVに無い<b>1件</b></div></div>`
+    }</div><div class="f"><span class="ab">やめる</span><span class="ab g${s.plan && !s.guard ? "" : " off"}" id="go">この内容で取り込む</span></div></div>`;
+  }
+  if (s.plist) m = `<div class="sh"><div class="t">POSに打つ一覧<i>閉じる</i></div><div class="b"><span class="mu">帳簿と数が違った <b>2</b> 件です。<b>ここに無い商品は入力不要</b>です。</span><div class="fs">POSの表示件数<span class="ab" style="border-radius:9px;padding:.2em .8em">100 件 ▾</span></div><div class="pl"><div class="p">6 ページ目</div>${ITEMS.filter(i => i.no).map(i => `<div class="l"><b>No.${i.no}</b><div>${i.name}<small>帳簿 ${i.sys} → 実数 ${i.n}</small></div><b>${i.n}</b></div>`).join("")}</div><span class="mu">番号の基準: <b>${TODAY}の棚卸リスト</b></span></div><div class="f"><span class="ab">文字でコピー</span><span class="ab g">閉じる</span></div></div>`;
+  const cover = m ? `<div class="dim">${""}</div>${m}` : "";
+  return `<div class="app"><div class="top"><b>店舗の在庫ボード</b><div class="seg"><i id="shopb"${all ? "" : ' class="on"'}>${SHOP}</i><i id="all"${all ? ' class="on"' : ""}>全店</i></div><div class="tb">${["在庫", "入出庫", "棚卸", "発注", "商品", "設定"].map(t => `<i${t === "棚卸" ? ' id="tcount"' : t === "設定" ? ' id="tset"' : ""}${t === s.tab ? ' class="on"' : ""}>${t}</i>`).join("")}</div></div><div class="pg">${b}</div>${cover}${
+    s.opt ? `<div class="dim"></div><div class="opt">${REASONS.map((r, i) => `<div id="o${i}">${r}</div>`).join("")}</div>` : ""}${
+    s.fp ? `<div class="dim" style="z-index:11"><div class="pick"><div class="t">ダウンロード</div><div class="f" id="f2"><span class="csv">CSV</span><div>goods_stock_table_…0922.csv<small>新しい方（棚卸用リスト）</small></div></div><div class="f" id="f1"><span class="csv">CSV</span><div>goods_stock_table_…0915.csv<small>古い方（いまの在庫）</small></div></div></div></div>` : ""}${
+    s.toast ? `<div class="toast">${s.toast}</div>` : ""}</div>`;
+}
+
+/* ---------- 台本から時刻表をつくる ---------- */
+const KIND = { pos:"pc", app:"pc", phone:"ph", card:"card" };
+{
+  let t = 0, prev = {};
+  const cnt = CH.map((_, c) => STEPS.filter(s => s.c === c).length), seen = CH.map(() => 0);
+  STEPS.forEach((s, i) => {
+    s.i = i; s.t = t; s.no = ++seen[s.c]; s.of = cnt[s.c];
+    s.taps = s.taps || [];
+    const chars = plain(s.cap + (s.sub || "") + (s.term || "") + (s.ng || "")).length;
+    let at = clamp(.9 + chars * .022, 1.3, 2.1), end = 0;
+    s.ev = [];                                   /* 画面が変わるできごと */
+    for (const k of s.taps) {
+      k.at = at; k.dur = k.type ? .25 + k.type[1].length * .13 : k.tw ? 1 : 0;
+      s.ev.push(k); at += k.dur + 1.1; end = k.at + k.dur;
+    }
+    for (const a of s.auto || []) { s.ev.push(a); end = a.at; }
+    s.d = s.d || Math.round(clamp(Math.max(1 + chars / 9.6, end + (s.res ? 1.6 : 1.15)), 3, 9) * 10) / 10;
+    s.st0 = Object.assign({}, prev, s.init);
+    let st = s.st0;
+    for (const e of s.ev) { e.before = st; st = Object.assign({}, st, e.set, e.type && { [e.type[0]]:e.type[1] }, e.tw && { [e.tw[0]]:e.tw[1] }); }
+    s.st1 = prev = st;
+    t += s.d;
+  });
+  STEPS.total = Math.round(t * 10) / 10;
+}
+const TOTAL = STEPS.total;
+/* その手順の u 秒目の画面の状態 */
+function stateAt(s, u) {
+  let st = s.st0;
+  for (const e of s.ev) {
+    if (u < e.at) break;
+    if (e.type && u < e.at + e.dur) return Object.assign({}, st, { [e.type[0]]:e.type[1].slice(0, Math.floor((u - e.at - .2) / .13 + 1)) });
+    if (e.tw && u < e.at + e.dur) return Object.assign({}, st, { [e.tw[0]]:p(u, e.at, e.at + e.dur) * e.tw[1] });
+    st = Object.assign({}, st, e.set, e.type && { [e.type[0]]:e.type[1] }, e.tw && { [e.tw[0]]:e.tw[1] });
+  }
+  return st;
+}
+
+/* ---------- 描画 ---------- */
+const stage = $("#stage"), dev = $("#dev"), capEl = $("#cap");
+const viewOf = (s, st) => s.k === "card" ? CARDS[s.v]() : s.k === "pos" ? posView(st) : appView(st);
+let sigDev = "", sigCap = "";
+function paintDev(s, st) {
+  const html = viewOf(s, st), sig = s.k + html;
+  if (sig === sigDev) return;
+  sigDev = sig;
+  const kind = KIND[s.k];
+  dev.className = "dev " + kind;
+  dev.innerHTML = kind === "card" ? html : `<div class="vp">${html}</div><div id="hot"></div><div id="rip"></div><div id="ptr">${kind === "ph" ? FINGER : ARROW}</div>`;
+}
+/* 押す場所を実際の画面から測っておく（座標は端末の中の px、スクロール前） */
+function box(sel) {
+  const el = $(sel, dev), vp = $(".vp", dev), k = dev.getBoundingClientRect().width / dev.offsetWidth || 1;
+  if (!el) throw new Error("押す場所が見つかりません: " + sel);
+  const r = el.getBoundingClientRect(), d = dev.getBoundingClientRect(), pg = $(".pg", dev), inPg = !!(pg && pg.contains(el));
+  const b = { x:(r.left - d.left) / k, y:(r.top - d.top) / k, w:r.width / k, h:r.height / k, sc:null };
+  if (inPg) {
+    const top = pg.offsetTop, vh = vp.clientHeight - top, max = Math.max(0, pg.scrollHeight - vh);
+    const y = b.y - 12 - top, room = Math.max(vh * .5 - b.h / 2, 10);
+    b.sc = clamp(y - room, 0, max); b.max = max;
+  }
+  return b;
+}
+function measure() {
+  const pageKey = (s, st) => [KIND[s.k], s.k, st.tab, st.shop].join();
+  let sc = 0, key = "";
+  STEPS.forEach(s => {
+    s.hot = []; s.scr = [];
+    if (s.k === "card") { key = ""; return; }
+    const put = (st, sel) => { paintDev(s, st); const pg = $(".pg", dev); if (pg) pg.style.transform = "none"; return sel ? box(sel) : null; };
+    const move = (t, b, st) => { const k = pageKey(s, st), jump = k !== key; if (jump) { key = k; sc = 0; } if (jump || b && b.sc !== null) { const y = b && b.sc !== null ? b.sc : sc; if (jump) s.scr.push([t, 0, 1]); if (y !== sc) s.scr.push([t, y, 0]); sc = y; } };
+    const evs = s.ev.filter(e => e.s);
+    if (key && pageKey(s, s.st0) === key) s.scr.push([0, sc, 1]);
+    if (s.look) { const b = put(s.st0, s.look); move(.1, b, s.st0); const a = (s.auto || [])[0]; s.hot.push({ a:.35, z:a && (a.look || !$(s.look, dev)) ? a.at : a ? a.at : s.d, b }); if (a && a.look) { const c = put(s.st1, a.look); s.hot.push({ a:a.at + .4, z:s.d, b:c }); } }
+    evs.forEach((e, j) => {
+      const b = put(e.before, e.s), from = j ? evs[j - 1].at + evs[j - 1].dur + .3 : .1;
+      move(from, b, e.before);
+      s.hot.push({ a:from + .25, z:e.at + e.dur + .28, b, tap:e.at });
+      const st2 = s.ev[s.ev.indexOf(e) + 1] ? s.ev[s.ev.indexOf(e) + 1].before : s.st1;
+      if (pageKey(s, st2) !== key) { put(st2); move(e.at, null, st2); }
+    });
+    if (s.res) { const e = evs[evs.length - 1], b = put(s.st1, s.res), f = e.at + e.dur; move(f + .1, b, s.st1); s.hot.push({ a:f + .45, z:s.d, b, soft:1 }); }
+    /* 行がのびてもスクロールの範囲を越えないように */
+  });
+  sigDev = "";
+}
+function capHTML(s, shown) {
+  const memoRows = ITEMS.filter(i => i.no).map((i, k) => { const nt = k ? "原因不明" : "1個景品化", on = s.memo === k + 1, dn = s.memo > k + 1; return `<div class="l${on ? " on" : dn ? " dn" : ""}"><b>No.${i.no}　${i.name}</b>${dn ? "　入力ずみ" : ""}<br>実数 <b>${i.n}</b>　備考 <b>${nt}</b></div>`; }).join("");
+  const dv = s.k === "phone" ? ["p", PHI, "スマホ"] : s.k === "card" ? null : ["", PCI, s.k === "pos" ? "パソコン（POS）" : "パソコン（アプリ）"];
+  return `<div class="hdr">${dv ? `<span class="dv ${dv[0]}">${dv[1]}${dv[2]}</span>` : ""}<span class="no">${s.no} / ${s.of}</span></div>
+    <div class="chn">${s.c}　${CH[s.c]}</div>${s.ng ? `<div class="ng">${s.ng}</div>` : ""}<h2>${rich(s.cap)}</h2>${s.sub ? `<p class="sub">${rich(s.sub)}</p>` : ""}${s.term ? `<p class="term">${s.term}</p>` : ""}${
+    s.shelf !== undefined ? `<div class="strip">${shelfStrip(s.shelf, shown)}</div>` : ""}${s.memo !== undefined ? `<div class="strip memo"><div class="t">スマホの「POSに打つ一覧」　6ページ目・100件</div>${memoRows}</div>` : ""}`;
+}
+let P = null;
+const LAY = {
+  land:{ W:1600, H:900, cap:[56, 40, 610], pc:[712, 30, 1], ph:[900, 24, 1.05], card:[712, 30, 1] },
+  port:{ W:900, H:1600, cap:[40, 26, 820], pc:[20, 742, 1], ph:[205, 604, 1.2], card:[20, 420, 1] }
+};
+const BG = { pos:"#dde4ec", app:"#d9e8e5", phone:"#cfe5e0", card:"#e9efed" };
+let T = 0, playing = false, last = 0;
+const stepAt = t => { let i = STEPS.length - 1; while (i > 0 && t < STEPS[i].t - 1e-6) i--; return i; };
+const clock = t => Math.floor(t / 60) + ":" + String(Math.floor(t % 60)).padStart(2, "0");
+
+function render() {
+  const s = STEPS[stepAt(T)], u = T - s.t, kind = KIND[s.k], pv = STEPS[s.i - 1];
+  paintDev(s, stateAt(s, u));
+  /* 字幕 */
+  const shown = s.shelf === undefined ? 0 : ITEMS[s.shelf].n === 0 ? 0 : s.look || s.no > 1 && STEPS[s.i - 1].shelf !== s.shelf ? Math.floor(p(u, .3, 1.5, x => x) * ITEMS[s.shelf].n + .001) : ITEMS[s.shelf].n;
+  const cs = s.i + "_" + shown;
+  if (cs !== sigCap) { sigCap = cs; capEl.innerHTML = capHTML(s, shown); capEl.className = s.k === "phone" || s.memo !== undefined ? "" : "wide"; }
+  capEl.style.opacity = s.i ? p(u, 0, .3, x => x).toFixed(3) : 1;
+  /* 端末が変わるときは、下から入れかえる */
+  const g = P[kind], nw = !pv || KIND[pv.k] !== kind || kind === "card" ? s.i ? p(u, 0, .4) : 1 : 1;
+  dev.style.transform = `translate(${g[0]}px,${(g[1] + 40 * (1 - nw)).toFixed(1)}px) scale(${g[2]})`;
+  dev.style.opacity = nw.toFixed(3);
+  $("#view").style.background = BG[s.k];
+  if (kind !== "card") {
+    /* スクロール */
+    const pg = $(".pg", dev); let sc = 0;
+    for (const [t, y, j] of s.scr) if (u >= t || j && t === 0) sc = j ? y : mix(sc, y, p(u, t, t + .5));
+    if (pg) pg.style.transform = `translateY(${-sc.toFixed(1)}px)`;
+    /* 枠 */
+    const h = s.hot.find(h => u >= h.a && u < h.z), hot = $("#hot", dev);
+    if (h) {
+      const b = h.b, m = 9, y = b.y - (b.sc === null ? 0 : sc), k = p(u, h.a, h.a + .25), vp = kind === "ph" ? 798 : 828;
+      const y0 = Math.max(y - m, 4), y1 = Math.min(y + b.h + m, vp + 4), W = kind === "ph" ? 430 : 860, x0 = Math.max(b.x - m, 2), x1 = Math.min(b.x + b.w + m, W - 2);
+      hot.style.cssText = `width:${x1 - x0}px;height:${y1 - y0}px;opacity:${k.toFixed(2)};transform:translate(${x0}px,${y0}px)`;
+    } else hot.style.cssText = "opacity:0";
+    /* 指・カーソル。前に押した場所から、次に押す場所へ動く */
+    const ptr = $("#ptr", dev), rip = $("#rip", dev), W = kind === "ph" ? 430 : 860, H = kind === "ph" ? 810 : 840;
+    const aim = b => [b.x + b.w * (b.w > 300 ? .62 : .5), b.y + Math.min(b.h * .6, 60) - (b.sc === null ? 0 : sc)];
+    let pos = [W * .82, H * .9], tap = null, vis = 0;
+    const tp = s.hot.filter(h => h.tap !== undefined);
+    tp.forEach((h, j) => { const q = aim(h.b), a = j ? tp[j - 1].tap + (tp[j - 1].b === h.b ? 9 : .5) : .5, k = p(u, Math.min(a, h.tap - .3), h.tap - .12); pos = [mix(pos[0], q[0], k), mix(pos[1], q[1], k)]; if (u >= h.tap - .1 && u < h.tap + .55) tap = h.tap; });
+    if (tp.length) vis = p(u, .35, .6) * (1 - p(u, tp[tp.length - 1].z + .35, tp[tp.length - 1].z + .65));
+    const press = tap === null ? 0 : Math.sin(clamp((u - tap + .1) / .3) * Math.PI);
+    ptr.style.opacity = vis.toFixed(2);
+    ptr.style.transform = `translate(${(pos[0] - (kind === "ph" ? 12 : 4)).toFixed(1)}px,${(pos[1] - (kind === "ph" ? 6 : 4)).toFixed(1)}px) scale(${1 - .12 * press})`;
+    const r = tap === null ? 0 : clamp((u - tap) / .5);
+    rip.style.opacity = r > 0 && r < 1 ? (1 - r).toFixed(2) : 0;
+    rip.style.transform = `translate(${pos[0].toFixed(1)}px,${pos[1].toFixed(1)}px) scale(${(.3 + r).toFixed(2)})`;
+  }
+  /* 操作バー */
+  segs.forEach((el, c) => { const [a, z] = CHT[c]; el.style.transform = `scaleX(${clamp((T - a) / (z - a)).toFixed(4)})`; });
+  if (+seek.value !== T) seek.value = T;
+  const tt = clock(T) + " / " + clock(TOTAL); if (tm.textContent !== tt) tm.textContent = tt;
+  const say = plain(s.cap) + "。" + plain(s.sub); if (live.textContent !== say) { live.textContent = say; seek.setAttribute("aria-valuetext", `${CH[s.c]} 手順${s.no}`); }
+  tocBtns.forEach((b, c) => { const v = String(c === s.c); if (b.getAttribute("aria-current") !== v) b.setAttribute("aria-current", v); });
+}
+
+/* ---------- 操作 ---------- */
+const still = matchMedia("(prefers-reduced-motion: reduce)");
+const seek = $("#seek"), trk = $("#trk"), tm = $("#tm"), live = $("#live"), toc = $("#toc"), tocb = $("#tocb"), btn = $("#play");
+const CHT = CH.map((_, c) => { const s = STEPS.filter(s => s.c === c); return [s[0].t, s[s.length - 1].t + s[s.length - 1].d]; });
+seek.max = TOTAL;
+trk.insertAdjacentHTML("afterbegin", CHT.map(([a, z]) => `<span style="flex:${(z - a).toFixed(1)} 1 0"><i></i></span>`).join(""));
+const segs = [...trk.querySelectorAll("i")];
+toc.innerHTML = "<h3>目次（押すと、その手順へ飛びます）</h3>" + CH.map((n, c) => `<button data-c="${c}">${c}　${n}<span>${clock(CHT[c][0])}</span></button>`).join("");
+const tocBtns = [...toc.querySelectorAll("button")];
+
+function setPlay(v) {
+  playing = v; last = performance.now();
+  $("#picon").setAttribute("d", v ? "M6 4h4v16H6zM14 4h4v16h-4z" : "M7 4v16l13-8z");
+  btn.setAttribute("aria-label", v ? "停止" : "再生");
+  if (v) requestAnimationFrame(tick);
+}
+let raf = 0;
+function tick(now) {
+  cancelAnimationFrame(raf);
+  if (!playing) return;
+  T = Math.min(TOTAL, T + clamp((now - last) / 1000, 0, .1)); last = now;
+  render();
+  if (T >= TOTAL) setPlay(false); else raf = requestAnimationFrame(tick);
+}
+const go = t => { T = clamp(t, 0, TOTAL); render(); };
+const toggle = () => { if (!playing && T >= TOTAL - .01) go(0); setPlay(!playing); };
+/* 止めたまま手順を送ったときは、「押す場所」が見える瞬間で止める */
+const goStep = i => { i = clamp(i, 0, STEPS.length - 1); const s = STEPS[i], h = s.hot[0]; go(playing ? s.t : s.t + (h ? h.tap ? h.tap - .11 : 1 : Math.min(1, s.d))); };
+const prev = () => { const i = stepAt(T); goStep(playing && T - STEPS[i].t > 1.8 ? i : i - 1); };
+const next = () => { const i = stepAt(T); if (i === STEPS.length - 1) { go(TOTAL); setPlay(false); } else goStep(i + 1); };
+const again = () => { if (still.matches) { setPlay(false); goStep(0); } else { go(0); setPlay(true); } };
+const openToc = v => { toc.hidden = !v; tocb.setAttribute("aria-expanded", v); };
+for (const [id, f] of [["play", toggle], ["prev", prev], ["next", next], ["again", again], ["tocb", () => openToc(toc.hidden)]])
+  $("#" + id).addEventListener("click", e => { f(); if (e.detail) e.currentTarget.blur(); });   /* マウスで押したあとも、スペースキーで停止できるように */
+toc.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; openToc(false); goStep(STEPS.findIndex(s => s.c === +b.dataset.c)); });
+stage.addEventListener("click", () => { if (!toc.hidden) openToc(false); else toggle(); });
+seek.addEventListener("input", () => go(+seek.value));
+seek.addEventListener("pointerup", () => seek.blur());
+addEventListener("keydown", e => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  const k = e.key;
+  if (k === "Escape") { openToc(false); return; }
+  if (k === " " && e.target.tagName === "BUTTON") return;    /* ボタンを選んでいるときは、そのボタンを押す */
+  const f = k === " " ? (e.repeat ? () => {} : toggle) : k === "ArrowLeft" ? prev : k === "ArrowRight" ? next : k === "r" || k === "R" ? again : null;
+  if (f) { e.preventDefault(); f(); }
+});
+
+/* ---------- 画面の大きさに合わせる ---------- */
+function fit() {
+  const v = $("#view"), w = v.clientWidth, h = v.clientHeight;
+  if (!w || !h) return;
+  const port = w / h < 1.05, k = Math.min(w / (P = port ? LAY.port : LAY.land).W, h / P.H);
+  stage.style.width = P.W + "px"; stage.style.height = P.H + "px"; stage.classList.toggle("port", port);
+  stage.style.transform = `translate(${(w - P.W * k) / 2}px,${(h - P.H * k) / 2}px) scale(${k})`;
+  capEl.style.left = P.cap[0] + "px"; capEl.style.top = P.cap[1] + "px"; capEl.style.width = P.cap[2] + "px";
+  sigDev = sigCap = ""; render();
+}
+measure();
+const ro = new ResizeObserver(fit);
+ro.observe($("#view"));
+fit();
+if (still.matches) goStep(0); else setPlay(true);
+}
+</script>
+</body>
+</html>
